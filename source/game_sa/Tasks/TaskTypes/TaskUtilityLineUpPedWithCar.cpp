@@ -251,8 +251,8 @@ CTaskUtilityLineUpPedWithCar::CTaskUtilityLineUpPedWithCar(const CVector& offset
     m_Offset{ offset },
     m_DoorOpenPosZ{ -999.99f },
     m_EndTime{ CTimer::GetTimeInMS() + time },
-    m_nDoorOpenPosType{ doorOpenPosType },
-    m_nDoorIdx{ doorIdx } {
+    m_DoorOpenPosType{ doorOpenPosType },
+    m_DoorIdx{ doorIdx } {
 }
 
 // 0x64FC10
@@ -294,7 +294,7 @@ CVector CTaskUtilityLineUpPedWithCar::GetPositionToOpenCarDoor(CVehicle* vehicle
 
 // 0x6513A0
 bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed* ped, CVehicle* vehicle, CAnimBlendAssociation* assoc) {
-    if (m_nDoorOpenPosType == LINE_UP_AT_DOOR) {
+    if (m_DoorOpenPosType == LINE_UP_AT_DOOR) {
         ped->ResetMoveSpeed();
     }
 
@@ -308,13 +308,13 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed* ped, CVehicle* vehicle, CAni
             : vehicle->GetHeading();
     } else if (door == TARGET_DOOR_UNK) { // 0x65146e
         ped->m_fAimingRotation = vehicle->GetHeading() + PI;
-    } else if (m_nDoorOpenPosType != LINE_UP_FALLING) { // 0x651497
+    } else if (m_DoorOpenPosType != LINE_UP_FALLING) { // 0x651497
         ped->m_fAimingRotation = vehicle->GetHeading();
     }
 
     const auto [animProgress, heightBlend] = GetAnimProgressAndHeightBlend(vehicle, assoc);
 
-    const bool    isFalling                = m_nDoorOpenPosType == LINE_UP_FALLING;
+    const bool    isFalling                = m_DoorOpenPosType == LINE_UP_FALLING;
     const CVector doorPos                  = isFalling
         ? ped->GetPosition()
         : GetPositionToOpenCarDoor(vehicle, animProgress, assoc);
@@ -338,7 +338,7 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed* ped, CVehicle* vehicle, CAni
     }();
 
     const float fallenZ = [&] {
-        if (m_nDoorOpenPosType != LINE_UP_AT_DOOR_FALLING && !isFalling) {
+        if (m_DoorOpenPosType != LINE_UP_AT_DOOR_FALLING && !isFalling) {
             return doorPos.z;
         }
         const float fallSpeed = ped->GetMoveSpeed().z - CTimer::GetTimeStep() * GAME_GRAVITY; // 0x651a55
@@ -356,7 +356,7 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed* ped, CVehicle* vehicle, CAni
                 const float seatBlend = GetBikeSeatBlend(assoc, animProgress);
                 return (vehicle->GetPosition().z - vehicle->GetHeightAboveRoad() + 1.f - m_DoorOpenPosZ) * seatBlend + m_DoorOpenPosZ;
             }
-        } else if (m_nDoorOpenPosType != LINE_UP_AT_DOOR) { // 0x651bd1
+        } else if (m_DoorOpenPosType != LINE_UP_AT_DOOR) { // 0x651bd1
             return fallenZ;
         }
         return (fallenZ - m_DoorOpenPosZ) * heightBlend + m_DoorOpenPosZ; // 0x651bd8
