@@ -36,17 +36,11 @@ CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMeans(int32 moveState, co
 CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMeans(int32 moveState, const CVector& posn, CVehicle* vehicle, float radius, int32 modelId) :
     CTaskComplexGoToPointAnyMeans{ moveState, posn, radius, modelId } {
     m_Vehicle = vehicle;
-    CEntity::SafeRegisterRef(m_Vehicle);
 }
 
 // NOTSA
 CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMeans(const CTaskComplexGoToPointAnyMeans& o) :
     CTaskComplexGoToPointAnyMeans{ (int32)o.m_MoveState, o.m_Pos, o.m_Vehicle, o.m_Radius, o.m_ModelId } {
-}
-
-// 0x66B830
-CTaskComplexGoToPointAnyMeans::~CTaskComplexGoToPointAnyMeans() {
-    CEntity::SafeCleanUpRef(m_Vehicle);
 }
 
 // 0x6705D0
@@ -126,10 +120,6 @@ CTask* CTaskComplexGoToPointAnyMeans::ControlSubTask(CPed* ped) {
     if (!veh || veh == m_Vehicle || !CCarEnterExit::IsVehicleStealable(veh, ped)) { // 0x672B58
         return m_pSubTask;
     }
-    if (notsa::IsFixBugs()) {
-        CEntity::SafeCleanUpRef(m_Vehicle); // NOTE/BUG: The original doesn't clean up the old vehicle's reference: deleting that vehicle later writes into this (maybe freed) task
-    }
-    m_Vehicle = veh;
-    m_Vehicle->RegisterReference(reinterpret_cast<CEntity**>(&m_Vehicle));
+    m_Vehicle = veh; // NOTE/BUG: The original doesn't clean up the old vehicle's reference: deleting that vehicle later writes into this (maybe freed) task
     return CreateSubTask(TASK_COMPLEX_ENTER_CAR_AS_DRIVER, ped);
 }
