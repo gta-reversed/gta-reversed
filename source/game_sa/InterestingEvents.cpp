@@ -30,41 +30,41 @@ CInterestingEvents::CInterestingEvents()
 
     /* Everything missing from here is initialized in the header */
 
-    const auto SetOptions = [=](auto index, auto priority, auto delay, uint32 end = 0) {
-        m_nPriorities[index] = priority;
-        m_nDelays[index]     = delay;
-        m_nEndsOfTime[index] = end;
+    const auto SetOptions = [=](auto type, auto priority, auto delay, uint32 end = 0) {
+        m_nPriorities[+type] = priority;
+        m_nDelays[+type]     = delay;
+        m_nEndsOfTime[+type] = end;
     };
 
-    SetOptions(EType::NONE,     5,  2000);
-    SetOptions(EType::PEDS_CHATTING,           1,  5000);
-    SetOptions(EType::PED_SUNBATHING,     1,  5000);
-    SetOptions(EType::PED_USING_ATTRACTOR,     1,  5000);
-    SetOptions(EType::PROZZY_NEARBY,     2,  3000);
-    SetOptions(EType::COP_NEARBY,     2,  3000);
-    SetOptions(EType::CRIMINAL_NEARBY,     2,  3000);
-    SetOptions(EType::GANG_MEMBER_NEARBY,     2,  3000);
-    SetOptions(EType::SEXY_CAR,     4,  3000);
-    SetOptions(EType::SEXY_PED,     4,  3000);
-    SetOptions(EType::PLANE_FLYBY,    5,  6000);
-    SetOptions(EType::PED_REVIVED,    6,  6000);
-    SetOptions(EType::EMERGENCY_SERVICES_ARRIVED,    6,  8000);
-    SetOptions(EType::PANICKED_PED,    6,  5000);
-    SetOptions(EType::MAD_DRIVER,    5,  6000);
-    SetOptions(EType::PED_RUN_OVER,    9,  6000);
-    SetOptions(EType::PED_KNOCKED_OFF_BIKE,    9,  6000);
-    SetOptions(EType::CAR_CRASH,          8,  6000);
-    SetOptions(EType::ROAD_RAGE,    7,  6000);
-    SetOptions(EType::FIST_FIGHT,    6,  5000);
-    SetOptions(EType::CAR_JACKING,    7,  6000);
-    SetOptions(EType::HELICOPTER_OVERHEAD,    8,  8000);
-    SetOptions(EType::GUNSHOT_FIRED,    9,  5000);
-    SetOptions(EType::GANG_ATTACKING_PED,      9,  6000);
-    SetOptions(EType::GANG_FIGHT,              9,  6000);
-    SetOptions(EType::COP_KILLING_CRIMINAL,    9,  6000);
-    SetOptions(EType::SWAT_TEAM_ABSEILING,      9,  8000);
-    SetOptions(EType::EXPLOSION,         10, 4000);
-    SetOptions(EType::PED_GOT_KILLED,    10, 4000);
+    SetOptions(TInterestingEvent::EType::NONE, 5, 2'000);
+    SetOptions(TInterestingEvent::EType::PEDS_CHATTING, 1, 5'000);
+    SetOptions(TInterestingEvent::EType::PED_SUNBATHING, 1, 5'000);
+    SetOptions(TInterestingEvent::EType::PED_USING_ATTRACTOR, 1, 5'000);
+    SetOptions(TInterestingEvent::EType::PROZZY_NEARBY, 2, 3'000);
+    SetOptions(TInterestingEvent::EType::COP_NEARBY, 2, 3'000);
+    SetOptions(TInterestingEvent::EType::CRIMINAL_NEARBY, 2, 3'000);
+    SetOptions(TInterestingEvent::EType::GANG_MEMBER_NEARBY, 2, 3'000);
+    SetOptions(TInterestingEvent::EType::SEXY_CAR, 4, 3'000);
+    SetOptions(TInterestingEvent::EType::SEXY_PED, 4, 3'000);
+    SetOptions(TInterestingEvent::EType::PLANE_FLYBY, 5, 6'000);
+    SetOptions(TInterestingEvent::EType::PED_REVIVED, 6, 6'000);
+    SetOptions(TInterestingEvent::EType::EMERGENCY_SERVICES_ARRIVED, 6, 8'000);
+    SetOptions(TInterestingEvent::EType::PANICKED_PED, 6, 5'000);
+    SetOptions(TInterestingEvent::EType::MAD_DRIVER, 5, 6'000);
+    SetOptions(TInterestingEvent::EType::PED_RUN_OVER, 9, 6'000);
+    SetOptions(TInterestingEvent::EType::PED_KNOCKED_OFF_BIKE, 9, 6'000);
+    SetOptions(TInterestingEvent::EType::CAR_CRASH, 8, 6'000);
+    SetOptions(TInterestingEvent::EType::ROAD_RAGE, 7, 6'000);
+    SetOptions(TInterestingEvent::EType::FIST_FIGHT, 6, 5'000);
+    SetOptions(TInterestingEvent::EType::CAR_JACKING, 7, 6'000);
+    SetOptions(TInterestingEvent::EType::HELICOPTER_OVERHEAD, 8, 8'000);
+    SetOptions(TInterestingEvent::EType::GUNSHOT_FIRED, 9, 5'000);
+    SetOptions(TInterestingEvent::EType::GANG_ATTACKING_PED, 9, 6'000);
+    SetOptions(TInterestingEvent::EType::GANG_FIGHT, 9, 6'000);
+    SetOptions(TInterestingEvent::EType::COP_KILLING_CRIMINAL, 9, 6'000);
+    SetOptions(TInterestingEvent::EType::SWAT_TEAM_ABSEILING, 9, 8'000);
+    SetOptions(TInterestingEvent::EType::EXPLOSION, 10, 4'000);
+    SetOptions(TInterestingEvent::EType::PED_GOT_KILLED, 10, 4'000);
 }
 
 CInterestingEvents* CInterestingEvents::Constructor() {
@@ -85,7 +85,7 @@ CInterestingEvents* CInterestingEvents::Destructor() {
 }
 
 // 0x602590
-void CInterestingEvents::Add(CInterestingEvents::EType type, CEntity* entity) {
+void CInterestingEvents::Add(TInterestingEvent::EType type, CEntity* entity) {
     if (!m_b1 || !entity)
         return;
 
@@ -121,12 +121,12 @@ void CInterestingEvents::Add(CInterestingEvents::EType type, CEntity* entity) {
     for (auto index = 0; index < MAX_INTERESTING_EVENTS; index++) {
         TInterestingEvent& event = m_Events[index];
         if (event.entity) {
-            if (m_nPriorities[type] < m_nPriorities[event.type] && CTimer::GetTimeInMS() <= event.time + static_cast<uint32>(m_nDelays[event.type]))
+            if (m_nPriorities[+type] < m_nPriorities[+event.type] && CTimer::GetTimeInMS() <= event.time + static_cast<uint32>(m_nDelays[+event.type]))
                 continue;
-            if (CTimer::GetTimeInMS() <= m_nEndsOfTime[type] || m_nInterestingEvent == index)
+            if (CTimer::GetTimeInMS() <= m_nEndsOfTime[+type] || m_nInterestingEvent == index)
                 continue;
         } else {
-            event.type = 0;
+            event.type = TInterestingEvent::EType::NONE;
         }
 
         CEntity::SafeCleanUpRef(event.entity);
@@ -135,9 +135,9 @@ void CInterestingEvents::Add(CInterestingEvents::EType type, CEntity* entity) {
         event.time = time;
         entity->RegisterReference(&event.entity);
         if (m_b8)
-            m_nEndsOfTime[type] = time + (m_nDelays[type] >> 1);
+            m_nEndsOfTime[+type] = time + (m_nDelays[+type] >> 1);
         else
-            m_nEndsOfTime[type] = time;
+            m_nEndsOfTime[+type] = time;
         break;
     }
 }
@@ -208,17 +208,17 @@ void CInterestingEvents::ScanForNearbyEntities() {
 
                 switch (ped->m_nPedType) {
                 case PED_TYPE_COP:
-                    Add(EType::COP_NEARBY, entity);
+                    Add(TInterestingEvent::EType::COP_NEARBY, entity);
                     break;
                 case PED_TYPE_CRIMINAL:
-                    Add(EType::CRIMINAL_NEARBY, entity);
+                    Add(TInterestingEvent::EType::CRIMINAL_NEARBY, entity);
                     break;
                 case PED_TYPE_PROSTITUTE:
-                    Add(EType::PROZZY_NEARBY, entity);
+                    Add(TInterestingEvent::EType::PROZZY_NEARBY, entity);
                     break;
                 default:
                     if (IsPedTypeGang(ped->m_nPedType)) {
-                        Add(EType::GANG_MEMBER_NEARBY, entity);
+                        Add(TInterestingEvent::EType::GANG_MEMBER_NEARBY, entity);
                     }
                     break;
                 }
@@ -242,7 +242,7 @@ void CInterestingEvents::ScanForNearbyEntities() {
                 if (style == DRIVING_STYLE_DRIVINGMODE_AVOIDCARS_STOPFORPEDS_OBEYLIGHTS)
                     continue;
 
-                Add(EType::MAD_DRIVER, vehicle);
+                Add(TInterestingEvent::EType::MAD_DRIVER, vehicle);
             }
         }
     }
@@ -257,7 +257,7 @@ TInterestingEvent* CInterestingEvents::GetInterestingEvent() {
         return nullptr;
 
     TInterestingEvent* result = &m_Events[m_nInterestingEvent];
-    if (result->entity && CTimer::GetTimeInMS() < result->time + static_cast<uint32>(m_nDelays[result->type])) {
+    if (result->entity && CTimer::GetTimeInMS() < result->time + static_cast<uint32>(m_nDelays[+result->type])) {
         return result;
     }
 
@@ -270,14 +270,14 @@ TInterestingEvent* CInterestingEvents::GetInterestingEvent() {
             continue;
 
         if (static_cast<uint16>(CGeneral::GetRandomNumber()) >= 128) {
-            if (m_nPriorities[event.type] <= prevPriority)
+            if (m_nPriorities[+event.type] <= prevPriority)
                 continue;
 
-            if (start >= event.time + static_cast<uint32>(m_nDelays[result->type]))
+            if (start >= event.time + static_cast<uint32>(m_nDelays[+result->type]))
                 continue;
         }
 
-        prevPriority = m_nPriorities[event.type];
+        prevPriority = m_nPriorities[+event.type];
         interesting = i;
     }
     m_nInterestingEvent = interesting;

@@ -3157,7 +3157,7 @@ void CAutomobile::VehicleDamage(float damageIntensity, eVehicleCollisionComponen
                         }
                     }
                 }
-                g_InterestingEvents.Add(CInterestingEvents::EType::CAR_CRASH, this);
+                g_InterestingEvents.Add(TInterestingEvent::EType::CAR_CRASH, this);
             }
 
             // Had to re-order all this mess.

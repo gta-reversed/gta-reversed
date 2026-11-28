@@ -88,7 +88,7 @@ CTask* CTaskComplexFleeEntity::CreateFirstSubTask(CPed* ped) {
         return nullptr;
     }
 
-    g_InterestingEvents.Add(CInterestingEvents::EType::PANICKED_PED, ped);
+    g_InterestingEvents.Add(TInterestingEvent::EType::PANICKED_PED, ped);
 
     if (!g_ikChainMan.IsLooking(ped)) {
         g_ikChainMan.LookAt(

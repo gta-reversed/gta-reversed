@@ -5,14 +5,7 @@
 constexpr int8 MAX_INTERESTING_EVENTS = 8;
 
 struct TInterestingEvent {
-    int32    type;
-    uint32   time;
-    CEntity* entity;
-};
-
-class CInterestingEvents {
-public:
-    enum EType {
+    enum class EType {
         NONE                       = 0,
         PEDS_CHATTING              = 1,
         PED_SUNBATHING             = 2,
@@ -46,10 +39,17 @@ public:
         NUM_CATEGORIES,
     };
 
+    EType    type;
+    uint32   time;
+    CEntity* entity;
+};
+
+class CInterestingEvents {
+public:
     std::array<TInterestingEvent, (size_t)MAX_INTERESTING_EVENTS> m_Events{};
-    std::array<uint8, NUM_CATEGORIES>                m_nPriorities{}; // not sure
-    std::array<uint16, NUM_CATEGORIES>               m_nDelays{};     // delays for update (e.g. GetInterestingEvent)
-    std::array<uint32, NUM_CATEGORIES>               m_nEndsOfTime{};
+    std::array<uint8, +TInterestingEvent::EType::NUM_CATEGORIES>  m_nPriorities{}; // not sure
+    std::array<uint16, +TInterestingEvent::EType::NUM_CATEGORIES> m_nDelays{};     // delays for update (e.g. GetInterestingEvent)
+    std::array<uint32, +TInterestingEvent::EType::NUM_CATEGORIES> m_nEndsOfTime{};
     union {
         struct {
             uint8 m_b1 : 1;
@@ -75,7 +75,7 @@ public:
     ~CInterestingEvents();
     CInterestingEvents* Destructor();
 
-    void Add(CInterestingEvents::EType type, CEntity* entity);
+    void Add(TInterestingEvent::EType type, CEntity* entity);
     void ScanForNearbyEntities();
     TInterestingEvent* GetInterestingEvent();
     void InvalidateEvent(const TInterestingEvent* event);
