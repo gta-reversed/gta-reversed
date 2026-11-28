@@ -94,15 +94,15 @@ void CAEVehicleAudioEntity::Initialise(CEntity* entity) {
     m_TimeSplashLastTriggered     = 0;
     m_TimeBeforeAllowAccelerate   = 0;
     m_TimeBeforeAllowCruise       = 0;
-    m_bNitroOnLastFrame           = false;
+    m_NitroOnLastFrame            = false;
     m_IsHelicopterDisabled        = false;
     m_ACPlayPositionThisFrame     = -1;
     m_ACPlayPositionLastFrame     = -1;
     m_ACPlayPositionWhenStopped   = 0;
     m_ACPlayPercentWhenStopped    = 0;
     m_FramesAgoACLooped           = 0;
-    m_HornVolume                  = -100.0f;
-    m_CurrentDummyEngineVolume    = -100.0f;
+    m_HornVolume                  = VOLUME_SILENCE;
+    m_CurrentDummyEngineVolume    = VOLUME_SILENCE;
     m_SurfaceSoundType            = -1;
     m_RoadNoiseSoundType          = -1;
     m_FlatTireSoundType           = -1;
@@ -1626,7 +1626,7 @@ void CAEVehicleAudioEntity::JustGotOutOfVehicleAsDriver() {
     case AE_AIRCRAFT_SEAPLANE: { // 0x4FCFC8
         CancelAllVehicleEngineSounds();
         m_CurrentRotorFrequency    = -1.0f;
-        m_CurrentDummyEngineVolume = -100.0f;
+        m_CurrentDummyEngineVolume = VOLUME_SILENCE;
         break;
     }
     case AE_BMX:
@@ -1701,7 +1701,7 @@ void CAEVehicleAudioEntity::JustGotInVehicleAsDriver() {
         }
 
         m_CurrentRotorFrequency    = -1.0f;
-        m_CurrentDummyEngineVolume = -100.0f;
+        m_CurrentDummyEngineVolume = VOLUME_SILENCE;
 
         break;
     }
@@ -2022,8 +2022,8 @@ void CAEVehicleAudioEntity::PlayHornOrSiren(bool isHornOn, bool isSirenOn, bool 
             return;
         }
     } else if (m_AuSettings.HornType == eAEVehicleHornType::BIKE) { 
-        m_HornVolume = std::max(m_HornVolume - std::pow(s_Config.Horn.BikeBellFadeOut, CTimer::GetTimeStep()), -100.0f); // NB: Framerate bugfix with `std::pow`
-        if (m_HornVolume <= -100.0f) {
+        m_HornVolume = std::max(m_HornVolume - std::pow(s_Config.Horn.BikeBellFadeOut, CTimer::GetTimeStep()), VOLUME_SILENCE); // NB: Framerate bugfix with `std::pow`
+        if (m_HornVolume <= VOLUME_SILENCE) {
             StopAndForgetSound(m_HornSound);
         } else if (m_HornSound) {
             m_HornSound->SetVolume(m_HornVolume);
@@ -2156,7 +2156,7 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(tVehicleParams& vp) {
         const float skidPerWheel = sumWheelSkid / (float)(numWheels);
         if (skidPerWheel > 0.00001f) {
             volume += CAEAudioUtility::AudioLog10(skidPerWheel) * 20.0f + s_Config.Skid.VolBase;
-            if (volume >= -100.0f) {
+            if (volume >= VOLUME_SILENCE) {
                 return PlaySkidSound(sfx, speed, volume);
             }
         }
@@ -2396,10 +2396,10 @@ void CAEVehicleAudioEntity::ProcessReverseGear(tVehicleParams& vp) {
             cfg->FrqBase + std::abs(revs) * cfg->FrqRevsFactor,
             std::abs(revs) > 0.0f
                 ? cfg->VolBase + CAEAudioUtility::AudioLog10(std::abs(revs)) * 20.0f
-                : -100.0f
+                : VOLUME_SILENCE
         );
     } else { // Cancel sound otherwise
-        PlayReverseSound(-1, 1.0f, -100.0f);
+        PlayReverseSound(-1, 1.0f, VOLUME_SILENCE);
     }
 }
 
@@ -2410,7 +2410,7 @@ void CAEVehicleAudioEntity::ProcessRainOnVehicle(tVehicleParams& params) {
     if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_RAIN, SND_BANK_SLOT_WEATHER)) {
         return;
     }
-    if (CAEWeatherAudioEntity::m_sfRainVolume <= -100.0f) {
+    if (CAEWeatherAudioEntity::m_sfRainVolume <= VOLUME_SILENCE) {
         return;
     }
     if (++m_RainDropCounter < 3) {
@@ -2483,7 +2483,7 @@ void CAEVehicleAudioEntity::ProcessNitro(tVehicleParams& vp) {
     const auto* const a   = vp.Vehicle->AsAutomobile();
 
     if (a->handlingFlags.bNosInst && a->m_fTireTemperature < 0.f && a->vehicleFlags.bEngineOn && !a->vehicleFlags.bIsDrowning) {
-        if (!m_bNitroOnLastFrame) {
+        if (!m_NitroOnLastFrame) {
             AddAudioEvent(AE_NITRO_IGNITION, 0.f);
         }
 
@@ -2514,12 +2514,12 @@ void CAEVehicleAudioEntity::ProcessNitro(tVehicleParams& vp) {
             3.f
         );
 
-        m_bNitroOnLastFrame = true;
-    } else if (m_bNitroOnLastFrame) { // 0x4FB1E5
+        m_NitroOnLastFrame = true;
+    } else if (m_NitroOnLastFrame) { // 0x4FB1E5
         StopGenericEngineSound(AE_SOUND_NITRO1);
         StopGenericEngineSound(AE_SOUND_NITRO2);
 
-        m_bNitroOnLastFrame = false;
+        m_NitroOnLastFrame  = false;
         m_CurrentNitroRatio = -1.f;
     }
 }
@@ -2554,7 +2554,7 @@ void CAEVehicleAudioEntity::ProcessMovingParts(tVehicleParams& vp) {
     const auto* const params = &props->SoundParamsByPartDir[delta <= 0.f ? 0 : 1];
 
     const auto volume = params->Vol + CAEAudioUtility::AudioLog10(m_MovingPartSmoothedSpeed) * 20.0f;
-    if (volume <= -100.0f) {
+    if (volume <= VOLUME_SILENCE) {
         StopGenericEngineSound(AE_SOUND_MOVING_PARTS);
     } else {
         UpdateGenericVehicleSound(
@@ -2573,6 +2573,10 @@ void CAEVehicleAudioEntity::ProcessMovingParts(tVehicleParams& vp) {
 float CAEVehicleAudioEntity::GetVolForPlayerEngineSound(tVehicleParams& vp, eVehicleEngineSoundType st) const noexcept {
     const auto& cfg = s_Config.PlayerEngine;
 
+    if (st == AE_SOUND_PLAYER_OFF) { // 0x4F5DB1
+        return GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
+    }
+
     float volume = [&]{
         switch (st) {
         case AE_SOUND_CAR_REV:
@@ -2580,7 +2584,7 @@ float CAEVehicleAudioEntity::GetVolForPlayerEngineSound(tVehicleParams& vp, eVeh
         case AE_SOUND_CAR_ID:
             return vp.Vehicle->GetModelIndex() == MODEL_CADDY
                 ? cfg.ID.VolMin - 30.f
-                : lerp(cfg.ID.VolMin, cfg.ID.VolMax, vp.RealRevsRatio);
+                : lerp(cfg.ID.VolMin, cfg.ID.VolMax, vp.SpeedRatio);
         case AE_SOUND_PLAYER_CRZ:
             return m_IsSingleGear
                 ? cfg.SingleGearVolume
@@ -2589,8 +2593,6 @@ float CAEVehicleAudioEntity::GetVolForPlayerEngineSound(tVehicleParams& vp, eVeh
             return m_IsSingleGear
                 ? cfg.SingleGearVolume
                 : lerp(cfg.AC.VolMin, cfg.AC.VolMax, m_AuGear / (float)(cfg.MaxAuGear)); // NOTE: May be wrong
-        case AE_SOUND_PLAYER_OFF:
-            return GetVolForPlayerEngineSound(vp, AE_SOUND_CAR_ID);
         default:
             return 0.f;
         }
@@ -2601,7 +2603,7 @@ float CAEVehicleAudioEntity::GetVolForPlayerEngineSound(tVehicleParams& vp, eVeh
     if (GetVehicle()->m_pVehicleBeingTowed) {
         volume += s_Config.DummyEngine.VolumeTrailerOffset;
     }
-    if (m_bNitroOnLastFrame && m_CurrentNitroRatio <= 1.0f && m_CurrentNitroRatio >= 0.0f) {
+    if (m_NitroOnLastFrame && m_CurrentNitroRatio <= 1.0f && m_CurrentNitroRatio >= 0.0f) {
         volume += cfg.VolNitroFactor * m_CurrentNitroRatio;
     }
     return volume + m_AuSettings.EngineVolumeOffset;
@@ -2623,8 +2625,8 @@ float CAEVehicleAudioEntity::GetFreqForPlayerEngineSound(tVehicleParams& vp, eVe
     auto* const cfg = &s_Config.PlayerEngine;
 
     float f;
-    if (st == AE_SOUND_CAR_ID && vp.Vehicle->GetModelId() == MODEL_CADDY) { // Moved out here to simplify logic...
-        f = 0.f;
+    if (st == AE_SOUND_CAR_ID && vp.Vehicle->GetModelId() == MODEL_CADDY) { // 0x4F8213 - Moved out here to simplify logic...
+        f = 1.f;
     } else {
         // 0x4F80A6 - Calculate z move speed factor
         auto zf = vp.ZOverSpeed <= 0.f
@@ -2643,7 +2645,7 @@ float CAEVehicleAudioEntity::GetFreqForPlayerEngineSound(tVehicleParams& vp, eVe
         if (m_AuSettings.VehicleAudioType == AE_BIKE) {
             auto* const bike = vp.Vehicle->AsBike();
 
-            bf = std::sin(bike->GetRideAnimData()->LeanAngle) * cfg->FrqBikeLeanFactor;
+            bf = std::abs(std::sin(bike->GetRideAnimData()->LeanAngle)) * cfg->FrqBikeLeanFactor;
             if (bike->bikeFlags.bPlayerBoost) {
                 bf += cfg->FrqPlayerBikeBoostOffset;
             }
@@ -2687,11 +2689,11 @@ float CAEVehicleAudioEntity::GetFreqForPlayerEngineSound(tVehicleParams& vp, eVe
         f *= ((gf * zf) + 1.f) * (bf + 1.f);
     }
 
-    if (vp.Vehicle->m_bUnderwater) {
+    if (GetVehicle()->vehicleFlags.bIsDrowning) { // 0x4F82E8
         f *= s_Config.FreqUnderwaterFactor;
     }
 
-    if (m_bNitroOnLastFrame && 0.f <= m_CurrentNitroRatio && m_CurrentNitroRatio <= 1.f) {
+    if (m_NitroOnLastFrame && 0.f <= m_CurrentNitroRatio && m_CurrentNitroRatio <= 1.f) {
         f *= cfg->FrqNitroFactor * m_CurrentNitroRatio + 1.f;
     }
 
@@ -2715,7 +2717,7 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(tVehicleParams& vp) {
 
     auto* const gear = &vp.Transmission->m_aGears[vp.RealGear];
     vp.RealRevsRatio = vp.RealGear
-        ? invLerp(gear->ChangeDownVelocity, gear->MaxVelocity, vp.AbsSpeed)
+        ? std::clamp(invLerp(gear->ChangeDownVelocity, gear->MaxVelocity, vp.AbsSpeed), 0.f, 1.f)
         : 0.f;
 
     vp.WheelSpin     = vp.Vehicle->m_fWheelSpinForAudio;
@@ -2771,7 +2773,7 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(tVehicleParams& vp) {
         } else {
             assert(vp.NumGears == vp.Transmission->m_nNumberOfGears);
             assert(vp.NumGears > 0);
-            m_AuGear = std::clamp<uint8>(std::min(vp.RealGear, m_AuGear), 1, vp.NumGears - 1);
+            m_AuGear = (uint8)(std::min<int32>({ std::max<uint8>(vp.RealGear, 1), m_AuGear, vp.NumGears - 1 })); // 0x4FC003
         }
         RequestEngineSound(AE_SOUND_PLAYER_AC);
         m_State = eAEState::PLAYER_AC_FULL;
@@ -3134,11 +3136,12 @@ auto GetAircraftDistantSoundVolume(const CPhysical* v, float baseVol) {
     if (distSq <= sq(48.f)) {
         return -100.f;
     }
-    auto vol = baseVol;
-    if (distSq <= 128.f) {
-        vol += invLerp(48.f, 128.f, std::sqrtf(distSq)); // NB: I think this should be substracted (The closer the plane is, the less volume the distant sound should have)
+    auto vol = CAEAudioUtility::AudioLog10(baseVol) * 20.f;
+    if (distSq < sq(128.f)) {
+        // NOTE: The factor is below 1 here, so its log is negative: the closer the plane is, the quieter its distant sound
+        vol += CAEAudioUtility::AudioLog10(invLerp(48.f, 128.f, std::sqrtf(distSq))) * 20.f;
     }
-    return CAEAudioUtility::AudioLog10(vol) * 20.f + 8.f;
+    return vol + 8.f;
 }
 
 // notsa - See 0x4FE5E5
@@ -3397,7 +3400,7 @@ void CAEVehicleAudioEntity::ProcessDummyOrPlayerProp(tVehicleParams& vp, bool is
         AE_SOUND_AIRCRAFT_DISTANT,
         SND_BANK_SLOT_VEHICLE_GEN,
         16,
-        GetAircraftDistantSoundVolume(plane, propStalledVol), // <- 0x4FDC90
+        propStalledVol + GetAircraftDistantSoundVolume(plane, propSpeedFactor), // <- 0x4FDC90
         1.f
     );
 }
@@ -3763,7 +3766,7 @@ void CAEVehicleAudioEntity::ProcessDummySeaPlane(tVehicleParams& vp) {
         AE_SOUND_AIRCRAFT_NEAR,
         SND_BANK_SLOT_VEHICLE_GEN,
         17,
-        GetAircraftDistantSoundVolume(plane, 0.f),
+        CAEAudioUtility::AudioLog10(GetDummyRCRotorSpeedFactor(plane->m_EngineSpeed / 0.22f)) * 20.f + 8.f, // 0x4FF82D
         1.f
     );
 }
@@ -3772,8 +3775,88 @@ void CAEVehicleAudioEntity::ProcessDummySeaPlane(tVehicleParams& vp) {
 #pragma region Jet
 
 // 0x4FF900
-void CAEVehicleAudioEntity::ProcessGenericJet(bool bEngineOn, tVehicleParams& params, float fEngineSpeed, float fAccelRatio, float fBrakeRatio, float fStalledVolume, float fStalledFrequency) {
-    plugin::CallMethod<0x4FF900, CAEVehicleAudioEntity*, uint8, tVehicleParams&, float, float, float, float, float>(this, bEngineOn, params, fEngineSpeed, fAccelRatio, fBrakeRatio, fStalledVolume, fStalledFrequency);
+void CAEVehicleAudioEntity::ProcessGenericJet(bool engineOn, tVehicleParams& params, float engineSpeed, float accelRatio, float brakeRatio, float stalledVolume, float stalledFrequency) {
+    if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN)) {
+        NOTSA_LOG_WARN("Sound bank SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN not loaded yet!");
+        return;
+    }
+
+    if (!engineOn) {
+        CancelAllVehicleEngineSounds();
+        return;
+    }
+
+    const auto ProcessSoundWithParams = [&](
+        float volMaxThrust,
+        float volRearBase,
+        float distantJetVolume,
+        float volFrontBase
+    ) {
+        const auto camToEntityDir       = (m_Entity->GetPosition() - TheCamera.GetPosition()).Normalized();
+        const auto camToEntityDirFwdDot = camToEntityDir.Dot(params.Vehicle->GetForward());
+
+        // + 0.1 when accelerating, - 0.5 when breaking
+        float throttlePitchMod = accelRatio > 0.0f ? 0.1f : 0.0f;
+        if (brakeRatio > 0.0f)
+            throttlePitchMod -= 0.05f;
+
+        // Pans between front and rear according to the where camera looks at.
+        const auto camPan = (camToEntityDirFwdDot + 1.0f) * 0.5f;
+
+        const auto volumeFront = CAEAudioUtility::AudioLog10((1.0f - 0.67f * camPan) * engineSpeed) * 20.0f + volFrontBase;
+        const auto volumeRear  = CAEAudioUtility::AudioLog10((camPan * 0.5f + 0.5f) * engineSpeed) * 20.0f + volRearBase;
+
+        m_CurrentDummyEngineVolume = accelRatio <= 0.0f ? m_CurrentDummyEngineVolume - 1 : volMaxThrust;
+
+        const auto vehRightZ = params.Vehicle->GetRight().z;
+        const auto vehFwdZ   = params.Vehicle->GetForward().z;
+
+        const auto thrustVolume = CAEAudioUtility::AudioLog10(engineSpeed) * 20.0f + m_CurrentDummyEngineVolume;
+        const auto targetFreq = (std::abs(vehRightZ) * 0.1f - vehFwdZ * 0.15f + throttlePitchMod + 1.0f) * stalledFrequency;
+
+        if (m_CurrentRotorFrequency < 0.0f) {
+            m_CurrentRotorFrequency = targetFreq;
+        }
+
+        constexpr float FreqStep = 1.0f / 187.5f;
+        m_CurrentRotorFrequency = notsa::step_to(m_CurrentRotorFrequency, targetFreq, FreqStep);
+
+        PlayAircraftSound(
+            AE_SOUND_AIRCRAFT_FRONT,
+            SND_BANK_SLOT_VEHICLE_GEN,
+            SND_GENRL_VEHICLE_GEN_HARRIER_FRONT,
+            volumeFront,
+            m_CurrentRotorFrequency
+        );
+        PlayAircraftSound(
+            AE_SOUND_AIRCRAFT_REAR,
+            SND_BANK_SLOT_VEHICLE_GEN,
+            SND_GENRL_VEHICLE_GEN_HARRIER_REAR,
+            volumeRear,
+            m_CurrentRotorFrequency
+        );
+        PlayAircraftSound(
+            AE_SOUND_AIRCRAFT_THRUST,
+            SND_BANK_SLOT_VEHICLE_GEN,
+            SND_GENRL_VEHICLE_GEN_THRUST,
+            thrustVolume + stalledVolume,
+            1.0f
+        );
+        PlayAircraftSound(
+            AE_SOUND_AIRCRAFT_JET_DISTANT,
+            SND_BANK_SLOT_VEHICLE_GEN,
+            SND_GENRL_VEHICLE_GEN_JET_DIST,
+            distantJetVolume,
+            1.0f
+        );
+    };
+    switch (params.Vehicle->m_nModelIndex) {
+        case MODEL_SHAMAL: ProcessSoundWithParams(0.0f, 8.0f, VOLUME_SILENCE, 8.0f); break; // TODO: 0xB6B9F4, i read zero all the time so left there. not sure though
+        case MODEL_HYDRA:  ProcessSoundWithParams(0.0f, 8.0f, VOLUME_SILENCE, 8.0f); break; // TODO: 0xB6B9F8, i read zero all the time so left there. not sure though
+        case MODEL_AT400:  ProcessSoundWithParams(6.0f, 20.0f, -8.0f, 20.0);         break;
+        case MODEL_ANDROM: ProcessSoundWithParams(0.0f, 8.0f, -12.0f, 8.0f);         break; // TODO: 0xB6B9FC, i read zero all the time so left there. not sure though
+        default:           CancelAllVehicleEngineSounds();                           break;
+    }
 }
 
 // 0x501960
@@ -3825,8 +3908,61 @@ void CAEVehicleAudioEntity::ProcessPlayerJet(tVehicleParams& vp) {
 
 #pragma region Hovercraft (Vortex)
 // 0x500F50
-void CAEVehicleAudioEntity::ProcessDummyHovercraft(tVehicleParams& params) {
-    plugin::CallMethod<0x500F50, CAEVehicleAudioEntity*, tVehicleParams&>(this, params);
+void CAEVehicleAudioEntity::ProcessDummyHovercraft(tVehicleParams& vp) {
+    const auto* const cfg    = &s_Config.Hovercraft;
+    const auto* const vortex = vp.Vehicle->AsPlane();
+
+    if (!EnsureHasDummySlot() || !EnsureSoundBankIsLoaded(true)) {
+        return;
+    }
+
+    if (!vortex->vehicleFlags.bEngineOn || m_IsWreckedVehicle) { // 0x501010
+        CancelAllVehicleEngineSounds();
+        return;
+    }
+
+    // 0x501030
+    const auto skid = std::clamp(std::abs(vortex->m_fLeftRightSkid * (2.f / 3.f)), 0.f, 1.f);
+
+    // 0x5010CD
+    const auto [accel, brake] = [&]() -> std::pair<int16, int16> {
+        if (vortex->GetStatus() != STATUS_PLAYER) {
+            return { 0, 0 }; // NOTSA/BUGFIX: Uninitialized in the original
+        }
+        const auto* const pad = CPad::GetPad(0);
+        if (vp.Speed < 0.001f) {
+            return { (int16)(pad->GetAccelerate() - pad->GetBrake()), 0 };
+        }
+        return { pad->GetAccelerate(), pad->GetBrake() };
+    }();
+
+    // 0x50111D
+    const auto freqOffset = brake > 0
+        ? -0.05f
+        : accel > 0
+        ? 0.1f
+        : skid;
+
+    // 0x50113C
+    const auto propSpeed = std::clamp(vortex->m_fPropSpeed / 0.34f, 0.f, 1.f);
+
+    // 0x501178
+    const auto volume = (cfg->VolMax - cfg->VolMin) * propSpeed + cfg->VolMin;
+    const auto freq   = (cfg->FrqMax - cfg->FrqMin) * propSpeed + cfg->FrqSkidFactor * skid + cfg->FrqMin + freqOffset;
+
+    // 0x5011AE
+    UpdateRotorFreq(freq, cfg->FrqStep, cfg->FrqStep);
+
+    // 0x501210
+    UpdateGenericVehicleSound(
+        AE_SOUND_CAR_REV,
+        m_DummySlot,
+        m_DummyEngineBank,
+        0,
+        m_CurrentRotorFrequency,
+        volume,
+        cfg->RollOff
+    );
 }
 
 // Android
@@ -4254,17 +4390,39 @@ void CAEVehicleAudioEntity::UpdateBoatSound(eBoatEngineSoundType st, eSoundBankS
 #pragma region Bicycle
 // 0x4F9710
 void CAEVehicleAudioEntity::PlayBicycleSound(eBicycleSoundType st, eSoundBankSlot slot, eSoundID sfx, float volume, float speed) {
-    if (notsa::bugfixes::CAEVehicleAudioEntity_PlayBicycleSound_VolumeFix) { // Most likely they left this out, because, for example, vehicle sounds (`ProcessPlayerVehicleEngine`) use `UpdateVehicleEngineSound` that does this too
-        volume += m_EventVolume;
-    }
+    // NOTE: The callers (`ProcessBicycleSounds`) already add `m_EventVolume` to `volume`
     if (m_DummySlot == SND_BANK_SLOT_NONE) {
         return;
     }
 
-    const auto DoPlaySound = [&](eSoundID sfx, float rollOff, uint32 flags = 0, int16 playTime = 0) {
+    // 0x4F975C
+    switch (st) {
+    case AE_SOUND_BICYCLE_TYRE: {
+        if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
+            return;
+        }
+        break;
+    }
+    case AE_SOUND_BICYCLE_SPROCKET_1: {
+        if (!AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P)) {
+            return;
+        }
+        break;
+    }
+    case AE_SOUND_BICYCLE_CHAIN_CLANG: {
+        if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS)) {
+            return;
+        }
+        break;
+    }
+    default:
+        NOTSA_UNREACHABLE();
+    }
+
+    const auto DoPlaySound = [&](eSoundBankSlot bankSlot, eSoundID sfxId, float rollOff, uint32 flags = 0, int16 playTime = 0) {
         m_EngineSounds[st].Sound = AESoundManager.PlaySound({
-            .BankSlotID      = slot,
-            .SoundID       = sfx,
+            .BankSlotID    = bankSlot,
+            .SoundID       = sfxId,
             .AudioEntity   = this,
             .Pos           = m_Entity->GetPosition(),
             .Volume        = volume,
@@ -4276,16 +4434,13 @@ void CAEVehicleAudioEntity::PlayBicycleSound(eBicycleSoundType st, eSoundBankSlo
     };
 
     if (st != AE_SOUND_BICYCLE_CHAIN_CLANG) {
-        if (UpdateVehicleEngineSoundRawVolume(st, speed, volume)) {
+        if (UpdateVehicleEngineSoundRawVolume(st, speed, volume)) { // 0x4F9986
             return;
         }
     }
 
     switch (st) {
-    case AE_SOUND_BICYCLE_CHAIN_CLANG: {
-        if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS)) {
-            return;
-        }
+    case AE_SOUND_BICYCLE_CHAIN_CLANG: { // 0x4F97B3
         if (GetEngineSound(AE_SOUND_BICYCLE_CHAIN_CLANG)) {
             return;
         }
@@ -4298,20 +4453,17 @@ void CAEVehicleAudioEntity::PlayBicycleSound(eBicycleSoundType st, eSoundBankSlo
             {8, 25},
             {9, 50}
         };
-        const auto* const choice = &CGeneral::RandomChoice(RandomArray);
-        DoPlaySound(choice->SfxID, 1.f, SOUND_START_PERCENTAGE, choice->PlayPercentage);
+        // NOTE: Not `CGeneral::RandomChoice`, the original rolls with this function
+        const auto* const choice = &RandomArray[CAEAudioUtility::GetRandomNumberInRange(0, 3)];
+        DoPlaySound(SND_BANK_SLOT_COLLISIONS, choice->SfxID, 1.f, SOUND_START_PERCENTAGE, choice->PlayPercentage);
         break;
     }
-    case AE_SOUND_BICYCLE_TYRE: {
-        if (AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
-            DoPlaySound(sfx, 2.5f);
-        }
+    case AE_SOUND_BICYCLE_TYRE: { // 0x4F98EF
+        DoPlaySound(slot, sfx, 2.5f);
         break;
     }
-    case AE_SOUND_BICYCLE_SPROCKET_1: {
-        if (AEAudioHardware.IsSoundBankLoaded(m_PlayerEngineBank, SND_BANK_SLOT_PLAYER_ENGINE_P)) {
-            DoPlaySound(sfx, 1.5f);
-        }
+    case AE_SOUND_BICYCLE_SPROCKET_1: { // 0x4F988B
+        DoPlaySound(slot, sfx, 1.5f);
         break;
     }
     default:
@@ -4331,13 +4483,59 @@ float CAEVehicleAudioEntity::GetBaseVolumeForBicycleTyre(float ratio) const noex
 }
 
 // 0x4FFDC0
-void CAEVehicleAudioEntity::ProcessDummyBicycle(tVehicleParams& params) {
-    plugin::CallMethod<0x4FFDC0, CAEVehicleAudioEntity*, tVehicleParams&>(this, params);
+void CAEVehicleAudioEntity::ProcessDummyBicycle(tVehicleParams& vp) {
+    if (!EnsureHasDummySlot() || !EnsureSoundBankIsLoaded(true)) {
+        return;
+    }
+    ProcessBicycleSounds(vp, s_DummyBicycleWasFreewheeling);
 }
 
 // 0x500040
-void CAEVehicleAudioEntity::ProcessPlayerBicycle(tVehicleParams& params) {
-    plugin::CallMethod<0x500040, CAEVehicleAudioEntity*, tVehicleParams&>(this, params);
+void CAEVehicleAudioEntity::ProcessPlayerBicycle(tVehicleParams& vp) {
+    if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot)) {
+        return;
+    }
+
+    const auto* const bmx = vp.Vehicle->AsBmx();
+
+    // 0x500075 - NOTE: Framerate dependent
+    if (bmx->m_fControlPedaling > 5.f && s_PlayerBicyclePrevCrankAngle * bmx->m_fCrankAngle < 0.f && s_PlayerBicycleCrankTimer == 0.f) {
+        s_PlayerBicycleCrankTimer = 6.f;
+    }
+    s_PlayerBicycleCrankTimer = notsa::step_down_to(s_PlayerBicycleCrankTimer, 0.f, 0.7f);
+
+    ProcessBicycleSounds(vp, s_PlayerBicycleWasFreewheeling);
+
+    s_PlayerBicyclePrevCrankAngle = bmx->m_fCrankAngle;
+}
+
+// notsa - Shared by `ProcessDummyBicycle` (0x4FFE6F) and `ProcessPlayerBicycle` (0x5000EE)
+void CAEVehicleAudioEntity::ProcessBicycleSounds(tVehicleParams& vp, bool& wasFreewheeling) {
+    const auto* const cfg       = &s_Config.Bicycle;
+    auto* const       bmx       = vp.Vehicle->AsBmx();
+
+    const auto speedRatio       = std::clamp(std::abs(vp.Speed / vp.Transmission->m_MaxVelocity), 0.f, 1.f);
+    const auto numContactWheels = (float)(bmx->GetNumContactWheels());
+
+    // 0x4FFEE1 - Tyre
+    const auto leanFactor    = std::abs(std::sin(bmx->GetRideAnimData()->LeanAngle)) * cfg->TyreFrqLeanFactor;
+    const auto tyreFrqRange  = cfg->TyreFrqMax - cfg->TyreFrqMin;
+    const auto tyreVolume    = CAEAudioUtility::AudioLog10(numContactWheels * 0.25f * speedRatio) * 20.f + m_EventVolume + cfg->TyreVolBase;
+    const auto tyreFrequency = (leanFactor + 1.f) * (numContactWheels * tyreFrqRange * 0.125f + tyreFrqRange * speedRatio + cfg->TyreFrqMax); // NOTE: The max is the base
+
+    // 0x4FFF56 - Sprocket (freewheel)
+    const auto isFreewheeling    = bmx->m_bIsFreewheeling;
+    const auto sprocketVolume    = CAEAudioUtility::AudioLog10(isFreewheeling ? GetBaseVolumeForBicycleTyre(speedRatio) : 0.f) * 20.f + m_EventVolume + cfg->SprocketVolBase;
+    const auto sprocketFrequency = (cfg->SprocketFrqMax - cfg->SprocketFrqMin) * speedRatio + cfg->SprocketFrqMin;
+
+    PlayBicycleSound(AE_SOUND_BICYCLE_TYRE, m_DummySlot, 0, tyreVolume, tyreFrequency);
+    PlayBicycleSound(AE_SOUND_BICYCLE_SPROCKET_1, m_DummySlot, 1, sprocketVolume, sprocketFrequency);
+
+    // 0x500001 - Started pedalling again
+    if (!isFreewheeling && wasFreewheeling) {
+        PlayBicycleSound(AE_SOUND_BICYCLE_CHAIN_CLANG, m_DummySlot, 1, tyreVolume, 1.f);
+    }
+    wasFreewheeling = isFreewheeling;
 }
 #pragma endregion
 
@@ -4848,17 +5046,17 @@ void CAEVehicleAudioEntity::InjectHooks() {
     // Jet
     RH_ScopedInstall(ProcessPlayerJet, 0x501650);
     RH_ScopedInstall(ProcessDummyJet, 0x501960);
-    RH_ScopedInstall(ProcessGenericJet, 0x4FF900, { .Reversed = false });
+    RH_ScopedInstall(ProcessGenericJet, 0x4FF900);
 
     // Bicycle
     RH_ScopedInstall(PlayBicycleSound, 0x4F9710);
     RH_ScopedInstall(GetBaseVolumeForBicycleTyre, 0x4F60B0);
-    RH_ScopedInstall(ProcessDummyBicycle, 0x4FFDC0, { .Reversed = false });
-    RH_ScopedInstall(ProcessPlayerBicycle, 0x500040, { .Reversed = false });
+    RH_ScopedInstall(ProcessDummyBicycle, 0x4FFDC0);
+    RH_ScopedInstall(ProcessPlayerBicycle, 0x500040);
 
     RH_ScopedInstall(ProcessPlayerCombine, 0x500CE0);
     RH_ScopedInstall(ProcessDummyRCCar, 0x500DC0);
-    RH_ScopedInstall(ProcessDummyHovercraft, 0x500F50, { .Reversed = false });
+    RH_ScopedInstall(ProcessDummyHovercraft, 0x500F50);
     RH_ScopedInstall(ProcessDummyGolfCart, 0x501270);
     RH_ScopedInstall(ProcessDummyVehicleEngine, 0x501480);
     RH_ScopedInstall(ProcessSpecialVehicle, 0x501AB0);

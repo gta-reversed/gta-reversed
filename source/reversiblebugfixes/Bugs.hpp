@@ -145,4 +145,29 @@ inline const ReversibleBugFix CVehicleModelInfo_SetClump_DirtMaterialsNeverFound
     .Credit          = "SilentPatch Contributors, W4liss0n",
     .RequiresRestart = true
 };
+inline const ReversibleBugFix CVehicle_ProcessWheel_and_ProcessBikeWheel_AlreadySkiddingNotReset{
+    .Name        = "CVehicle::ProcessWheel/ProcessBikeWheel - alreadySkidding reset",
+    .Description = "There are 3 and 4 statics, respectively, describing wheel state which are reset every frame EXCEPT for alreadySkidding. The fix makes alreadySkidding resetable, it has an impact on physics model since traction loss is now calculated as originally intended",
+    .Credit      = "re3/VC Contributors"
+};
+inline const ReversibleBugFix CVehicle_ScanAndMarkTargetForHeatSeekingMissile_NotProperlyStashedLOSTimestamps{
+    .Name        = "CVehicle::CVehicle_ScanAndMarkTargetForHeatSeekingMissile - LOS timestamps",
+    .Description = "Idea is to stash LOS target visibility var to not call CWorld::GetIsLineOfSightClear every frame, for some reason they use == 0 and > 1 ops respectively for last time LOS check and then flag set, so check performed every frame and not each ~1 sec",
+    .Credit      = "aeaeo"
+};
+inline const ReversibleBugFix CTaskComplexDriveToPoint_IsTargetBlocked_DistScale{
+    .Name        = "CTaskComplexDriveToPoint::IsTargetBlocked - distance scale",
+    .Description = "The original multiplies the squared distance by 1.5 (so the vehicle only has to be within `sqrt(1.5)` times the radii); the fix scales the distance itself by 1.5",
+    .Credit      = "TheReal-Kaze"
+};
+inline const ReversibleBugFix CTaskComplexSignalAtPed_Constructor_InitialPause{
+    .Name        = "CTaskComplexSignalAtPed::Constructor - Initial pause",
+    .Description = "The original constructor ignores the initial pause argument, so the ped always pauses for a random time between 0 and 2 seconds before signaling. The fix uses the provided initial pause value.",
+    .Credit      = "Pirulax"
+};
+inline const ReversibleBugFix CTaskComplexFollowPedFootsteps_ControlSubTask_TrailLength{
+    .Name        = "CTaskComplexFollowPedFootsteps::ControlSubTask - Trail length",
+    .Description = "To choose between walking and running the original sums the squared distances of the footsteps to the first one. The fix uses the length of the way to the target along the footsteps.",
+    .Credit      = "TheReal-Kaze"
+};
 };
