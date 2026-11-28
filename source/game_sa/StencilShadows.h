@@ -14,14 +14,14 @@ public:
     static bool GraphicsHighQuality();
 
     static void UpdateHierarchy(CStencilShadowObject*& firstAvailable, CStencilShadowObject*& firstActive, CStencilShadowObject* newOne);
-    static void RegisterStencilShadows(CVector& cameraPos, bool doNotCreateNew);
+    static bool RegisterStencilShadows(CVector& cameraPos, bool doNotCreateNew);
 
     static void RenderStencilShadows();
     static bool RenderForVehicle(CStencilShadowObject* object);
     static bool RenderForObject(CStencilShadowObject* object);
     static void Render(const CRGBA& color);
     static void RenderBuffer(const CVector& pos);
-    static void SunSetPositionFromEntity(const CEntity* entity);
+    static void SunSetPositionFromEntity(const RwObject* object);
 
     static void sub_710CC0(int32 indices, int32 vertices);
 
