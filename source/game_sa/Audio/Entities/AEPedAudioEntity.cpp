@@ -111,12 +111,40 @@ void CAEPedAudioEntity::AddAudioEvent(eAudioEvents event, float volume, float sp
         if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AE_PED_CRUNCH, this)) {
             break;
         }
-        AESoundManager.PlaySound({ .BankSlotID = SND_BANK_SLOT_COLLISIONS, .SoundID = 29, .AudioEntity = this, .Pos = entity->GetPosition(), .Volume = volume, .RollOffFactor = 1.5f, .Speed = speed, .Doppler = 1.0f, .FrameDelay = 0, .Flags = SOUND_DEFAULT, .FrequencyVariance = 0.06f, .PlayTime = 0, .EventID = AE_PED_CRUNCH });
+        AESoundManager.PlaySound({
+            .BankSlotID        = SND_BANK_SLOT_COLLISIONS,
+            .SoundID           = 29,
+            .AudioEntity       = this,
+            .Pos               = entity->GetPosition(),
+            .Volume            = volume,
+            .RollOffFactor     = 1.5f,
+            .Speed             = speed,
+            .Doppler           = 1.0f,
+            .FrameDelay        = 0,
+            .Flags             = SOUND_DEFAULT,
+            .FrequencyVariance = 0.06f,
+            .PlayTime          = 0,
+            .EventID           = AE_PED_CRUNCH,
+        });
 
         if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AE_PED_KNOCK_DOWN, this) != 0) {
             break;
         }
-        AESoundManager.PlaySound({ .BankSlotID = SND_BANK_SLOT_COLLISIONS, .SoundID = (eSoundID)(CAEAudioUtility::GetRandomNumberInRange(47, 49)), .AudioEntity = this, .Pos = entity->GetPosition(), .Volume = volume, .RollOffFactor = 1.5f, .Speed = speed, .Doppler = 1.0f, .FrameDelay = 0, .Flags = SOUND_DEFAULT, .FrequencyVariance = 0.06f, .PlayTime = 0, .EventID = AE_PED_KNOCK_DOWN });
+        AESoundManager.PlaySound({
+            .BankSlotID        = SND_BANK_SLOT_COLLISIONS,
+            .SoundID           = (eSoundID)(CAEAudioUtility::GetRandomNumberInRange(47, 49)),
+            .AudioEntity       = this,
+            .Pos               = entity->GetPosition(),
+            .Volume            = volume,
+            .RollOffFactor     = 1.5f,
+            .Speed             = speed,
+            .Doppler           = 1.0f,
+            .FrameDelay        = 0,
+            .Flags             = SOUND_DEFAULT,
+            .FrequencyVariance = 0.06f,
+            .PlayTime          = 0,
+            .EventID           = AE_PED_KNOCK_DOWN,
+        });
         break;
     }
     default:
@@ -410,7 +438,17 @@ void CAEPedAudioEntity::HandleLandingEvent(eAudioEvents event) {
     }
 
     const auto PlayLandingSound = [&](eSoundBankSlot slot, eSoundID soundID, float volume, int16 playPos) {
-        AESoundManager.PlaySound({ .BankSlotID = slot, .SoundID = soundID, .AudioEntity = this, .Pos = m_Ped->GetPosition(), .Volume = volume, .Flags = SOUND_START_PERCENTAGE, .FrequencyVariance = 0.0588f, .PlayTime = playPos, .RegisterWithEntity = m_Ped });
+        AESoundManager.PlaySound({
+            .BankSlotID         = slot,
+            .SoundID            = soundID,
+            .AudioEntity        = this,
+            .Pos                = m_Ped->GetPosition(),
+            .Volume             = volume,
+            .Flags              = SOUND_START_PERCENTAGE,
+            .FrequencyVariance  = 0.0588f,
+            .PlayTime           = playPos,
+            .RegisterWithEntity = m_Ped,
+        });
     };
     const auto volume = GetDefaultVolume(event);
     if (g_surfaceInfos.IsAudioWater(m_Ped->m_nContactSurface)) {
@@ -702,7 +740,19 @@ void CAEPedAudioEntity::HandlePedJacked(eAudioEvents event) {
 
     // The sounds start silent (0 speed), `UpdateParameters` gives them speed 1 once `startTimeMs` has passed
     const auto PlayJackedSound = [&](eSoundBankSlot slot, eSoundID soundID, uint32 startTimeMs) {
-        AESoundManager.PlaySound({ .BankSlotID = slot, .SoundID = soundID, .AudioEntity = this, .Pos = m_Ped->GetPosition(), .Volume = volume, .RollOffFactor = 2.f, .Speed = 0.f, .Flags = SOUND_REQUEST_UPDATES, .RegisterWithEntity = m_Ped, .EventID = event, .ClientVariable = (float)(startTimeMs) });
+        AESoundManager.PlaySound({
+            .BankSlotID         = slot,
+            .SoundID            = soundID,
+            .AudioEntity        = this,
+            .Pos                = m_Ped->GetPosition(),
+            .Volume             = volume,
+            .RollOffFactor      = 2.f,
+            .Speed              = 0.f,
+            .Flags              = SOUND_REQUEST_UPDATES,
+            .RegisterWithEntity = m_Ped,
+            .EventID            = event,
+            .ClientVariable     = (float)(startTimeMs),
+        });
     };
     const auto PlayHitSounds = [&](eSoundID strikeSoundID, eSoundID impactSoundID, uint32 startTimeMs) {
         PlayJackedSound(SND_BANK_SLOT_WEAPON_GEN, strikeSoundID, startTimeMs);
@@ -869,8 +919,7 @@ void CAEPedAudioEntity::PlayFightSound(eSoundBankSlot slot, eSoundID soundID, eA
 
 // 0x4DA510
 float CAEPedAudioEntity::GetHitSurfaceVolume(eSurfaceType surface) {
-    // NOTE: The original's x87 `FYL2X` keeps the logarithm in full precision, a `float` one is 1 ulp off for some of the table's values
-    return (float)(std::log10((double)((float)(gCollisionLookup[surface].ParamD) * 0.01f)) * 20.f);
+    return std::log10((float)(gCollisionLookup[surface].ParamD) * 0.01f) * 20.f;
 }
 
 void CAEPedAudioEntity::InjectHooks() {
