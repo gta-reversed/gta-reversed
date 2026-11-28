@@ -32937,7 +32937,7 @@
   {
     "Category": "CTaskSimpleCarSetPedInAsPassenger",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexDriveFireTruck",
@@ -42191,7 +42191,7 @@
   },
   {
     "Category": "CQuadBike",
-    "Name": "Constructor",
+    "Name": "Constructor-1",
     "IsReversed": true
   },
   {
@@ -42217,7 +42217,7 @@
   {
     "Category": "CQuadBike",
     "Name": "ProcessControl",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CQuadBike",

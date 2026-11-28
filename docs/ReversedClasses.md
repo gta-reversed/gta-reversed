@@ -1,17 +1,17 @@
 # Reimplementation progress (*): 93%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 28, 2026 at 20:22:48 UTC
-(Triggered by commit [89dcc432](https://github.com/gta-reversed/gta-reversed/commit/89dcc432d59c9d02d19dfaed8a838b2d6c35a895))
+Last update was at Nov 28, 2026 at 20:52:31 UTC
+(Triggered by commit [4235b79a](https://github.com/gta-reversed/gta-reversed/commit/4235b79a6b1a784b48130093142eda1b84fcf230))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8305 out of 8927 functions done in 797 categories)
+## Stats (8307 out of 8927 functions done in 797 categories)
 
-#### Completely reversed categories (685/797) [86%]
+#### Completely reversed categories (687/797) [86%]
 
 <details>
 <summary>See list of categories</summary>
@@ -546,6 +546,7 @@ Last update was at Nov 28, 2026 at 20:22:48 UTC
 - CTaskComplexGoToPointAndStandStill (7)<br />
 - CTaskSimpleAchieveHeading (5)<br />
 - CTaskSimpleGiveCPR (6)<br />
+- CTaskSimpleCarSetPedInAsPassenger (6)<br />
 - CTaskComplexDriveFireTruck (6)<br />
 - CTaskSimpleSwim (11)<br />
 - CTaskSimplePause (4)<br />
@@ -692,6 +693,7 @@ Last update was at Nov 28, 2026 at 20:22:48 UTC
 - CAutomobile (101)<br />
 - CBoat (23)<br />
 - CHeli (11)<br />
+- CQuadBike (12)<br />
 - CTrailer (13)<br />
 - FurnitureGroup_c (6)<br />
 - FurnitureManager_c (7)<br />
@@ -703,7 +705,7 @@ Last update was at Nov 28, 2026 at 20:22:48 UTC
 
 </details>
 
-#### Partially reversed categories (102/797) [13%]
+#### Partially reversed categories (100/797) [13%]
 
 <details>
 <summary>See list of categories</summary>
@@ -778,7 +780,6 @@ Last update was at Nov 28, 2026 at 20:22:48 UTC
 - CTaskComplexWanderStandard (5/10) [50%]<br />
 - CTaskComplexSunbathe (4/8) [50%]<br />
 - CTaskComplexCrossRoadLookAndAchieveHeading (5/9) [56%]<br />
-- CTaskSimpleCarSetPedInAsPassenger (5/6) [83%]<br />
 - CTaskComplexWalkRoundObject (5/8) [62%]<br />
 - CTaskComplexKillPedOnFoot (3/8) [38%]<br />
 - CTaskSimpleCarSetPedOut (5/7) [71%]<br />
@@ -802,7 +803,6 @@ Last update was at Nov 28, 2026 at 20:22:48 UTC
 - CBmx (7/10) [70%]<br />
 - CMonsterTruck (5/11) [45%]<br />
 - CPlane (14/23) [61%]<br />
-- CQuadBike (11/12) [92%]<br />
 - CTrain (22/41) [54%]<br />
 - CVehicle (157/160) [98%]<br />
 - Interior_c (1/52) [2%]<br />
