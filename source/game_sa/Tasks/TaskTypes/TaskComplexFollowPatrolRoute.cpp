@@ -41,7 +41,7 @@ bool CTaskComplexFollowPatrolRoute::MakeAbortable(CPed* ped, eAbortPriority prio
         m_Route->Flush();
     }
     m_PedPositionWhenAborted = ped->GetPosition();
-    m_IsAborting = m_pSubTask->MakeAbortable(ped, priority, event);
+    m_IsAborting             = m_pSubTask->MakeAbortable(ped, priority, event);
     return m_IsAborting;
 }
 
