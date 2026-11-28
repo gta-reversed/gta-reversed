@@ -51,26 +51,20 @@ CTaskGangHassleVehicle::~CTaskGangHassleVehicle() {
 
 // 0x65FDD0
 float CTaskGangHassleVehicle::GetTargetHeading(CPed* ped) {
-    assert(m_Vehicle);
-    const auto* mat = m_Vehicle->m_matrix;
-    CVector2D dir{ mat->GetRight().x, mat->GetRight().y };
+    const CVector2D fwd = m_Vehicle->GetMatrix().GetForward(),
+                    right = m_Vehicle->GetMatrix().GetRight();
+    const auto  GetHeading = [](CVector2D dir) {
+        return CGeneral::LimitRadianAngle(dir.Heading());
+    };
     switch (m_nHasslePosId) {
     case 0:
-    case 2:
-        dir = CVector2D{ mat->GetRight().x, mat->GetRight().y };
-        break;
+    case 2:  return GetHeading(right); // Right
     case 1:
-    case 3:
-        dir = CVector2D{ -mat->GetRight().x, -mat->GetRight().y };
-        break;
-    case 4:
-        dir = CVector2D{ mat->GetForward().x, mat->GetForward().y };
-        break;
-    case 5:
-        dir = CVector2D{ -mat->GetForward().x, -mat->GetForward().y };
-        break;
+    case 3:  return GetHeading(-right); // Left
+    case 4:  return GetHeading(fwd);    // Front
+    case 5:  return GetHeading(-fwd);   // Back
+    default: return GetHeading(right);  // Right
     }
-    return CGeneral::LimitRadianAngle(CGeneral::GetRadianAngleBetweenPoints(dir.x, dir.y, 0.f, 0.f));
 }
 
 // 0x6641A0
