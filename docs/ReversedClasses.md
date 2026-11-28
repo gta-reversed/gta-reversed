@@ -1,17 +1,17 @@
 # Reimplementation progress (*): 93%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 28, 2026 at 19:05:59 UTC
-(Triggered by commit [a1f6888b](https://github.com/gta-reversed/gta-reversed/commit/a1f6888b171db36dacc7c87a06118dc2cf48c7cd))
+Last update was at Nov 28, 2026 at 19:49:53 UTC
+(Triggered by commit [64ff3920](https://github.com/gta-reversed/gta-reversed/commit/64ff3920f8da21a697a98a586575463f7e28797d))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8287 out of 8926 functions done in 797 categories)
+## Stats (8300 out of 8927 functions done in 797 categories)
 
-#### Completely reversed categories (678/797) [85%]
+#### Completely reversed categories (684/797) [86%]
 
 <details>
 <summary>See list of categories</summary>
@@ -38,6 +38,7 @@ Last update was at Nov 28, 2026 at 19:05:59 UTC
 - IKChain_c (20)<br />
 - CCheckpoint (1)<br />
 - CCheckpoints (8)<br />
+- CWeaponEffects (9)<br />
 - CBouncingPanel (3)<br />
 - CWeaponInfo (10)<br />
 - CCurrentVehicle (2)<br />
@@ -126,6 +127,7 @@ Last update was at Nov 28, 2026 at 19:05:59 UTC
 - CColourSet (2)<br />
 - CSkidmarks (7)<br />
 - CMovingThings (5)<br />
+- CRoadBlocks (8)<br />
 - CBridge (4)<br />
 - CCranes (5)<br />
 - CGridRef (5)<br />
@@ -296,6 +298,7 @@ Last update was at Nov 28, 2026 at 19:05:59 UTC
 - CEventSexyVehicle (7)<br />
 - CEventChatPartner (7)<br />
 - CEventCopCarBeingStolen (2)<br />
+- CEventHandler (72)<br />
 - CEventAcquaintancePedHate (1)<br />
 - CEventAcquaintancePedHateBadlyLit (2)<br />
 - CEventInteriorUseInfo (8)<br />
@@ -350,6 +353,7 @@ Last update was at Nov 28, 2026 at 19:05:59 UTC
 - CTaskAllocatorPlayerCommandAttack (3)<br />
 - CTaskComplexUseClosestFreeScriptedAttractorRun (4)<br />
 - CTaskComplexUseClosestFreeScriptedAttractorSprint (4)<br />
+- CTaskSimpleChoking (8)<br />
 - CTaskSimpleLeaveGroup (2)<br />
 - CTaskComplexDiveFromAttachedEntityAndGetUp (7)<br />
 - CTaskGangHasslePed (7)<br />
@@ -602,6 +606,7 @@ Last update was at Nov 28, 2026 at 19:05:59 UTC
 - NodeNamePlugin (3)<br />
 - JPegPlugin (5)<br />
 - PipelinePlugin (3)<br />
+- RpAnimBlend (43)<br />
 - CCollisionPlugin (2)<br />
 - BreakablePlugin (6)<br />
 - RtAnim (1)<br />
@@ -662,6 +667,7 @@ Last update was at Nov 28, 2026 at 19:05:59 UTC
 - CAEWeaponAudioEntity (20)<br />
 - CAEScriptAudioEntity (19)<br />
 - CAETwinLoopSoundEntity (7)<br />
+- CAEVehicleAudioEntity (106)<br />
 - CAEWaterCannonAudioEntity (7)<br />
 - CAEWeatherAudioEntity (5)<br />
 - CAEAudioChannel (12)<br />
@@ -696,7 +702,7 @@ Last update was at Nov 28, 2026 at 19:05:59 UTC
 
 </details>
 
-#### Partially reversed categories (109/797) [14%]
+#### Partially reversed categories (103/797) [13%]
 
 <details>
 <summary>See list of categories</summary>
@@ -704,7 +710,6 @@ Last update was at Nov 28, 2026 at 19:05:59 UTC
 - CPopCycle (14/15) [93%]<br />
 - CInterestingEvents (3/7) [43%]<br />
 - CMenuSystem (20/21) [95%]<br />
-- CWeaponEffects (8/9) [89%]<br />
 - CPedList (5/7) [71%]<br />
 - CRope (5/7) [71%]<br />
 - CRopes (9/11) [82%]<br />
@@ -723,11 +728,10 @@ Last update was at Nov 28, 2026 at 19:05:59 UTC
 - CStencilShadows (12/13) [92%]<br />
 - CCamera (108/114) [95%]<br />
 - CGangWars (32/35) [91%]<br />
-- CRoadBlocks (7/8) [88%]<br />
 - CPedGroups (2/11) [18%]<br />
 - CCustomCarPlateMgr (14/15) [93%]<br />
 - CEntryExit (10/11) [91%]<br />
-- CPlayerInfo (25/28) [89%]<br />
+- CPlayerInfo (26/29) [90%]<br />
 - CCarEnterExit (27/32) [84%]<br />
 - CPathFind (54/62) [87%]<br />
 - CRadar (63/65) [97%]<br />
@@ -744,12 +748,10 @@ Last update was at Nov 28, 2026 at 19:05:59 UTC
 - FxSystem_c (31/35) [89%]<br />
 - FxPrimBP_c (1/2) [50%]<br />
 - FxEmitterBP_c (2/9) [22%]<br />
-- CEventHandler (69/72) [96%]<br />
 - CEventScanner (1/4) [25%]<br />
 - CPedGroupDefaultTaskAllocatorSitInLeaderCar (1/2) [50%]<br />
 - CTaskAllocatorKillThreatsBasic (5/6) [83%]<br />
 - CTaskComplexUseClosestFreeScriptedAttractor (6/8) [75%]<br />
-- CTaskSimpleChoking (5/8) [62%]<br />
 - CTaskGangHassleVehicle (3/8) [38%]<br />
 - CTaskComplexFollowPatrolRoute (5/9) [56%]<br />
 - CTaskComplexGangJoinRespond (3/7) [43%]<br />
@@ -789,13 +791,11 @@ Last update was at Nov 28, 2026 at 19:05:59 UTC
 - CTaskSimpleSlideToCoord (6/7) [86%]<br />
 - CTaskComplexPartnerDeal (5/7) [71%]<br />
 - CTaskComplexArrestPed (4/7) [57%]<br />
-- RpAnimBlend (42/43) [98%]<br />
 - CCustomBuildingDNPipeline (14/16) [88%]<br />
 - CConversations (10/11) [91%]<br />
 - CPedToPlayerConversations (2/3) [67%]<br />
 - CAEPedAudioEntity (16/20) [80%]<br />
 - CAEPoliceScannerAudioEntity (13/17) [76%]<br />
-- CAEVehicleAudioEntity (103/106) [97%]<br />
 - CAEAmbienceTrackManager (6/7) [86%]<br />
 - CAERadioTrackManager (38/43) [88%]<br />
 - CBike (22/40) [55%]<br />

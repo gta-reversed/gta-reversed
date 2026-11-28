@@ -2127,7 +2127,7 @@
   {
     "Category": "CWeaponEffects",
     "Name": "Render",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CPedList",
@@ -11962,7 +11962,7 @@
   {
     "Category": "CRoadBlocks",
     "Name": "CreateRoadBlockBetween2Points",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CRoadBlocks",
@@ -13202,6 +13202,11 @@
   {
     "Category": "CPlayerInfo",
     "Name": "Save",
+    "IsReversed": true
+  },
+  {
+    "Category": "CPlayerInfo",
+    "Name": "CPlayerCrossHair::Render",
     "IsReversed": true
   },
   {
@@ -22522,7 +22527,7 @@
   {
     "Category": "CEventHandler",
     "Name": "ComputeKnockOffBikeResponse",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CEventHandler",
@@ -22562,12 +22567,12 @@
   {
     "Category": "CEventHandler",
     "Name": "ComputePedCollisionWithPedResponse",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CEventHandler",
     "Name": "ComputePedCollisionWithPlayerResponse",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CEventHandler",
@@ -24887,12 +24892,12 @@
   {
     "Category": "CTaskSimpleChoking",
     "Name": "DeleteAnimChokeCB",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleChoking",
     "Name": "UpdateChoke",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleChoking",
@@ -24912,7 +24917,7 @@
   {
     "Category": "CTaskSimpleChoking",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleLeaveGroup",
@@ -35652,7 +35657,7 @@
   {
     "Category": "RpAnimBlend",
     "Name": "RpAnimBlendClumpUpdateAnimations",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "RpAnimBlend",
@@ -39567,12 +39572,12 @@
   {
     "Category": "CAEVehicleAudioEntity",
     "Name": "ProcessDummyBicycle",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEVehicleAudioEntity",
     "Name": "ProcessPlayerBicycle",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEVehicleAudioEntity",
@@ -39587,7 +39592,7 @@
   {
     "Category": "CAEVehicleAudioEntity",
     "Name": "ProcessDummyHovercraft",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEVehicleAudioEntity",
