@@ -1,17 +1,17 @@
 # Reimplementation progress (*): 93%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 28, 2026 at 22:53:02 UTC
-(Triggered by commit [25bfda39](https://github.com/gta-reversed/gta-reversed/commit/25bfda3907d4e239487e26b4e1cb1be0bd471cad))
+Last update was at Nov 28, 2026 at 23:20:02 UTC
+(Triggered by commit [1dfea5a6](https://github.com/gta-reversed/gta-reversed/commit/1dfea5a67d4d68db1f5ce2b77f5b296a25705154))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8332 out of 8942 functions done in 797 categories)
+## Stats (8337 out of 8942 functions done in 797 categories)
 
-#### Completely reversed categories (693/797) [87%]
+#### Completely reversed categories (695/797) [87%]
 
 <details>
 <summary>See list of categories</summary>
@@ -116,6 +116,7 @@ Last update was at Nov 28, 2026 at 22:53:02 UTC
 - COcclusion (5)<br />
 - COccluder (3)<br />
 - CActiveOccluder (2)<br />
+- CPostEffects (38)<br />
 - CIniFile (1)<br />
 - CStencilShadowObject (3)<br />
 - CFont (39)<br />
@@ -382,6 +383,7 @@ Last update was at Nov 28, 2026 at 22:53:02 UTC
 - CTaskComplexFleeShooting (8)<br />
 - CTaskComplexFollowLeaderAnyMeans (8)<br />
 - CTaskComplexFollowPointRoute (13)<br />
+- CTaskComplexGangJoinRespond (7)<br />
 - CTaskComplexGangLeader (13)<br />
 - CTaskComplexGetOnBoatSeat (8)<br />
 - CTaskComplexGoToAttractor (8)<br />
@@ -711,7 +713,7 @@ Last update was at Nov 28, 2026 at 22:53:02 UTC
 
 </details>
 
-#### Partially reversed categories (95/797) [12%]
+#### Partially reversed categories (93/797) [12%]
 
 <details>
 <summary>See list of categories</summary>
@@ -732,7 +734,6 @@ Last update was at Nov 28, 2026 at 22:53:02 UTC
 - CCarCtrl (27/110) [25%]<br />
 - CGarage (4/18) [22%]<br />
 - CGarages (21/27) [78%]<br />
-- CPostEffects (37/38) [97%]<br />
 - CStencilShadows (12/13) [92%]<br />
 - CCamera (108/114) [95%]<br />
 - CGangWars (32/35) [91%]<br />
@@ -760,7 +761,6 @@ Last update was at Nov 28, 2026 at 22:53:02 UTC
 - CTaskAllocatorKillThreatsBasic (5/6) [83%]<br />
 - CTaskGangHassleVehicle (3/8) [38%]<br />
 - CTaskComplexFollowPatrolRoute (5/9) [56%]<br />
-- CTaskComplexGangJoinRespond (3/7) [43%]<br />
 - CTaskComplexGoToPointAnyMeans (5/7) [71%]<br />
 - CTaskComplexKillCriminal (9/11) [82%]<br />
 - CTaskComplexKillPedOnFootArmed (9/11) [82%]<br />
