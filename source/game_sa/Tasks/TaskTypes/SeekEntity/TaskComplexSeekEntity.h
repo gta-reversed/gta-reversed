@@ -33,13 +33,14 @@ public:
     static constexpr auto Type = eTaskType::TASK_COMPLEX_SEEK_ENTITY;
 
     CTaskComplexSeekEntityBase(
-        CEntity* entity,
-        int32    seekInterval,
-        int32    scanInterval,
-        float    maxEntityDist2D,
-        float    moveStateRadius,
-        float    followNodeThresholdHeightChange,
-        float    minEntityDist2D = 0.f
+        CEntity*   entity,
+        int32      seekInterval,
+        int32      scanInterval,
+        float      maxEntityDist2D,
+        float      moveStateRadius,
+        float      followNodeThresholdHeightChange,
+        float      minEntityDist2D = 0.f,
+        eMoveState moveState       = PEDMOVE_RUN
     ) :
         m_entityToSeek{ entity },
         m_seekInterval{ seekInterval },
@@ -47,7 +48,8 @@ public:
         m_maxEntityDist2D{ maxEntityDist2D },
         m_moveStateRadius{ moveStateRadius },
         m_minEntityDist2D{ minEntityDist2D },
-        m_followNodeThresholdHeightChange{ followNodeThresholdHeightChange } {
+        m_followNodeThresholdHeightChange{ followNodeThresholdHeightChange },
+        m_moveState{ moveState } {
     }
 
     // 0x4BC470
@@ -124,17 +126,20 @@ public:
     }
 
     CTaskComplexSeekEntity(
-        CEntity*  entity,
-        int32     seekInterval,
-        int32     scanInterval,
-        float     maxEntityDist2D,
-        float     moveStateRadius,
-        float     followNodeThresholdHeightChange,
-        bool      bPlayTiredAnim,
-        bool      bFaceEntityWhenDone,
-        T_PosCalc seekPosCalculator = {} // NOTSA
+        CEntity* entity,
+        int32    seekInterval,
+        int32    scanInterval,
+        float    maxEntityDist2D,
+        float    moveStateRadius,
+        float    followNodeThresholdHeightChange,
+        bool     bPlayTiredAnim,
+        bool     bFaceEntityWhenDone,
+
+        // NOTSA ARGS //
+        T_PosCalc  seekPosCalculator = {},
+        eMoveState moveState         = PEDMOVE_RUN
     ) :
-        CTaskComplexSeekEntityBase{ entity, seekInterval, scanInterval, maxEntityDist2D, moveStateRadius, followNodeThresholdHeightChange },
+        CTaskComplexSeekEntityBase{ entity, seekInterval, scanInterval, maxEntityDist2D, moveStateRadius, followNodeThresholdHeightChange, moveState },
         m_bPlayTiredAnim{ bPlayTiredAnim },
         m_bFaceEntityWhenDone{ bFaceEntityWhenDone },
         m_entitySeekPosCalculator{ seekPosCalculator } {
