@@ -24642,7 +24642,7 @@
   {
     "Category": "CPedGroupDefaultTaskAllocatorSitInLeaderCar",
     "Name": "AllocateDefaultTasks",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CPedGroupDefaultTaskAllocatorSitInLeaderCar",
@@ -34826,7 +34826,7 @@
   },
   {
     "Category": "CTaskSimpleSlideToCoord",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
@@ -34847,7 +34847,7 @@
   {
     "Category": "CTaskSimpleSlideToCoord",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexPartnerDeal",
@@ -42946,6 +42946,11 @@
   },
   {
     "Category": "CVehicle",
+    "Name": "AddReplacementUpgrade",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
     "Name": "RemoveReplacementUpgrade",
     "IsReversed": true
   },
@@ -43161,6 +43166,16 @@
   },
   {
     "Category": "CVehicle",
+    "Name": "RemoveVehicleUpgrade",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
+    "Name": "AddUpgrade",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
     "Name": "UpdateTrailerLink",
     "IsReversed": true
   },
@@ -43231,6 +43246,11 @@
   },
   {
     "Category": "CVehicle",
+    "Name": "AddVehicleUpgrade",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
     "Name": "SetupUpgradesAfterLoad",
     "IsReversed": true
   },
@@ -43252,12 +43272,12 @@
   {
     "Category": "CVehicle",
     "Name": "FireFixedMachineGuns",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CVehicle",
     "Name": "DoDriveByShootings",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CVehicle",
@@ -43296,13 +43316,33 @@
   },
   {
     "Category": "CVehicle",
+    "Name": "SetCompAlphaCB",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
+    "Name": "IsValidModForVehicle",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
     "Name": "IsVehiclePointerValid",
     "IsReversed": true
   },
   {
     "Category": "CVehicle",
+    "Name": "RemoveUpgradeCB",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
+    "Name": "FindUpgradeCB",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
     "Name": "RemoveObjectsCB-Object",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CVehicle",
@@ -43312,6 +43352,11 @@
   {
     "Category": "CVehicle",
     "Name": "CopyObjectsCB",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
+    "Name": "FindReplacementUpgradeCB",
     "IsReversed": true
   },
   {

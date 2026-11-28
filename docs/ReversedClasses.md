@@ -1,17 +1,17 @@
 # Reimplementation progress (*): 93%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 28, 2026 at 21:21:14 UTC
-(Triggered by commit [df2b029d](https://github.com/gta-reversed/gta-reversed/commit/df2b029d0102345d59ed77e0a4b2f256aefb19cd))
+Last update was at Nov 28, 2026 at 21:51:55 UTC
+(Triggered by commit [5fcb4b4e](https://github.com/gta-reversed/gta-reversed/commit/5fcb4b4e9308f6a78a87960787816e8660b2ea5e))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8309 out of 8927 functions done in 797 categories)
+## Stats (8323 out of 8936 functions done in 797 categories)
 
-#### Completely reversed categories (688/797) [86%]
+#### Completely reversed categories (691/797) [87%]
 
 <details>
 <summary>See list of categories</summary>
@@ -344,6 +344,7 @@ Last update was at Nov 28, 2026 at 21:21:14 UTC
 - CPedGroupDefaultTaskAllocatorFollowLimited (2)<br />
 - CPedGroupDefaultTaskAllocatorStandStill (2)<br />
 - CPedGroupDefaultTaskAllocatorChat (2)<br />
+- CPedGroupDefaultTaskAllocatorSitInLeaderCar (2)<br />
 - CPedGroupDefaultTaskAllocatorRandom (2)<br />
 - CTaskAllocator (3)<br />
 - CTaskAllocatorKillThreatsDriveby (5)<br />
@@ -591,6 +592,7 @@ Last update was at Nov 28, 2026 at 21:21:14 UTC
 - CTaskComplexEnterBoatAsDriver (8)<br />
 - CTaskComplexUseWaterCannon (5)<br />
 - CTaskComplexDriveToPoint (9)<br />
+- CTaskSimpleSlideToCoord (7)<br />
 - CTaskSimplePickUpEntity (4)<br />
 - CTaskComplexBeInGroup (10)<br />
 - CTaskComplexBeCop (4)<br />
@@ -696,6 +698,7 @@ Last update was at Nov 28, 2026 at 21:21:14 UTC
 - CHeli (11)<br />
 - CQuadBike (12)<br />
 - CTrailer (13)<br />
+- CVehicle (169)<br />
 - FurnitureGroup_c (6)<br />
 - FurnitureManager_c (7)<br />
 - InteriorManager_c (21)<br />
@@ -706,7 +709,7 @@ Last update was at Nov 28, 2026 at 21:21:14 UTC
 
 </details>
 
-#### Partially reversed categories (99/797) [12%]
+#### Partially reversed categories (96/797) [12%]
 
 <details>
 <summary>See list of categories</summary>
@@ -753,7 +756,6 @@ Last update was at Nov 28, 2026 at 21:21:14 UTC
 - FxPrimBP_c (1/2) [50%]<br />
 - FxEmitterBP_c (2/9) [22%]<br />
 - CEventScanner (1/4) [25%]<br />
-- CPedGroupDefaultTaskAllocatorSitInLeaderCar (1/2) [50%]<br />
 - CTaskAllocatorKillThreatsBasic (5/6) [83%]<br />
 - CTaskGangHassleVehicle (3/8) [38%]<br />
 - CTaskComplexFollowPatrolRoute (5/9) [56%]<br />
@@ -789,7 +791,6 @@ Last update was at Nov 28, 2026 at 21:21:14 UTC
 - CTaskComplexProstituteSolicit (7/11) [64%]<br />
 - CTaskComplexPartner (4/10) [40%]<br />
 - CTaskSimpleCarSetPedInAsDriver (5/6) [83%]<br />
-- CTaskSimpleSlideToCoord (6/7) [86%]<br />
 - CTaskComplexPartnerDeal (5/7) [71%]<br />
 - CTaskComplexArrestPed (4/7) [57%]<br />
 - CCustomBuildingDNPipeline (14/16) [88%]<br />
@@ -804,7 +805,6 @@ Last update was at Nov 28, 2026 at 21:21:14 UTC
 - CMonsterTruck (5/11) [45%]<br />
 - CPlane (14/23) [61%]<br />
 - CTrain (22/41) [54%]<br />
-- CVehicle (157/160) [98%]<br />
 - Interior_c (1/52) [2%]<br />
 - InteriorGroup_c (3/24) [12%]<br />
 - CRunningScript (24/39) [62%]<br />
