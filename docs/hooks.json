@@ -6662,7 +6662,7 @@
   {
     "Category": "CPedGroupIntelligence",
     "Name": "ComputeScriptCommandTasks",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCollision",
@@ -10297,7 +10297,7 @@
   {
     "Category": "CPostEffects",
     "Name": "HeatHazeFX",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CPostEffects",
@@ -10372,7 +10372,7 @@
   {
     "Category": "CPostEffects",
     "Name": "Radiosity",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CPostEffects",
@@ -16652,12 +16652,12 @@
   {
     "Category": "CPedSaveStructure",
     "Name": "Construct",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CPedSaveStructure",
     "Name": "Extract",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCopPed",
@@ -18817,62 +18817,127 @@
   {
     "Category": "D3DResourceSystem",
     "Name": "CancelBuffering",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "GetTotalIndexDataSize",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "GetTotalPixelsSize",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "Init",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "SetUseD3DResourceBuffering",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "Shutdown",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "TidyUpD3DIndexBuffers",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "TidyUpD3DTextures",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "CreateIndexBuffer",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "CreateTexture",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "DestroyIndexBuffer",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "DestroyTexture",
-    "IsReversed": false
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DTextureBuffer::Setup",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DTextureBuffer::Clear",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DTextureBuffer::Destroy",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DTextureBuffer::Pop",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DTextureBuffer::Push",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DTextureBuffer::Resize",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DTextureBuffer::GetTotalDataSize",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DTextureBuffer::PushWithoutIncreasingCounter",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DIndexDataBuffer::Clear",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DIndexDataBuffer::Destroy",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DIndexDataBuffer::Pop",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DIndexDataBuffer::Resize",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DIndexDataBuffer::GetTotalDataSize",
+    "IsReversed": true
   },
   {
     "Category": "CStaticShadow",
@@ -19067,12 +19132,12 @@
   {
     "Category": "CShadows",
     "Name": "AddPermanentShadow",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CShadows",
     "Name": "UpdatePermanentShadows",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CShadows",
@@ -19172,17 +19237,17 @@
   {
     "Category": "CShadows",
     "Name": "GeneratePolysForStaticShadow",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CShadows",
     "Name": "StoreStaticShadow",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CShadows",
     "Name": "StoreShadowForVehicle",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CShadows",
@@ -20682,7 +20747,7 @@
   {
     "Category": "CGroupEventHandler",
     "Name": "ComputeResponseLeaderEnteredCar",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CGroupEventHandler",
@@ -25021,7 +25086,7 @@
   },
   {
     "Category": "CTaskLeanOnVehicle",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
@@ -25037,7 +25102,7 @@
   {
     "Category": "CTaskLeanOnVehicle",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexCarSlowBeDraggedOut",
@@ -27112,7 +27177,7 @@
   {
     "Category": "CTaskComplexOpenPassengerDoor",
     "Name": "Clone",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexOpenPassengerDoor",
@@ -31291,12 +31356,12 @@
   },
   {
     "Category": "CTaskSimplePlayerOnFoot",
-    "Name": "Constructor",
+    "Name": "Constructor-0",
     "IsReversed": true
   },
   {
     "Category": "CTaskSimplePlayerOnFoot",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
@@ -31322,7 +31387,7 @@
   {
     "Category": "CTaskSimplePlayerOnFoot",
     "Name": "PlayerControlFighter",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimplePlayerOnFoot",
@@ -31377,22 +31442,22 @@
   {
     "Category": "CTaskComplexFollowPedFootsteps",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowPedFootsteps",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowPedFootsteps",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowPedFootsteps",
     "Name": "CreateSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGetUpAndStandStill",
@@ -32716,6 +32781,11 @@
   },
   {
     "Category": "CTaskComplexBeInCouple",
+    "Name": "GetPartnerSide",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskComplexBeInCouple",
     "Name": "Clone",
     "IsReversed": true
   },
@@ -32732,7 +32802,7 @@
   {
     "Category": "CTaskComplexBeInCouple",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexBeInCouple",
@@ -32742,7 +32812,7 @@
   {
     "Category": "CTaskComplexBeInCouple",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGoToPointAndStandStill",
@@ -33586,12 +33656,12 @@
   },
   {
     "Category": "CTaskComplexWalkRoundCar",
-    "Name": "Constructor",
+    "Name": "Constructor-1",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexWalkRoundCar",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
@@ -33607,7 +33677,7 @@
   {
     "Category": "CTaskComplexWalkRoundCar",
     "Name": "ComputeRouteRoundSmallCar",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWalkRoundCar",
@@ -33617,7 +33687,7 @@
   {
     "Category": "CTaskComplexWalkRoundCar",
     "Name": "ComputeRouteRoundBigCar",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWalkRoundCar",
@@ -33642,12 +33712,12 @@
   {
     "Category": "CTaskComplexWalkRoundCar",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWalkRoundCar",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexMedicTreatInjuredPed",
@@ -33791,13 +33861,13 @@
   },
   {
     "Category": "CTaskComplexKillPedFromBoat",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexKillPedFromBoat",
     "Name": "Clone",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexKillPedFromBoat",
@@ -33807,17 +33877,17 @@
   {
     "Category": "CTaskComplexKillPedFromBoat",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexKillPedFromBoat",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexKillPedFromBoat",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexLeaveCar",
@@ -35028,56 +35098,6 @@
     "Category": "CEntitySeekPosCalculatorFixedPos",
     "Name": "ComputeEntitySeekPos",
     "IsReversed": true
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "Init",
-    "IsReversed": false
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "GetIndexOfScriptBrainWithThisName",
-    "IsReversed": true
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "HasAttractorScriptBrainWithThisNameLoaded",
-    "IsReversed": true
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "StartNewStreamedScriptBrain",
-    "IsReversed": false
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "StartAttractorScriptBrainWithThisName",
-    "IsReversed": true
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "StartOrRequestNewStreamedScriptBrain",
-    "IsReversed": false
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "IsObjectWithinBrainActivationRange",
-    "IsReversed": false
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "CheckIfNewEntityNeedsScript",
-    "IsReversed": false
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded",
-    "IsReversed": false
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "RequestAttractorScriptBrainWithThisName",
-    "IsReversed": false
   },
   {
     "Category": "CTaskComplexChat",
@@ -38272,7 +38292,7 @@
   {
     "Category": "CAEFrontendAudioEntity",
     "Name": "AddAudioEvent",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEFrontendAudioEntity",
@@ -39027,7 +39047,7 @@
   {
     "Category": "CAEScriptAudioEntity",
     "Name": "ProcessMissionAudioEvent",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEScriptAudioEntity",
@@ -39042,7 +39062,7 @@
   {
     "Category": "CAEScriptAudioEntity",
     "Name": "UpdateParameters",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAETwinLoopSoundEntity",
@@ -43860,6 +43880,76 @@
     "IsReversed": true
   },
   {
+    "Category": "CScriptsForBrains",
+    "Name": "Init",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "SwitchAllObjectBrainsWithThisID",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "AddNewScriptBrain",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "AddNewStreamedScriptBrainForCodeUse",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "GetIndexOfScriptBrainWithThisName",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "RequestAttractorScriptBrainWithThisName",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "HasAttractorScriptBrainWithThisNameLoaded",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "StartNewStreamedScriptBrain",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "StartAttractorScriptBrainWithThisName",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "IsObjectWithinBrainActivationRange",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "StartOrRequestNewStreamedScriptBrain",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "StartOrRequestNewStreamedScriptBrainWithThisName",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "CheckIfNewEntityNeedsScript",
+    "IsReversed": true
+  },
+  {
     "Category": "CRunningScript",
     "Name": "Init",
     "IsReversed": true
@@ -44347,7 +44437,7 @@
   {
     "Category": "CTheScripts",
     "Name": "ScriptDebugCircle2D",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTheScripts",
