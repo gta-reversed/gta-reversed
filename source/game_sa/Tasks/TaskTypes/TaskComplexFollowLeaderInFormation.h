@@ -31,9 +31,10 @@ public:
 
     auto GetLeader() const { return m_Leader; } // NOTSA
 
+private:
+    friend void InjectHooksMain();
     static void InjectHooks();
 
-private:
     CTask* CreateSubTask(eTaskType taskType, CPed* ped);
 
 private:
