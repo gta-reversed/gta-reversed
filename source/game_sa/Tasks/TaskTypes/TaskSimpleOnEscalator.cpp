@@ -22,9 +22,8 @@ bool CTaskSimpleOnEscalator::ProcessPed(CPed* ped) {
         return true;
     }
 
-    // NOTE: Not `CVector::Heading()`, the original handles a zero move speed differently
-    const auto& moveSpeed  = step->AsPhysical()->GetMoveSpeed();
-    ped->m_fAimingRotation = CGeneral::LimitRadianAngle(CGeneral::GetRadianAngleBetweenPoints(moveSpeed.x, moveSpeed.y, 0.0f, 0.0f));
+    // NOTE: The original uses `LimitRadianAngle(GetRadianAngleBetweenPoints(x, y, 0, 0))`, which gives `-PI` (not `0`) for a step that isn't moving
+    ped->m_fAimingRotation = step->AsPhysical()->GetMoveSpeed().Heading();
     return false;
 }
 
