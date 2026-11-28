@@ -2192,7 +2192,7 @@
   {
     "Category": "CRope",
     "Name": "UpdateWeightInRope",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CRope",
@@ -2212,7 +2212,7 @@
   {
     "Category": "CRope",
     "Name": "Update",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CRopes",
@@ -20516,8 +20516,38 @@
   },
   {
     "Category": "FxEmitter_c",
+    "Name": "Init",
+    "IsReversed": true
+  },
+  {
+    "Category": "FxEmitter_c",
+    "Name": "Update",
+    "IsReversed": true
+  },
+  {
+    "Category": "FxEmitter_c",
+    "Name": "Reset",
+    "IsReversed": true
+  },
+  {
+    "Category": "FxEmitter_c",
+    "Name": "AddParticle-mat",
+    "IsReversed": true
+  },
+  {
+    "Category": "FxEmitter_c",
+    "Name": "AddParticle-pos",
+    "IsReversed": true
+  },
+  {
+    "Category": "FxEmitter_c",
     "Name": "CreateParticles",
-    "IsReversed": false
+    "IsReversed": true
+  },
+  {
+    "Category": "FxEmitter_c",
+    "Name": "CreateParticle",
+    "IsReversed": true
   },
   {
     "Category": "Fx_c",

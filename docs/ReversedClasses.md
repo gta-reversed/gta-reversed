@@ -1,17 +1,17 @@
 # Reimplementation progress (*): 93%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 28, 2026 at 21:51:55 UTC
-(Triggered by commit [5fcb4b4e](https://github.com/gta-reversed/gta-reversed/commit/5fcb4b4e9308f6a78a87960787816e8660b2ea5e))
+Last update was at Nov 28, 2026 at 22:53:02 UTC
+(Triggered by commit [25bfda39](https://github.com/gta-reversed/gta-reversed/commit/25bfda3907d4e239487e26b4e1cb1be0bd471cad))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8323 out of 8936 functions done in 797 categories)
+## Stats (8332 out of 8942 functions done in 797 categories)
 
-#### Completely reversed categories (691/797) [87%]
+#### Completely reversed categories (693/797) [87%]
 
 <details>
 <summary>See list of categories</summary>
@@ -40,6 +40,7 @@ Last update was at Nov 28, 2026 at 21:51:55 UTC
 - CCheckpoints (8)<br />
 - CWeaponEffects (9)<br />
 - CBouncingPanel (3)<br />
+- CRope (7)<br />
 - CWeaponInfo (10)<br />
 - CCurrentVehicle (2)<br />
 - CCurves (6)<br />
@@ -224,6 +225,7 @@ Last update was at Nov 28, 2026 at 21:51:55 UTC
 - FxInfoManager_c (5)<br />
 - FxManager_c (25)<br />
 - FxEmitterPrt_c (1)<br />
+- FxEmitter_c (7)<br />
 - Fx_c (8)<br />
 - CPedAttractor (20)<br />
 - CPedAttractorPedPlacer (1)<br />
@@ -709,7 +711,7 @@ Last update was at Nov 28, 2026 at 21:51:55 UTC
 
 </details>
 
-#### Partially reversed categories (96/797) [12%]
+#### Partially reversed categories (95/797) [12%]
 
 <details>
 <summary>See list of categories</summary>
@@ -718,7 +720,6 @@ Last update was at Nov 28, 2026 at 21:51:55 UTC
 - CInterestingEvents (3/7) [43%]<br />
 - CMenuSystem (20/21) [95%]<br />
 - CPedList (5/7) [71%]<br />
-- CRope (5/7) [71%]<br />
 - CRopes (9/11) [82%]<br />
 - CGenericGameStorage (5/19) [26%]<br />
 - C_PcSave (4/5) [80%]<br />
@@ -812,13 +813,12 @@ Last update was at Nov 28, 2026 at 21:51:55 UTC
 
 </details>
 
-#### Not-at-all reversed categories (10/797) [1%]
+#### Not-at-all reversed categories (9/797) [1%]
 
 <details>
 <summary>See list of categories</summary>
 - CPedStuckChecker (1)<br />
 - CMentalState (2)<br />
-- FxEmitter_c (1)<br />
 - CEventSource (1)<br />
 - CTaskComplexGangFollower (7)<br />
 - CTaskSimpleFight (5)<br />
