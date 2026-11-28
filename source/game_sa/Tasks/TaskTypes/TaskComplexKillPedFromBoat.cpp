@@ -8,11 +8,6 @@ CTaskComplexKillPedFromBoat::CTaskComplexKillPedFromBoat(CPed* targetPed) :
     m_TargetPed{ targetPed } {
 }
 
-// 0x622830
-CTaskComplexKillPedFromBoat::~CTaskComplexKillPedFromBoat() {
-    CEntity::SafeCleanUpRef(m_Ped);
-}
-
 // NOTSA (For 0x6238A0)
 CTaskComplexKillPedFromBoat::CTaskComplexKillPedFromBoat(const CTaskComplexKillPedFromBoat& o) :
     CTaskComplexKillPedFromBoat{ o.m_TargetPed } {
@@ -33,7 +28,7 @@ CTask* CTaskComplexKillPedFromBoat::CreateFirstSubTask(CPed* ped) {
 CTask* CTaskComplexKillPedFromBoat::ControlSubTask(CPed* ped) {
     // Only cops care about the player in their boat
     const auto IsCopTargetingPlayer = [&] {
-        return ped->m_nPedType == PED_TYPE_COP && m_Ped && m_Ped->IsPlayer();
+        return ped->m_nPedType == PED_TYPE_COP && m_TargetPed && m_TargetPed->IsPlayer();
     };
     const auto IsPlayerWanted = [] {
         return FindPlayerWanted()->GetWantedLevel() != eWantedLevel::WANTED_CLEAN;
@@ -54,11 +49,11 @@ CTask* CTaskComplexKillPedFromBoat::ControlSubTask(CPed* ped) {
     }
     case TASK_COMPLEX_KILL_PED_ON_FOOT: { // 0x6229BA
         if (IsCopTargetingPlayer()) {
-            if (m_Ped->IsInVehicle()) {
-                if (m_Ped->m_pVehicle->m_vehicleAudio.m_AuSettings.VehicleAudioType == AE_BOAT) {
+            if (m_TargetPed->IsInVehicle()) {
+                if (m_TargetPed->m_pVehicle->m_vehicleAudio.m_AuSettings.VehicleAudioType == AE_BOAT) {
                     Say(CTX_GLOBAL_POLICE_BOAT);
                 }
-            } else if (m_Ped->physicalFlags.bSubmergedInWater) {
+            } else if (m_TargetPed->physicalFlags.bSubmergedInWater) {
                 Say(CTX_GLOBAL_POLICE_OVERBOARD);
             }
         }
@@ -78,6 +73,7 @@ CTask* CTaskComplexKillPedFromBoat::ControlSubTask(CPed* ped) {
     return m_pSubTask;
 }
 
+// notsa
 CTask* CTaskComplexKillPedFromBoat::CreateSubTask(eTaskType taskType, CPed* ped) {
     switch (taskType) {
     case TASK_SIMPLE_STAND_STILL:
