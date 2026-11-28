@@ -1,17 +1,17 @@
 # Reimplementation progress (*): 93%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 28, 2026 at 20:52:31 UTC
-(Triggered by commit [4235b79a](https://github.com/gta-reversed/gta-reversed/commit/4235b79a6b1a784b48130093142eda1b84fcf230))
+Last update was at Nov 28, 2026 at 21:21:14 UTC
+(Triggered by commit [df2b029d](https://github.com/gta-reversed/gta-reversed/commit/df2b029d0102345d59ed77e0a4b2f256aefb19cd))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8307 out of 8927 functions done in 797 categories)
+## Stats (8309 out of 8927 functions done in 797 categories)
 
-#### Completely reversed categories (687/797) [86%]
+#### Completely reversed categories (688/797) [86%]
 
 <details>
 <summary>See list of categories</summary>
@@ -353,6 +353,7 @@ Last update was at Nov 28, 2026 at 20:52:31 UTC
 - CTaskAllocatorPlayerCommandAttack (3)<br />
 - CTaskComplexUseClosestFreeScriptedAttractorRun (4)<br />
 - CTaskComplexUseClosestFreeScriptedAttractorSprint (4)<br />
+- CTaskComplexUseClosestFreeScriptedAttractor (8)<br />
 - CTaskSimpleChoking (8)<br />
 - CTaskSimpleLeaveGroup (2)<br />
 - CTaskComplexDiveFromAttachedEntityAndGetUp (7)<br />
@@ -705,7 +706,7 @@ Last update was at Nov 28, 2026 at 20:52:31 UTC
 
 </details>
 
-#### Partially reversed categories (100/797) [13%]
+#### Partially reversed categories (99/797) [12%]
 
 <details>
 <summary>See list of categories</summary>
@@ -754,7 +755,6 @@ Last update was at Nov 28, 2026 at 20:52:31 UTC
 - CEventScanner (1/4) [25%]<br />
 - CPedGroupDefaultTaskAllocatorSitInLeaderCar (1/2) [50%]<br />
 - CTaskAllocatorKillThreatsBasic (5/6) [83%]<br />
-- CTaskComplexUseClosestFreeScriptedAttractor (6/8) [75%]<br />
 - CTaskGangHassleVehicle (3/8) [38%]<br />
 - CTaskComplexFollowPatrolRoute (5/9) [56%]<br />
 - CTaskComplexGangJoinRespond (3/7) [43%]<br />

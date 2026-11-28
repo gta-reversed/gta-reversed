@@ -24852,7 +24852,7 @@
   {
     "Category": "CTaskComplexUseClosestFreeScriptedAttractor",
     "Name": "ComputeClosestFreeScriptedEffect",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexUseClosestFreeScriptedAttractor",
@@ -24872,7 +24872,7 @@
   {
     "Category": "CTaskComplexUseClosestFreeScriptedAttractor",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexUseClosestFreeScriptedAttractor",
