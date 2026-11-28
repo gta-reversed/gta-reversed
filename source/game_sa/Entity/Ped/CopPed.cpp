@@ -187,8 +187,10 @@ int32 CCopPed::AddCriminalToKill(CPed* criminal) {
     if (criminal->m_fHealth <= 0.0f)
         return -1;
 
-    if (IsCriminalInList(criminal))
-        return -1;
+    // 0x5ddf83 - Already in the list: its slot
+    if (const auto it = rng::find(m_apCriminalsToKill, criminal); it != rng::end(m_apCriminalsToKill)) {
+        return (int32)rng::distance(rng::begin(m_apCriminalsToKill), it);
+    }
 
     /* Find slot, put criminal in there */
     size_t slot = GetEmptySlotForCriminalToKill();
@@ -215,10 +217,8 @@ int32 CCopPed::AddCriminalToKill(CPed* criminal) {
 
 // 0x5DE040
 void CCopPed::RemoveCriminalToKill(int32 unk, int32 nCriminalLocalIdx) {
-    CPed*& criminal = m_apCriminalsToKill[nCriminalLocalIdx];
-    assert(criminal);
-    criminal->RegisterReference(reinterpret_cast<CEntity**>(&criminal));
-    m_apCriminalsToKill[nCriminalLocalIdx] = nullptr;
+    assert(m_apCriminalsToKill[nCriminalLocalIdx]);
+    CEntity::ClearReference(m_apCriminalsToKill[nCriminalLocalIdx]);
 }
 
 // 0x5DE070

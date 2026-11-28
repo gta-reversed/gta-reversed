@@ -60,6 +60,8 @@ enum eVehicleUpgradePosn {
     UPGRADE_LIGHTS_DAM,
     UPGRADE_ROOF,
     UPGRADE_NITRO,
+    UPGRADE_HYDRAULICS,
+    UPGRADE_STEREO
 };
 
 enum class eCarColLineType : uint32 {
@@ -317,6 +319,8 @@ public:
     void PreprocessHierarchy();
     // setup custom plate
     void SetCarCustomPlate();
+    // fill `m_apDirtMaterials` with the materials using the dirt texture (NOTSA)
+    void FindDirtMaterials();
     // disable environment map effect on model
     void DisableEnvMap();
     // setup environment map intensity for model
