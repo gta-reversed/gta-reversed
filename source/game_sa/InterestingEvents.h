@@ -13,43 +13,43 @@ struct TInterestingEvent {
 class CInterestingEvents {
 public:
     enum EType {
-        INTERESTING_EVENT_0     =  0, //
-        PEDS_CHATTING           =  1, // CTaskComplexChat::CreateFirstSubTask
-        INTERESTING_EVENT_2     =  2, // CTaskComplexSunbathe::CreateNextSubTask
-        INTERESTING_EVENT_3     =  3, // CTaskComplexUseAttractor::CreateFirstSubTask CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask
-        INTERESTING_EVENT_4     =  4, //
-        INTERESTING_EVENT_5     =  5, //
-        INTERESTING_EVENT_6     =  6, //
-        INTERESTING_EVENT_7     =  7, // CInterestingEvents::ScanForNearbyEntities
-        INTERESTING_EVENT_8     =  8, // CEventHandler::ComputeSexyVehicleResponse
-        INTERESTING_EVENT_9     =  9, // CSexyPedScanner::ScanForSexyPedEvents
-        INTERESTING_EVENT_10    = 10, //
-        INTERESTING_EVENT_11    = 11, // CTaskSimpleGiveCPR::ReviveDeadPed
-        INTERESTING_EVENT_12    = 12, // CTaskComplexMedicTreatInjuredPed::CreateNextSubTask
-        INTERESTING_EVENT_13    = 13, // CTaskComplexFleeEntity::CreateFirstSubTask CTaskComplexSmartFleeEntity::CreateFirstSubTask
-        INTERESTING_EVENT_14    = 14, // CInterestingEvents::ScanForNearbyEntities
-        INTERESTING_EVENT_15    = 15, // CEventHandler::ComputeDamageResponse
-        INTERESTING_EVENT_16    = 16, // CEventHandler::ComputeKnockOffBikeResponse
-        VEHICLE_DAMAGE          = 17, //
-        INTERESTING_EVENT_18    = 18, // CTaskComplexRoadRage::CreateFirstSubTask
-        INTERESTING_EVENT_19    = 19, // CTaskComplexKillPedOnFootMelee::CreateFirstSubTask
-        INTERESTING_EVENT_20    = 20, // CEventHandler::ComputePedEnteredVehicleResponse
-        INTERESTING_EVENT_21    = 21, // CHeli::ProcessControl
-        INTERESTING_EVENT_22    = 22, // CWeapon::FireSniper CWeapon::FireInstantHitFromCar2 CWeapon::FireInstantHit CWeapon::FireProjectile
-        GANG_ATTACKING_PED      = 23, // CTaskAllocatorKillThreatsDriveby::AllocateTasks CTaskAllocatorKillThreatsBasic::AllocateTasks ComputeKillThreatsBasicResponse
-        GANG_FIGHT              = 24, //
-        INTERESTING_EVENT_25    = 25, // CTaskComplexKillCriminal::CreateFirstSubTask
-        ZELDICK_OCCUPATION      = 26, // CHeli::ProcessControl
-        EVENT_ATTRACTOR         = 27, //
-        INTERESTING_EVENT_28    = 28, // CEventHandler::ComputeDamageResponse
+        NONE                       = 0,
+        PEDS_CHATTING              = 1,
+        PED_SUNBATHING             = 2,
+        PED_USING_ATTRACTOR        = 3,
+        PROZZY_NEARBY              = 4,
+        COP_NEARBY                 = 5,
+        CRIMINAL_NEARBY            = 6,
+        GANG_MEMBER_NEARBY         = 7,
+        SEXY_CAR                   = 8,
+        SEXY_PED                   = 9,
+        PLANE_FLYBY                = 10,
+        PED_REVIVED                = 11,
+        EMERGENCY_SERVICES_ARRIVED = 12,
+        PANICKED_PED               = 13,
+        MAD_DRIVER                 = 14,
+        PED_RUN_OVER               = 15,
+        PED_KNOCKED_OFF_BIKE       = 16,
+        CAR_CRASH                  = 17,
+        ROAD_RAGE                  = 18,
+        FIST_FIGHT                 = 19,
+        CAR_JACKING                = 20,
+        HELICOPTER_OVERHEAD        = 21,
+        GUNSHOT_FIRED              = 22,
+        GANG_ATTACKING_PED         = 23,
+        GANG_FIGHT                 = 24,
+        COP_KILLING_CRIMINAL       = 25,
+        SWAT_TEAM_ABSEILING        = 26,
+        EXPLOSION                  = 27,
+        PED_GOT_KILLED             = 28,
 
-        MAX_INTERESTING_EVENT_TYPES,
+        NUM_CATEGORIES,
     };
 
     std::array<TInterestingEvent, (size_t)MAX_INTERESTING_EVENTS> m_Events{};
-    std::array<uint8, MAX_INTERESTING_EVENT_TYPES>                m_nPriorities{}; // not sure
-    std::array<uint16, MAX_INTERESTING_EVENT_TYPES>               m_nDelays{};     // delays for update (e.g. GetInterestingEvent)
-    std::array<uint32, MAX_INTERESTING_EVENT_TYPES>               m_nEndsOfTime{};
+    std::array<uint8, NUM_CATEGORIES>                m_nPriorities{}; // not sure
+    std::array<uint16, NUM_CATEGORIES>               m_nDelays{};     // delays for update (e.g. GetInterestingEvent)
+    std::array<uint32, NUM_CATEGORIES>               m_nEndsOfTime{};
     union {
         struct {
             uint8 m_b1 : 1;

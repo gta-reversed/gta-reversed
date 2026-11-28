@@ -36,35 +36,35 @@ CInterestingEvents::CInterestingEvents()
         m_nEndsOfTime[index] = end;
     };
 
-    SetOptions(INTERESTING_EVENT_0,     5,  2000);
-    SetOptions(PEDS_CHATTING,           1,  5000);
-    SetOptions(INTERESTING_EVENT_2,     1,  5000);
-    SetOptions(INTERESTING_EVENT_3,     1,  5000);
-    SetOptions(INTERESTING_EVENT_4,     2,  3000);
-    SetOptions(INTERESTING_EVENT_5,     2,  3000);
-    SetOptions(INTERESTING_EVENT_6,     2,  3000);
-    SetOptions(INTERESTING_EVENT_7,     2,  3000);
-    SetOptions(INTERESTING_EVENT_8,     4,  3000);
-    SetOptions(INTERESTING_EVENT_9,     4,  3000);
-    SetOptions(INTERESTING_EVENT_10,    5,  6000);
-    SetOptions(INTERESTING_EVENT_11,    6,  6000);
-    SetOptions(INTERESTING_EVENT_12,    6,  8000);
-    SetOptions(INTERESTING_EVENT_13,    6,  5000);
-    SetOptions(INTERESTING_EVENT_14,    5,  6000);
-    SetOptions(INTERESTING_EVENT_15,    9,  6000);
-    SetOptions(INTERESTING_EVENT_16,    9,  6000);
-    SetOptions(VEHICLE_DAMAGE,          8,  6000);
-    SetOptions(INTERESTING_EVENT_18,    7,  6000);
-    SetOptions(INTERESTING_EVENT_19,    6,  5000);
-    SetOptions(INTERESTING_EVENT_20,    7,  6000);
-    SetOptions(INTERESTING_EVENT_21,    8,  8000);
-    SetOptions(INTERESTING_EVENT_22,    9,  5000);
-    SetOptions(GANG_ATTACKING_PED,      9,  6000);
-    SetOptions(GANG_FIGHT,              9,  6000);
-    SetOptions(INTERESTING_EVENT_25,    9,  6000);
-    SetOptions(ZELDICK_OCCUPATION,      9,  8000);
-    SetOptions(EVENT_ATTRACTOR,         10, 4000);
-    SetOptions(INTERESTING_EVENT_28,    10, 4000);
+    SetOptions(EType::NONE,     5,  2000);
+    SetOptions(EType::PEDS_CHATTING,           1,  5000);
+    SetOptions(EType::PED_SUNBATHING,     1,  5000);
+    SetOptions(EType::PED_USING_ATTRACTOR,     1,  5000);
+    SetOptions(EType::PROZZY_NEARBY,     2,  3000);
+    SetOptions(EType::COP_NEARBY,     2,  3000);
+    SetOptions(EType::CRIMINAL_NEARBY,     2,  3000);
+    SetOptions(EType::GANG_MEMBER_NEARBY,     2,  3000);
+    SetOptions(EType::SEXY_CAR,     4,  3000);
+    SetOptions(EType::SEXY_PED,     4,  3000);
+    SetOptions(EType::PLANE_FLYBY,    5,  6000);
+    SetOptions(EType::PED_REVIVED,    6,  6000);
+    SetOptions(EType::EMERGENCY_SERVICES_ARRIVED,    6,  8000);
+    SetOptions(EType::PANICKED_PED,    6,  5000);
+    SetOptions(EType::MAD_DRIVER,    5,  6000);
+    SetOptions(EType::PED_RUN_OVER,    9,  6000);
+    SetOptions(EType::PED_KNOCKED_OFF_BIKE,    9,  6000);
+    SetOptions(EType::CAR_CRASH,          8,  6000);
+    SetOptions(EType::ROAD_RAGE,    7,  6000);
+    SetOptions(EType::FIST_FIGHT,    6,  5000);
+    SetOptions(EType::CAR_JACKING,    7,  6000);
+    SetOptions(EType::HELICOPTER_OVERHEAD,    8,  8000);
+    SetOptions(EType::GUNSHOT_FIRED,    9,  5000);
+    SetOptions(EType::GANG_ATTACKING_PED,      9,  6000);
+    SetOptions(EType::GANG_FIGHT,              9,  6000);
+    SetOptions(EType::COP_KILLING_CRIMINAL,    9,  6000);
+    SetOptions(EType::SWAT_TEAM_ABSEILING,      9,  8000);
+    SetOptions(EType::EXPLOSION,         10, 4000);
+    SetOptions(EType::PED_GOT_KILLED,    10, 4000);
 }
 
 CInterestingEvents* CInterestingEvents::Constructor() {
@@ -208,17 +208,17 @@ void CInterestingEvents::ScanForNearbyEntities() {
 
                 switch (ped->m_nPedType) {
                 case PED_TYPE_COP:
-                    Add(INTERESTING_EVENT_5, entity);
+                    Add(EType::COP_NEARBY, entity);
                     break;
                 case PED_TYPE_CRIMINAL:
-                    Add(INTERESTING_EVENT_6, entity);
+                    Add(EType::CRIMINAL_NEARBY, entity);
                     break;
                 case PED_TYPE_PROSTITUTE:
-                    Add(INTERESTING_EVENT_4, entity);
+                    Add(EType::PROZZY_NEARBY, entity);
                     break;
                 default:
                     if (IsPedTypeGang(ped->m_nPedType)) {
-                        Add(INTERESTING_EVENT_7, entity);
+                        Add(EType::GANG_MEMBER_NEARBY, entity);
                     }
                     break;
                 }
@@ -242,7 +242,7 @@ void CInterestingEvents::ScanForNearbyEntities() {
                 if (style == DRIVING_STYLE_DRIVINGMODE_AVOIDCARS_STOPFORPEDS_OBEYLIGHTS)
                     continue;
 
-                Add(INTERESTING_EVENT_14, vehicle);
+                Add(EType::MAD_DRIVER, vehicle);
             }
         }
     }

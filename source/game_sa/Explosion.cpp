@@ -391,7 +391,7 @@ void CExplosion::AddExplosion(CEntity* victim, CEntity* creator, eExplosionType 
     }
 
     if (victim)
-        g_InterestingEvents.Add(CInterestingEvents::EType::EVENT_ATTRACTOR, victim);
+        g_InterestingEvents.Add(CInterestingEvents::EType::EXPLOSION, victim);
 
     CShadows::AddPermanentShadow(eShadowType::SHADOW_DEFAULT, gpShadowHeliTex, &pos, 8.0f, 0.0f, 0.0f, -8.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
 
