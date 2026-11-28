@@ -84,3 +84,17 @@ CTask* CTaskComplexKillPedFromBoat::CreateSubTask(eTaskType taskType, CPed* ped)
         NOTSA_UNREACHABLE_CASE(taskType);
     }
 }
+
+void CTaskComplexKillPedFromBoat::InjectHooks() {
+    RH_ScopedVirtualClass(CTaskComplexKillPedFromBoat, 0x86da98, 11);
+    RH_ScopedCategory("Tasks/TaskTypes");
+
+    RH_ScopedConstructorInstall(0x6227C0, "", {}, CPed*);
+    RH_ScopedDestructorInstall(0x622830);
+
+    RH_ScopedVMTInstall(Clone, 0x6238A0);
+    RH_ScopedVMTInstall(GetTaskType, 0x622820);
+    RH_ScopedVMTInstall(CreateNextSubTask, 0x622890);
+    RH_ScopedVMTInstall(CreateFirstSubTask, 0x622900);
+    RH_ScopedVMTInstall(ControlSubTask, 0x622980);
+}
