@@ -1,25 +1,11 @@
 #include "StdInc.h"
 #include "TaskComplexKillPedFromBoat.h"
-#include "TaskSimpleStandStill.h"
 #include "TaskComplexKillPedOnFoot.h"
-
-void CTaskComplexKillPedFromBoat::InjectHooks() {
-    RH_ScopedVirtualClass(CTaskComplexKillPedFromBoat, 0x86da98, 11);
-    RH_ScopedCategory("Tasks/TaskTypes");
-    RH_ScopedInstall(Constructor, 0x6227C0);
-    RH_ScopedInstall(Destructor, 0x622830);
-
-    RH_ScopedVMTInstall(Clone, 0x6238A0);
-    RH_ScopedVMTInstall(GetTaskType, 0x622820);
-    RH_ScopedVMTInstall(CreateNextSubTask, 0x622890);
-    RH_ScopedVMTInstall(CreateFirstSubTask, 0x622900);
-    RH_ScopedVMTInstall(ControlSubTask, 0x622980);
-}
+#include "TaskSimpleStandStill.h"
 
 // 0x6227C0
-CTaskComplexKillPedFromBoat::CTaskComplexKillPedFromBoat(CPed* ped) {
-    m_Ped = ped;
-    CEntity::SafeRegisterRef(m_Ped);
+CTaskComplexKillPedFromBoat::CTaskComplexKillPedFromBoat(CPed* targetPed) :
+    m_TargetPed{ targetPed } {
 }
 
 // 0x622830
@@ -27,25 +13,20 @@ CTaskComplexKillPedFromBoat::~CTaskComplexKillPedFromBoat() {
     CEntity::SafeCleanUpRef(m_Ped);
 }
 
-//! @notsa
-static CTask* CreateStandStillTask() {
-    return new CTaskSimpleStandStill{ 0, true, false, 8.f };
-}
-
-// 0x6238A0
-CTask* CTaskComplexKillPedFromBoat::Clone() const {
-    return new CTaskComplexKillPedFromBoat{ m_Ped };
+// NOTSA (For 0x6238A0)
+CTaskComplexKillPedFromBoat::CTaskComplexKillPedFromBoat(const CTaskComplexKillPedFromBoat& o) :
+    CTaskComplexKillPedFromBoat{ o.m_TargetPed } {
 }
 
 // 0x622890
 CTask* CTaskComplexKillPedFromBoat::CreateNextSubTask(CPed* ped) {
-    return CreateStandStillTask();
+    return CreateSubTask(TASK_SIMPLE_STAND_STILL, ped);
 }
 
 // 0x622900
 CTask* CTaskComplexKillPedFromBoat::CreateFirstSubTask(CPed* ped) {
     ped->SetStayInSamePlace(true);
-    return CreateStandStillTask();
+    return CreateSubTask(TASK_SIMPLE_STAND_STILL, ped);
 }
 
 // 0x622980
@@ -61,7 +42,7 @@ CTask* CTaskComplexKillPedFromBoat::ControlSubTask(CPed* ped) {
         AudioEngine.SayPedless(AE_SPEECH_PED, ctx, ped, 0, 1.f, false, false, false);
     };
 
-    switch (m_pSubTask->GetTaskType()) {
+    switch (const auto subtt = m_pSubTask->GetTaskType()) {
     case TASK_SIMPLE_STAND_STILL: { // 0x622AB8 - Waiting in the boat, go after the player as soon as they become wanted
         if (!IsCopTargetingPlayer() || !IsPlayerWanted()) {
             break;
@@ -69,7 +50,7 @@ CTask* CTaskComplexKillPedFromBoat::ControlSubTask(CPed* ped) {
         if (!m_pSubTask->MakeAbortable(ped, ABORT_PRIORITY_URGENT, nullptr)) {
             break;
         }
-        return new CTaskComplexKillPedOnFoot{ m_Ped };
+        return CreateSubTask(TASK_COMPLEX_KILL_PED_ON_FOOT, ped);
     }
     case TASK_COMPLEX_KILL_PED_ON_FOOT: { // 0x6229BA
         if (IsCopTargetingPlayer()) {
@@ -89,8 +70,21 @@ CTask* CTaskComplexKillPedFromBoat::ControlSubTask(CPed* ped) {
         if (!m_pSubTask->MakeAbortable(ped, ABORT_PRIORITY_URGENT, nullptr)) {
             break;
         }
-        return CreateStandStillTask();
+        return CreateSubTask(TASK_SIMPLE_STAND_STILL, ped);
     }
+    default:
+        NOTSA_UNREACHABLE_CASE(subtt);
     }
     return m_pSubTask;
+}
+
+CTask* CTaskComplexKillPedFromBoat::CreateSubTask(eTaskType taskType, CPed* ped) {
+    switch (taskType) {
+    case TASK_SIMPLE_STAND_STILL:
+        return new CTaskSimpleStandStill{ 0, true };
+    case TASK_COMPLEX_KILL_PED_ON_FOOT:
+        return new CTaskComplexKillPedOnFoot{ m_TargetPed };
+    default:
+        NOTSA_UNREACHABLE_CASE(taskType);
+    }
 }
