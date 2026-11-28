@@ -41,7 +41,6 @@ bool CTaskComplexFollowPatrolRoute::MakeAbortable(CPed* ped, eAbortPriority prio
         m_Route->Flush();
     }
     m_PedPositionWhenAborted = ped->GetPosition();
-    // NOTE: No null check, same as the original (0x66BAD4): `CreateFirstSubTask` never returns null, a null next sub task ends the task
     m_IsAborting = m_pSubTask->MakeAbortable(ped, priority, event);
     return m_IsAborting;
 }
@@ -82,8 +81,13 @@ CTask* CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed* ped) {
     const CVector& pedPos = ped->GetPosition();
 
     // Closest point on any segment of the (closed) route, the point the segment goes to is the next one
+    const auto GetDistSqToBeat = [](float closestDistSq) {
+        return notsa::bugfixes::CTaskComplexFollowPatrolRoute_CreateFirstSubTask_ClosestDist
+            ? closestDistSq
+            : sq(closestDistSq); // The original squares the (already squared) distance again
+    };
     int32 closest{ -1 };
-    float closestDist{ FLT_MAX };
+    float closestDistSq{ FLT_MAX };
     for (auto i = 0; i < numPoints; i++) {
         const auto    next = (i + 1) % numPoints;
         const auto&   from = m_Route->GetPosition(i % numPoints);
@@ -93,21 +97,19 @@ CTask* CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed* ped) {
         if (proj <= 0.f || std::sqrt(seg.SquaredMagnitude()) <= proj) {
             continue;
         }
-        // NOTE: `closestDist` holds a squared distance, yet it's squared again for the comparison
-        if (const auto distSq = (pedPos - (from + dir * proj)).SquaredMagnitude(); distSq < sq(closestDist)) {
-            closestDist = distSq;
-            closest     = next;
+        if (const auto distSq = (pedPos - (from + dir * proj)).SquaredMagnitude(); distSq < GetDistSqToBeat(closestDistSq)) {
+            closestDistSq = distSq;
+            closest       = next;
         }
     }
 
     // Not beside any segment, take the closest point instead
     if (closest == -1) {
-        float closestPtDist{ FLT_MAX };
+        float closestPtDistSq{ FLT_MAX };
         for (auto i = 0; i < numPoints; i++) {
-            // NOTE: Same squared-twice comparison as above
-            if (const auto distSq = CVector::DistSqr(pedPos, m_Route->GetPosition(i)); distSq < sq(closestPtDist)) {
-                closestPtDist = distSq;
-                closest       = i;
+            if (const auto distSq = CVector::DistSqr(pedPos, m_Route->GetPosition(i)); distSq < GetDistSqToBeat(closestPtDistSq)) {
+                closestPtDistSq = distSq;
+                closest         = i;
             }
         }
     }
