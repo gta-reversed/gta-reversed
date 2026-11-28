@@ -22982,7 +22982,7 @@
   {
     "Category": "CEventSource",
     "Name": "ComputeEventSourceType",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CEventScanner",
@@ -26071,12 +26071,12 @@
   },
   {
     "Category": "CTaskComplexGangLeader",
-    "Name": "Constructor",
+    "Name": "Constructor-1",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexGangLeader",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {

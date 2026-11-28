@@ -1,17 +1,17 @@
 # Reimplementation progress (*): 93%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 28, 2026 at 23:20:02 UTC
-(Triggered by commit [1dfea5a6](https://github.com/gta-reversed/gta-reversed/commit/1dfea5a67d4d68db1f5ce2b77f5b296a25705154))
+Last update was at Nov 28, 2026 at 23:45:18 UTC
+(Triggered by commit [c7c5fe8b](https://github.com/gta-reversed/gta-reversed/commit/c7c5fe8bf900498c0d26c38a6f354f8d4bebef23))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8337 out of 8942 functions done in 797 categories)
+## Stats (8338 out of 8942 functions done in 797 categories)
 
-#### Completely reversed categories (695/797) [87%]
+#### Completely reversed categories (696/797) [87%]
 
 <details>
 <summary>See list of categories</summary>
@@ -309,6 +309,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CEventPedEnteredMyVehicle (9)<br />
 - CEventPotentialGetRunOver (9)<br />
 - CEventSexyPed (8)<br />
+- CEventSource (1)<br />
 - CRect (8)<br />
 - CMatrixLink (2)<br />
 - CMatrixLinkList (10)<br />
@@ -813,13 +814,12 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 
 </details>
 
-#### Not-at-all reversed categories (9/797) [1%]
+#### Not-at-all reversed categories (8/797) [1%]
 
 <details>
 <summary>See list of categories</summary>
 - CPedStuckChecker (1)<br />
 - CMentalState (2)<br />
-- CEventSource (1)<br />
 - CTaskComplexGangFollower (7)<br />
 - CTaskSimpleFight (5)<br />
 - CDecisionMakerTypes (8)<br />
