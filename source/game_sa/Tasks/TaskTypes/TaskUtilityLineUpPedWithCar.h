@@ -31,16 +31,16 @@ public:
     CVector GetPositionToOpenCarDoor(CVehicle* vehicle, float animProgress, CAnimBlendAssociation* assoc);
     bool    ProcessPed(CPed* ped, CVehicle* vehicle, CAnimBlendAssociation* assoc);
 
-    auto GetTargetDoor() const { return (eTargetDoor)m_DoorIdx; }               // NOTSA
-    auto GetDoorOpenPosType() const { return (eLineUpType)m_DoorOpenPosType; }  // NOTSA
-    void SetDoorOpenPosType(eLineUpType type) { m_DoorOpenPosType = type; }     // NOTSA
+    auto GetTargetDoor() const { return (eTargetDoor)m_DoorIdx; }              // NOTSA
+    auto GetDoorOpenPosType() const { return (eLineUpType)m_DoorOpenPosType; } // NOTSA
+    void SetDoorOpenPosType(eLineUpType type) { m_DoorOpenPosType = type; }    // NOTSA
 
     static void InjectHooks();
 
 private:
-    CVector m_Offset{};       //!< From the door to where the ped was when the line up began (Blended out until `m_EndTime`)
-    float   m_DoorOpenPosZ{}; //!< Height the ped stands at when it is at the door
-    uint32  m_EndTime{};      //!< When the blend from the ped's initial position and heading is over
+    CVector m_Offset{};          //!< From the door to where the ped was when the line up began (Blended out until `m_EndTime`)
+    float   m_DoorOpenPosZ{};    //!< Height the ped stands at when it is at the door
+    uint32  m_EndTime{};         //!< When the blend from the ped's initial position and heading is over
     int32   m_DoorOpenPosType{}; //!< See `eLineUpType`
     int32   m_DoorIdx{};         //!< See `eTargetDoor`
 };
