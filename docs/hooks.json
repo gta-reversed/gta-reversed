@@ -30942,7 +30942,7 @@
   {
     "Category": "CTaskComplexUseMobilePhone",
     "Name": "RemovePhoneModel",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexUseMobilePhone",
@@ -30962,22 +30962,22 @@
   {
     "Category": "CTaskComplexUseMobilePhone",
     "Name": "MakeAbortable",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexUseMobilePhone",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexUseMobilePhone",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexUseMobilePhone",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleStandStill",

@@ -1,17 +1,17 @@
 # Reimplementation progress (*): 93%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 28, 2026 at 19:49:53 UTC
-(Triggered by commit [64ff3920](https://github.com/gta-reversed/gta-reversed/commit/64ff3920f8da21a697a98a586575463f7e28797d))
+Last update was at Nov 28, 2026 at 20:22:48 UTC
+(Triggered by commit [89dcc432](https://github.com/gta-reversed/gta-reversed/commit/89dcc432d59c9d02d19dfaed8a838b2d6c35a895))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8300 out of 8927 functions done in 797 categories)
+## Stats (8305 out of 8927 functions done in 797 categories)
 
-#### Completely reversed categories (684/797) [86%]
+#### Completely reversed categories (685/797) [86%]
 
 <details>
 <summary>See list of categories</summary>
@@ -511,6 +511,7 @@ Last update was at Nov 28, 2026 at 19:49:53 UTC
 - CTaskComplexLeaveAnyCar (7)<br />
 - CTaskSimpleAbseil (3)<br />
 - CTaskComplexWanderCop (9)<br />
+- CTaskComplexUseMobilePhone (10)<br />
 - CTaskSimpleStandStill (3)<br />
 - CTaskSimpleScratchHead (4)<br />
 - CTaskComplexObserveTrafficLightsAndAchieveHeading (5)<br />
@@ -702,7 +703,7 @@ Last update was at Nov 28, 2026 at 19:49:53 UTC
 
 </details>
 
-#### Partially reversed categories (103/797) [13%]
+#### Partially reversed categories (102/797) [13%]
 
 <details>
 <summary>See list of categories</summary>
@@ -764,7 +765,6 @@ Last update was at Nov 28, 2026 at 19:49:53 UTC
 - CTaskSimpleDead (5/6) [83%]<br />
 - CTaskSimpleFightingControl (6/7) [86%]<br />
 - CTaskSimpleOnEscalator (4/5) [80%]<br />
-- CTaskComplexUseMobilePhone (5/10) [50%]<br />
 - CTaskSimpleCarDrive (7/13) [54%]<br />
 - CTaskComplexPartnerChat (4/6) [67%]<br />
 - CTaskSimpleUseGun (18/19) [95%]<br />
