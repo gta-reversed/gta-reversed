@@ -168,58 +168,58 @@ public:
     static inline auto& ms_imf = StaticRef<imf>(0xC40150);
 
 private:
-    static inline auto& m_XOffset = StaticRef<float>(0x8D5130); // 4.0f
-    static inline auto& m_YOffset = StaticRef<float>(0x8D5134); // 24.0f
+    static inline auto& m_XOffset                                = StaticRef<float>(0x8D5130); // 4.0f
+    static inline auto& m_YOffset                                = StaticRef<float>(0x8D5134); // 24.0f
 
-    static inline auto& m_Colour1Multiplier = StaticRef<float>(0x8D5160); // 1.0f;
-    static inline auto& m_Colour2Multiplier = StaticRef<float>(0x8D5164); // 1.0f;
+    static inline auto& m_Colour1Multiplier                      = StaticRef<float>(0x8D5160); // 1.0f;
+    static inline auto& m_Colour2Multiplier                      = StaticRef<float>(0x8D5164); // 1.0f;
 
-    static inline auto& m_NightVisionSwitchOnFXCount = StaticRef<float>(0xC40300); // = CPostEffects::m_NightVisionSwitchOnFXTime
-    static inline auto& m_NightVisionSwitchOnFXTime = StaticRef<float>(0x8D50B0); // 50.0f
-    static inline auto& m_NightVisionGrainStrength = StaticRef<int32>(0x8D50A8); // 48
-    static inline auto& m_NightVisionMainCol = StaticRef<CRGBA>(0x8D50AC); // { 255, 0, 130, 0};
+    static inline auto& m_NightVisionSwitchOnFXCount             = StaticRef<float>(0xC40300); // = CPostEffects::m_NightVisionSwitchOnFXTime
+    static inline auto& m_NightVisionSwitchOnFXTime              = StaticRef<float>(0x8D50B0); // 50.0f
+    static inline auto& m_NightVisionGrainStrength               = StaticRef<int32>(0x8D50A8); // 48
+    static inline auto& m_NightVisionMainCol                     = StaticRef<CRGBA>(0x8D50AC); // { 255, 0, 130, 0};
 
-    static inline auto& m_DarknessFilterAlpha = StaticRef<int32>(0x8D5204); // 170
-    static inline auto& m_DarknessFilterAlphaDefault = StaticRef<int32>(0x8D50F4); // 170
-    static inline auto& m_DarknessFilterRadiosityIntensityLimit = StaticRef<int32>(0x8D50F8); // 45
+    static inline auto& m_DarknessFilterAlpha                    = StaticRef<int32>(0x8D5204); // 170
+    static inline auto& m_DarknessFilterAlphaDefault             = StaticRef<int32>(0x8D50F4); // 170
+    static inline auto& m_DarknessFilterRadiosityIntensityLimit  = StaticRef<int32>(0x8D50F8); // 45
 
-    static inline auto& m_WaterFullDarknessDepth = StaticRef<float>(0x8D5148); // 90.0f
+    static inline auto& m_WaterFullDarknessDepth                 = StaticRef<float>(0x8D5148); // 90.0f
 
-    static inline auto& m_HeatHazeFXMaskModeTest                  = StaticRef<bool>(0xC402BB);  // Only ever cleared
-    static inline auto& m_HeatHazeFXTypeLast = StaticRef<int32>(0x8D50E4); // -1
+    static inline auto& m_HeatHazeFXMaskModeTest                 = StaticRef<bool>(0xC402BB);  // Only ever cleared
+    static inline auto& m_HeatHazeFXTypeLast                     = StaticRef<int32>(0x8D50E4); // -1
 
-    static inline auto& m_SpeedFX = StaticRef<bool>(0x8D5100); // true;
-    static inline auto& m_SpeedFXUserFlag = StaticRef<bool>(0x8D5108); // always true;
-    static inline auto& m_SpeedFXUserFlagCurrentFrame = StaticRef<bool>(0x8D5109); // true
-    static inline auto& m_SpeedFXManualSpeedCurrentFrame = StaticRef<float>(0xC402C8);
-    static inline auto& m_SpeedFXAlpha = StaticRef<int32>(0x8D5104); // 36
+    static inline auto& m_SpeedFX                                = StaticRef<bool>(0x8D5100); // true;
+    static inline auto& m_SpeedFXUserFlag                        = StaticRef<bool>(0x8D5108); // always true;
+    static inline auto& m_SpeedFXUserFlagCurrentFrame            = StaticRef<bool>(0x8D5109); // true
+    static inline auto& m_SpeedFXManualSpeedCurrentFrame         = StaticRef<float>(0xC402C8);
+    static inline auto& m_SpeedFXAlpha                           = StaticRef<int32>(0x8D5104); // 36
 
-    static inline auto& m_RasterFrontBuffer = StaticRef<RwRaster*>(0xC402D8);
+    static inline auto& m_RasterFrontBuffer                      = StaticRef<RwRaster*>(0xC402D8);
 
-    static inline auto& m_GrainRaster = StaticRef<RwRaster*>(0xC402B0);
-    static inline auto& m_GrainStrength = StaticRef<std::array<char, 2>>(0x8D5094);
+    static inline auto& m_GrainRaster                            = StaticRef<RwRaster*>(0xC402B0);
+    static inline auto& m_GrainStrength                          = StaticRef<std::array<char, 2>>(0x8D5094);
 
-    static inline auto& m_CCTVCol = StaticRef<CRGBA>(0x8D50FC); // { 64, 0, 0, 0 }
+    static inline auto& m_CCTVCol                                = StaticRef<CRGBA>(0x8D50FC); // { 64, 0, 0, 0 }
 
-    static inline auto& m_RainEnable = StaticRef<bool>(0xC402D1);
+    static inline auto& m_RainEnable                             = StaticRef<bool>(0xC402D1);
 
-    static inline auto& m_RadiosityDebug = StaticRef<bool>(0xC402CD);
-    static inline auto& m_RadiosityLinearFilter = StaticRef<bool>(0x8D510A); // true;
-    static inline auto& m_RadiosityStripCopyMode = StaticRef<bool>(0x8D510B); // true;
-    static inline auto& m_RadiosityFilterUCorrection = StaticRef<int32>(0x8D511C); // 2;
-    static inline auto& m_RadiosityFilterVCorrection = StaticRef<int32>(0x8D5120); // 2;
-    static inline auto& m_RadiosityIntensity = StaticRef<int32>(0x8D5118); // 35
-    static inline auto& m_RadiosityIntensityLimit = StaticRef<int32>(0x8D5114); // 220
+    static inline auto& m_RadiosityDebug                         = StaticRef<bool>(0xC402CD);
+    static inline auto& m_RadiosityLinearFilter                  = StaticRef<bool>(0x8D510A);  // true;
+    static inline auto& m_RadiosityStripCopyMode                 = StaticRef<bool>(0x8D510B);  // true;
+    static inline auto& m_RadiosityFilterUCorrection             = StaticRef<int32>(0x8D511C); // 2;
+    static inline auto& m_RadiosityFilterVCorrection             = StaticRef<int32>(0x8D5120); // 2;
+    static inline auto& m_RadiosityIntensity                     = StaticRef<int32>(0x8D5118); // 35
+    static inline auto& m_RadiosityIntensityLimit                = StaticRef<int32>(0x8D5114); // 220
     static inline auto& m_RadiosityBypassTimeCycleIntensityLimit = StaticRef<bool>(0xC402CE);
-    static inline auto& m_RadiosityPixelsX                        = StaticRef<int32>(0xC40314);  // RsGlobal.maximumWidth
-    static inline auto& m_RadiosityPixelsY                        = StaticRef<int32>(0xC40318);  // RsGlobal.maximumHeight
-    static inline auto& m_RadiosityFilterPasses                   = StaticRef<uint32>(0x8D510C); // 2
-    static inline auto& m_RadiosityRenderPasses                   = StaticRef<uint32>(0x8D5110); // 1
+    static inline auto& m_RadiosityPixelsX                       = StaticRef<int32>(0xC40314);  // RsGlobal.maximumWidth
+    static inline auto& m_RadiosityPixelsY                       = StaticRef<int32>(0xC40318);  // RsGlobal.maximumHeight
+    static inline auto& m_RadiosityFilterPasses                  = StaticRef<uint32>(0x8D510C); // 2
+    static inline auto& m_RadiosityRenderPasses                  = StaticRef<uint32>(0x8D5110); // 1
 
-    static inline auto& m_VisionFXDayNightBalance = StaticRef<float>(0x8D50A4); // 1.0f
+    static inline auto& m_VisionFXDayNightBalance                = StaticRef<float>(0x8D50A4); // 1.0f
 
-    static inline auto& m_WaterStrength = StaticRef<float>(0x8D512C); // 64
-    static inline auto& m_WaterSpeed = StaticRef<float>(0x8D5138); // 0.0015f
-    static inline auto& m_WaterFreq = StaticRef<float>(0x8D513C); // 0.04f
-    static inline auto& m_WaterCol = StaticRef<CRGBA>(0x8D5140); // { 64, 64, 64, 64 }
+    static inline auto& m_WaterStrength                          = StaticRef<float>(0x8D512C); // 64
+    static inline auto& m_WaterSpeed                             = StaticRef<float>(0x8D5138); // 0.0015f
+    static inline auto& m_WaterFreq                              = StaticRef<float>(0x8D513C); // 0.04f
+    static inline auto& m_WaterCol                               = StaticRef<CRGBA>(0x8D5140); // { 64, 64, 64, 64 }
 };

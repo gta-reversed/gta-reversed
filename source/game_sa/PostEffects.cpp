@@ -1010,14 +1010,16 @@ void CPostEffects::SpeedFX(float speed) {
         { 1.00f, 5, 4, 3 },
     });
 
-    const auto lookDir         = TheCamera.GetActiveCam().m_nDirectionWasLooking;
-    const auto isLookingBehind = lookDir == LOOKING_DIRECTION_BEHIND;
-    const auto isLookingUnk3   = lookDir == LOOKING_DIRECTION_UNKNOWN_3;
+    const auto lookDir               = TheCamera.GetActiveCam().m_nDirectionWasLooking;
+    const auto isLookingBehind       = lookDir == LOOKING_DIRECTION_BEHIND;
+    const auto isLookingUnk3         = lookDir == LOOKING_DIRECTION_UNKNOWN_3;
 
     // 0x7030F0 - The fastest setting the speed reaches
-    auto       setting  = SpeedFXSetting{};
-    const auto settings = SPEED_FX_SETTINGS | rngv::reverse;
-    const auto IsReached = [speed](const SpeedFXSetting& s) { return speed >= s.Speed; };
+    auto       setting   = SpeedFXSetting{};
+    const auto settings  = SPEED_FX_SETTINGS | rngv::reverse;
+    const auto IsReached = [speed](const SpeedFXSetting& s) {
+        return speed >= s.Speed;
+    };
     if (const auto it = rng::find_if(settings, IsReached); it != settings.end()) {
         setting = *it;
     }
@@ -1039,8 +1041,8 @@ void CPostEffects::SpeedFX(float speed) {
     float shakeU{}, shakeV{};
     if (setting.Shake > 0) {
         const auto shake = (float)setting.Shake * 0.004f;
-        shakeU = CGeneral::GetRandomNumberInRange(0.0f, ms_imf.fFrontBufferU2 * shake);
-        shakeV = CGeneral::GetRandomNumberInRange(0.0f, ms_imf.fFrontBufferV2 * shake);
+        shakeU           = CGeneral::GetRandomNumberInRange(0.0f, ms_imf.fFrontBufferU2 * shake);
+        shakeV           = CGeneral::GetRandomNumberInRange(0.0f, ms_imf.fFrontBufferV2 * shake);
     }
 
     // 0x7031E6
@@ -1330,7 +1332,7 @@ void CPostEffects::Render() {
         }
     }
     SetSpeedFXManualSpeedCurrentFrame(0.0f);
-    m_SpeedFXUserFlagCurrentFrame = true;
+    m_SpeedFXUserFlagCurrentFrame  = true;
     m_bInCutscene                  = CCutsceneMgr::ms_running || CCutsceneMgr::ms_cutsceneProcessing;
 
     if (m_bNightVision) {
@@ -1393,7 +1395,7 @@ void CPostEffects::Render() {
     }
 
     if (m_waterEnable || CWeather::UnderWaterness >= m_fWaterFXStartUnderWaterness) {
-        CRGBA color{m_WaterCol};
+        CRGBA color{ m_WaterCol };
         color.r = std::min(color.r + 184, 255);
         color.g = static_cast<uint8>(std::min(float(color.g) + s_WaterGreen + 184.0f, 255.0f));
         color.b = std::min(color.b + 184, 255);
