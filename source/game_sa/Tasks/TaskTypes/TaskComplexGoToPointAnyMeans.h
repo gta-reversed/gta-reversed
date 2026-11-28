@@ -14,7 +14,7 @@ public:
     CTaskComplexGoToPointAnyMeans(int32 moveState, const CVector& posn, float radius, int32 modelId);
     CTaskComplexGoToPointAnyMeans(int32 moveState, const CVector& posn, CVehicle* vehicle, float radius, int32 modelId);
     CTaskComplexGoToPointAnyMeans(const CTaskComplexGoToPointAnyMeans& o); // NOTSA
-    ~CTaskComplexGoToPointAnyMeans() override = default; // 0x66B830
+    ~CTaskComplexGoToPointAnyMeans() override = default;                   // 0x66B830
 
     eTaskType GetTaskType() const override { return Type; } // 0x66B780
     CTask*    Clone() const override { return new CTaskComplexGoToPointAnyMeans{ *this }; } // 0x66D1E0
