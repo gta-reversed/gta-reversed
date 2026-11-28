@@ -19,16 +19,14 @@
 #include "TaskComplexTurnToFaceEntityOrCoord.h"
 #include "TaskSimplePause.h"
 
-
 // 0x65EAA0
 CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup* pedGrp, CPed* grpLeader, uint8 grpMembershitIdx, CVector followOffset, float targetRadius) :
-    m_PedGroup{pedGrp},
-    m_Leader{grpLeader},
-    m_GrpMemIdx{grpMembershitIdx},
-    m_OffsetPos{followOffset},
-    m_InitialOffsetPos{followOffset},
-    m_TargetRadius{targetRadius}
-{
+    m_PedGroup{ pedGrp },
+    m_Leader{ grpLeader },
+    m_GrpMemIdx{ grpMembershitIdx },
+    m_OffsetPos{ followOffset },
+    m_InitialOffsetPos{ followOffset },
+    m_TargetRadius{ targetRadius } {
     if (m_Leader) {
         CEntity::SafeRegisterRef(m_Leader);
         m_LeaderInitialPos = m_Leader->GetPosition();
@@ -42,11 +40,9 @@ CTaskComplexGangFollower::CTaskComplexGangFollower(const CTaskComplexGangFollowe
         o.m_GrpMemIdx,
         o.m_OffsetPos,
         o.m_TargetRadius
-    }
-{
+    } {
     m_FollowLeader = o.m_FollowLeader;
 }
-
 
 // 0x65EBB0
 CTaskComplexGangFollower::~CTaskComplexGangFollower() {
@@ -59,11 +55,11 @@ CTaskComplexGangFollower::~CTaskComplexGangFollower() {
 // 0x65ED40
 CVector CTaskComplexGangFollower::CalculateOffsetPosition() {
     if (notsa::contains({ PEDMOVE_WALK, PEDMOVE_RUN, PEDMOVE_SPRINT }, m_Leader->m_nMoveState)) {
-        m_OffsetPos                 = m_Leader->GetMatrix() * CVector{ CTaskComplexFollowLeaderInFormation::ms_offsets.MovingOffsets[m_GrpMemIdx] };
+        m_OffsetPos                   = m_Leader->GetMatrix() * CVector{ CTaskComplexFollowLeaderInFormation::ms_offsets.MovingOffsets[m_GrpMemIdx] };
         m_IsUsingStandingStillOffsets = false;
     } else if (!m_IsUsingStandingStillOffsets || (m_Leader->GetPosition() - m_LeaderInitialPos).SquaredMagnitude() >= sq(3.f)) {
-        m_LeaderInitialPos          = m_Leader->GetPosition();
-        m_OffsetPos                 = CVector{ CTaskComplexFollowLeaderInFormation::ms_offsets.MovingOffsets[m_GrpMemIdx] };
+        m_LeaderInitialPos            = m_Leader->GetPosition();
+        m_OffsetPos                   = CVector{ CTaskComplexFollowLeaderInFormation::ms_offsets.MovingOffsets[m_GrpMemIdx] };
         m_IsUsingStandingStillOffsets = true;
     }
     return m_OffsetPos;
@@ -85,19 +81,12 @@ CTask* CTaskComplexGangFollower::CreateNextSubTask(CPed* ped) {
 
     if (m_LeaveGroup && sttype == TASK_COMPLEX_SIGNAL_AT_PED) {
         m_PedGroup->GetMembership().RemoveMember(ped);
-        ped->GetTaskManager().SetTask(new CTaskComplexWanderGang{
-            PEDMOVE_WALK,
-            CGeneral::RandomNodeHeading(),
-            30'000,
-            true,
-            0.5f
-        }, TASK_PRIMARY_DEFAULT);
+        ped->GetTaskManager().SetTask(new CTaskComplexWanderGang{ PEDMOVE_WALK, CGeneral::RandomNodeHeading(), 30'000, true, 0.5f }, TASK_PRIMARY_DEFAULT);
         ped->bMoveAnimSpeedHasBeenSetByTask = false;
         return nullptr;
     }
-    if (   ped->GetIntelligence()->m_AnotherStaticCounter > 30
-        || (sttype == TASK_COMPLEX_SEEK_ENTITY && notsa::contains({ PEDMOVE_NONE, PEDMOVE_STILL, PEDMOVE_TURN_L, PEDMOVE_TURN_R }, m_Leader->m_nMoveState))
-    ) {
+    if (ped->GetIntelligence()->m_AnotherStaticCounter > 30
+        || (sttype == TASK_COMPLEX_SEEK_ENTITY && notsa::contains({ PEDMOVE_NONE, PEDMOVE_STILL, PEDMOVE_TURN_L, PEDMOVE_TURN_R }, m_Leader->m_nMoveState))) {
         if (m_Leader && m_Leader->IsPlayer()) {
             m_Leader->Say(CTX_GLOBAL_FOLLOW_ARRIVE, 0, 0.3f);
         }
@@ -139,7 +128,7 @@ CTask* CTaskComplexGangFollower::CreateNextSubTask(CPed* ped) {
         2.f,
         false,
         false,
-        {m_OffsetPos},
+        { m_OffsetPos },
         PEDMOVE_SPRINT
     };
 }
@@ -168,7 +157,7 @@ CTask* CTaskComplexGangFollower::CreateFirstSubTask(CPed* ped) {
             2.f,
             false,
             false,
-            {m_OffsetPos},
+            { m_OffsetPos },
             PEDMOVE_SPRINT
         };
     }
@@ -194,11 +183,11 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
     const auto walkAnim        = RpAnimBlendClumpGetAssociation(ped->GetRpClump(), ANIM_ID_WALK);
     const auto isPedMovingFast = notsa::contains({ PEDMOVE_WALK, PEDMOVE_RUN, PEDMOVE_SPRINT }, ped->GetIntelligence()->GetMoveStateFromGoToTask());
 
-    m_OffsetPos = CalculateOffsetPosition();
+    m_OffsetPos                = CalculateOffsetPosition();
 
-    const auto leaderToPed       = m_Leader->GetPosition() - ped->GetPosition();
+    const auto leaderToPed     = m_Leader->GetPosition() - ped->GetPosition();
     float      leaderToPedDist2D;
-    const auto leaderToPedDir2D  = CVector2D{ leaderToPed }.Normalized(&leaderToPedDist2D);
+    const auto leaderToPedDir2D = CVector2D{ leaderToPed }.Normalized(&leaderToPedDist2D);
 
     //> 0x662B5B
     if (sttype == TASK_COMPLEX_SEEK_ENTITY && m_FollowLeader) {
@@ -207,12 +196,12 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
         stSeekEntity->SetEntityMinDist2D(2.f);
 
         //> 0x662BD3
-        const auto tGoToPoint = ped->GetTaskManager().Find<CTaskSimpleGoToPoint>();
-        bool hasChangedAnimSpeed = false;
+        const auto tGoToPoint          = ped->GetTaskManager().Find<CTaskSimpleGoToPoint>();
+        bool       hasChangedAnimSpeed = false;
         if (tGoToPoint && !ped->GetTaskManager().Find<CTaskComplexFollowNodeRoute>()) {
-            auto       goToPoint         = m_Leader->GetPosition() + m_OffsetPos;   // 0x662BFD
-            const auto goToPointToPedDir = CVector2D{ goToPoint - ped->GetPosition() }; // 0x662C1E
-            if (isPedMovingFast && m_Leader->GetPosition().Dot(m_Leader->GetForward()) <= goToPointToPedDir.Dot(m_Leader->GetForward()))  { // 0x662C34
+            auto       goToPoint         = m_Leader->GetPosition() + m_OffsetPos;                                                          // 0x662BFD
+            const auto goToPointToPedDir = CVector2D{ goToPoint - ped->GetPosition() };                                                    // 0x662C1E
+            if (isPedMovingFast && m_Leader->GetPosition().Dot(m_Leader->GetForward()) <= goToPointToPedDir.Dot(m_Leader->GetForward())) { // 0x662C34
                 if (goToPointToPedDir.SquaredMagnitude() >= sq(tGoToPoint->m_fRadius)) {
                     if (walkAnim) {
                         const auto prevWalkAnimSpeed = walkAnim->GetSpeed();
@@ -267,7 +256,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
                 "TaskGangFollower",
                 ped,
                 rndMember,
-                CGeneral::GetRandomNumberInRange(3000, 5000),
+                CGeneral::GetRandomNumberInRange(3'000, 5'000),
                 BONE_HEAD,
                 nullptr,
                 true,
@@ -290,10 +279,10 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
             return RpAnimBlendClumpGetAssociation(ped->GetRpClump(), id);
         };
 
-        const auto drnkBrAnim = GetPedAnim(ANIM_ID_DRNKBR_PRTL);
+        const auto drnkBrAnim  = GetPedAnim(ANIM_ID_DRNKBR_PRTL);
         const auto drnkBrAnimF = GetPedAnim(ANIM_ID_DRNKBR_PRTL_F);
 
-        const auto smkCigAnim = GetPedAnim(ANIM_ID_SMKCIG_PRTL);
+        const auto smkCigAnim  = GetPedAnim(ANIM_ID_SMKCIG_PRTL);
         const auto smkCigAnimF = GetPedAnim(ANIM_ID_SMKCIG_PRTL_F);
 
         if (drnkBrAnim || drnkBrAnimF || smkCigAnim || smkCigAnimF) {
@@ -302,7 +291,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
             }
             ped->bDontAcceptIKLookAts = true;
             if (smkCigAnim && smkCigAnim->GetCurrentTime() < 0.5f || smkCigAnimF && smkCigAnimF->GetCurrentTime() < 0.5f && !m_ExhaleTimer.IsStarted()) {
-                m_ExhaleTimer.Start(2700);
+                m_ExhaleTimer.Start(2'700);
             }
         }
 
@@ -334,13 +323,13 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
         // 0x6631A6
         if (pedHeldEntity->GetModelId() == ModelIndices::MI_GANG_DRINK) {
             if (CGeneral::RandomBool(50.f)) {
-                ped->Say(CTX_GLOBAL_BOOZE_RECEIVE, 1500);
+                ped->Say(CTX_GLOBAL_BOOZE_RECEIVE, 1'500);
             } else {
                 passHeldEntityToPed->Say(CTX_GLOBAL_BOOZE_REQUEST);
             }
         } else if (pedHeldEntity->GetModelId() == ModelIndices::MI_GANG_SMOKE) {
             if (CGeneral::RandomBool(50.f)) {
-                ped->Say(CTX_GLOBAL_SPLIFF_RECEIVE, 1500);
+                ped->Say(CTX_GLOBAL_SPLIFF_RECEIVE, 1'500);
             } else {
                 passHeldEntityToPed->Say(CTX_GLOBAL_SPLIFF_REQUEST);
             }
@@ -356,7 +345,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* ped) {
                 ped->GetTaskManager().SetTaskSecondary(new CTaskComplexPlayHandSignalAnim{}, TASK_SECONDARY_PARTIAL_ANIM);
             } else {
                 ped->GetTaskManager().SetTaskSecondary(
-                    new CTaskSimpleRunAnim{ANIM_GROUP_GANGS, CAnimManager::GetRandomGangTalkAnim()},
+                    new CTaskSimpleRunAnim{ ANIM_GROUP_GANGS, CAnimManager::GetRandomGangTalkAnim() },
                     TASK_SECONDARY_PARTIAL_ANIM
                 );
             }
