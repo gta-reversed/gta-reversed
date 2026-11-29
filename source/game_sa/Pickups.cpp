@@ -19,8 +19,7 @@
 
 using namespace ModelIndices;
 
-constexpr float PICKUP_ANGLE_STEP = 0.024543693f; // 2 PI / 256 - NOTE: The original's constant (0x859BBC), `TWO_PI / 256.f` is a few ulp off
-constexpr auto  NUM_SPOT_ATTEMPTS = 32;
+constexpr auto NUM_SPOT_ATTEMPTS = 32;
 
 void CPickups::InjectHooks() {
     RH_ScopedClass(CPickups);
@@ -106,7 +105,7 @@ void CPickups::AddToCollectedPickupsArray(int32 pickupIndex) {
 void CPickups::CreatePickupCoorsCloseToCoors(float inX, float inY, float inZ, float& outX, float& outY, float& outZ) {
     for (auto attempt = 0; attempt < NUM_SPOT_ATTEMPTS; attempt++) {
         // 0x458AC9 - A random point on the ground around the position
-        const auto angle = (float)(CGeneral::GetRandomNumber() & 0xFF) * PICKUP_ANGLE_STEP; // NOTE: Not `GetRandomNumberInRange`, the angle is quantized to 256 steps
+        const auto angle = CGeneral::GetRandomNumberInRange(0.f, TWO_PI); // NOTE: The original's angle is quantized to 256 steps
         CVector    pos{ inX + std::sin(angle) * 1.5f, inY + std::cos(angle) * 1.5f, inZ };
         bool       isGroundFound{};
         pos.z = CWorld::FindGroundZFor3DCoord(pos, &isGroundFound, nullptr) + 0.5f;
@@ -157,8 +156,8 @@ void CPickups::CreateSomeMoney(CVector coors, int32 amount) {
     CVector pos       = coors;
     for (auto i = 0; i < wads; i++) {
         // NOTE: Each coordinate gets its own random angle, quantized to 256 steps
-        pos.x += std::sin((float)(CGeneral::GetRandomNumber() & 0xFF) * PICKUP_ANGLE_STEP) * 1.5f;
-        pos.y += std::cos((float)(CGeneral::GetRandomNumber() & 0xFF) * PICKUP_ANGLE_STEP) * 1.5f;
+        pos.x += std::sin(CGeneral::GetRandomNumberInRange(0.f, TWO_PI)) * 1.5f;
+        pos.y += std::cos(CGeneral::GetRandomNumberInRange(0.f, TWO_PI)) * 1.5f;
 
         bool isGroundFound{};
         pos.z = CWorld::FindGroundZFor3DCoord(pos, &isGroundFound, nullptr) + 0.5f;
@@ -385,23 +384,23 @@ void CPickups::DoPickUpEffects(CEntity* entity) {
             const auto& colour     = ms_PickupColours.data()[colourIdx]; // NOTE: Not `[]`, the index may be out of range (See above)
 
             auto& msg              = ms_Messages[ms_NumMessages];
-            msg.pos                = CVector2D{ screenPos };
-            msg.width              = width;
-            msg.height             = height;
-            msg.weaponType         = WeaponForModel(mi);
-            msg.color              = CRGBA{ colour.r, colour.g, colour.b, (uint8)((1.f - distToCam * (1.f / 14.f)) * 255.f) };
-            msg.flags.IsOutOfStock = object->objectFlags.bPickupInShopOutOfStock;
-            msg.bonus              = object->m_nBonusValue;
-            msg.price              = object->m_wCostValue * 5u;
+            msg.Pos                = CVector2D{ screenPos };
+            msg.Width              = width;
+            msg.Height             = height;
+            msg.WeaponType         = WeaponForModel(mi);
+            msg.Color              = CRGBA{ colour.r, colour.g, colour.b, (uint8)((1.f - distToCam * (1.f / 14.f)) * 255.f) };
+            msg.Flags.IsOutOfStock = object->objectFlags.bPickupInShopOutOfStock;
+            msg.Bonus              = object->m_nBonusValue;
+            msg.Price              = object->m_wCostValue * 5u;
             if (mi == MI_PICKUP_PROPERTY) { // 0x455B61
-                msg.text                    = TheText.Get(CPickup::FindStringForTextIndex((ePickupPropertyText)pickup->m_nFlags.nPropertyTextIndex));
-                msg.flags.IsPropertyForSale = false;
+                msg.Text                    = TheText.Get(CPickup::FindStringForTextIndex((ePickupPropertyText)pickup->m_nFlags.nPropertyTextIndex));
+                msg.Flags.IsPropertyForSale = false;
             } else if (mi == MI_PICKUP_PROPERTY_FORSALE) { // 0x455BA6
-                msg.text                    = TheText.Get(CPickup::FindStringForTextIndex((ePickupPropertyText)pickup->m_nFlags.nPropertyTextIndex));
-                msg.flags.IsPropertyForSale = true;
+                msg.Text                    = TheText.Get(CPickup::FindStringForTextIndex((ePickupPropertyText)pickup->m_nFlags.nPropertyTextIndex));
+                msg.Flags.IsPropertyForSale = true;
             } else {
-                msg.text                    = nullptr;
-                msg.flags.IsPropertyForSale = false;
+                msg.Text                    = nullptr;
+                msg.Flags.IsPropertyForSale = false;
             }
             ms_NumMessages++;
         }
@@ -732,7 +731,7 @@ void CPickups::RemoveUnnecessaryPickups(const CVector& posn, float radius) {
         switch (pickup.m_nPickupType) {
         case PICKUP_ONCE_TIMEOUT:
         case PICKUP_MONEY: {
-            if (DistanceBetweenPoints(posn, pickup.GetPosn()) < radius) { // NOTE: Not `IsPointInSphere`, the original's check is `<`
+            if (IsPointInSphere(pickup.GetPosn(), posn, radius)) {
                 pickup.Remove();
             }
             break;
@@ -746,15 +745,15 @@ void CPickups::RenderPickUpText() {
     GxtChar msgText[352]{};
     for (const auto& message : std::span{ ms_Messages.data(), ms_NumMessages }) {
         const GxtChar* text{};
-        if (message.price) {
-            AsciiToGxtChar(std::format("${:d}", message.price).c_str(), msgText);
+        if (message.Price) {
+            AsciiToGxtChar(std::format("${:d}", message.Price).c_str(), msgText);
             text = msgText;
-        } else if (message.text) {
-            if (message.flags.IsPropertyForSale) {
-                CMessages::InsertNumberInString(message.text, 0, 0, 0, 0, 0, 0, msgText);
+        } else if (message.Text) {
+            if (message.Flags.IsPropertyForSale) {
+                CMessages::InsertNumberInString(message.Text, 0, 0, 0, 0, 0, 0, msgText);
                 text = msgText;
             } else {
-                text = message.text;
+                text = message.Text;
             }
         } else {
             continue;
@@ -763,12 +762,12 @@ void CPickups::RenderPickUpText() {
         const auto maxScale = (float)(RsGlobal.maximumWidth / 640); // NOTE: Integer division in the original
         CFont::SetProportional(true);
         CFont::SetBackground(false, false);
-        CFont::SetScale(std::min(maxScale, message.width * (1.f / 30.f)), std::min(maxScale, message.height * (1.f / 30.f)));
+        CFont::SetScale(std::min(maxScale, message.Width * (1.f / 30.f)), std::min(maxScale, message.Height * (1.f / 30.f)));
         CFont::SetOrientation(eFontAlignment::ALIGN_CENTER);
         CFont::SetCentreSize(SCREEN_WIDTH);
-        CFont::SetColor(message.color);
+        CFont::SetColor(message.Color);
         CFont::SetFontStyle(eFontStyle::FONT_PRICEDOWN);
-        CFont::PrintString(message.pos.x, message.pos.y, text);
+        CFont::PrintString(message.Pos.x, message.Pos.y, text);
     }
     ms_NumMessages = 0;
 }
