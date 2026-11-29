@@ -1,17 +1,17 @@
 # Reimplementation progress (*): 93%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 29, 2026 at 02:01:57 UTC
-(Triggered by commit [a5874e92](https://github.com/gta-reversed/gta-reversed/commit/a5874e929e562006f43644e61ea3c6d323343eb6))
+Last update was at Nov 29, 2026 at 02:36:36 UTC
+(Triggered by commit [ffe7203b](https://github.com/gta-reversed/gta-reversed/commit/ffe7203bc7073989fcc898a9edfe61af78c40c06))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8355 out of 8943 functions done in 797 categories)
+## Stats (8356 out of 8943 functions done in 797 categories)
 
-#### Completely reversed categories (702/797) [88%]
+#### Completely reversed categories (703/797) [88%]
 
 <details>
 <summary>See list of categories</summary>
@@ -494,6 +494,7 @@ Last update was at Nov 29, 2026 at 02:01:57 UTC
 - CTaskSimpleKillPedWithCar (7)<br />
 - CTaskSimpleHurtPedWithCar (6)<br />
 - CTaskSimpleLookAbout (3)<br />
+- CTaskSimpleOnEscalator (5)<br />
 - CTaskSimplePickUpBike (9)<br />
 - CTaskSimplePlayerOnFire (6)<br />
 - CTaskSimpleRunTimedAnim (7)<br />
@@ -720,7 +721,7 @@ Last update was at Nov 29, 2026 at 02:01:57 UTC
 
 </details>
 
-#### Partially reversed categories (87/797) [11%]
+#### Partially reversed categories (86/797) [11%]
 
 <details>
 <summary>See list of categories</summary>
@@ -773,7 +774,6 @@ Last update was at Nov 29, 2026 at 02:01:57 UTC
 - CTaskSimpleBeKickedOnGround (4/8) [50%]<br />
 - CTaskSimpleCarForcePedOut (4/6) [67%]<br />
 - CTaskSimpleDead (5/6) [83%]<br />
-- CTaskSimpleOnEscalator (4/5) [80%]<br />
 - CTaskSimpleCarDrive (7/13) [54%]<br />
 - CTaskComplexPartnerChat (4/6) [67%]<br />
 - CTaskSimpleUseGun (18/19) [95%]<br />

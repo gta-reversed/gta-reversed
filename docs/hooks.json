@@ -30107,7 +30107,7 @@
   {
     "Category": "CTaskSimpleOnEscalator",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimplePickUpBike",
