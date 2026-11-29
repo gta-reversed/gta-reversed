@@ -11,11 +11,11 @@
 #include "ListItem_c.h"
 #include "FurnitureEntity_c.h"
 #include "InteriorGroup_c.h"
+#include "InteriorInfo_t.h"
 
 class CEntity;
 class CObject;
 class Furniture_c;
-class InteriorGroup_c;
 struct tEffectInterior;
 
 struct GoToPt_t {
@@ -42,8 +42,7 @@ enum class eInteriorType {
     //
     NUM = 9,
 };
-using eInteriorTypeS32 = notsa::WEnumS32<eInteriorType>;
-using eInteriorTypeS8 = notsa::WEnumS8<eInteriorType>;
+NOTSA_WENUM_DEFS_FOR(eInteriorType);
 
 class Interior_c : public ListItem_c<Interior_c> {
     enum class eTileStatus : uint8 {
@@ -92,7 +91,7 @@ public:
      * @param corners The 4 corners of the the bounding box (counter-clockwise, from top left): top left, bottom left, bottom right, top right
      * @return 
     */
-    bool GetBoundingBox(FurnitureEntity_c* fe, CVector(&corners)[4]);
+    bool GetBoundingBox(const FurnitureEntity_c* fe, std::array<CVector, 4>& pos);
     void FindBoundingBox(
         int32 x,     int32 y,
         int32& minX, int32& maxX,
@@ -175,7 +174,7 @@ public:
     );
     void PlaceFurnitureInCorner(int32 furnitureGroupId, int32 furnitureSubgroupId, int32 type, float z, int32 heightInfo, int32 wallId, uint32 offset, int32 *retWallId, int32 *x, int32 *y, int32 *w, int32 *d);
     CObject* PlaceObject(uint8 isStealable, Furniture_c* furniture, float offsetX, float offsetY, float offsetZ, float rotationZ);
-    FurnitureEntity_c* GetFurnitureEntity(CEntity*);
+    FurnitureEntity_c* GetFurnitureEntity(const CEntity&);
 
     //
     // Tiles
@@ -185,14 +184,16 @@ public:
     void SetTilesStatus(int32 x, int32 y, int32 w, int32 d, eTileStatusS32 status, bool force = false);
     void SetTileStatus(int32 x, int32 y, eTileStatus status); // notsa
     void SetCornerTiles(int32 wallId, int32 size, int32 status, bool force);
-    eTileStatusS32 GetTileStatus(int32 x, int32 y) const;
+    int32 GetTileStatus_vanilla(int32 x, int32 y) const; // TODO: replace the return type with `GetTileStatus`
+    eTileStatus GetTileStatus(int32 x, int32 y) const { return static_cast<eTileStatus>(GetTileStatus_vanilla(x, y)); }
     int32 GetNumEmptyTiles(int32 x, int32 y, int32 dir, int32 size);
     int32 GetRandomTile(int32 status, int32* x, int32* y);
     void GetTileCentre_OG(float offsetX, float offsetY, CVector* outPos) const;
     CVector GetTileCentre(float offsetX, float offsetY) const;
     bool FindEmptyTiles(int32 w, int32 h, int32* x, int32* y);
 
-    inline float GetRotationOfWall(eWall wallId) {
+    // NOTSA
+    float GetRotationOfWall(eWall wallId) const {
         const auto wall = std::to_underlying(wallId);
 
         // Euclidean modulus 4 with `x & 3`
@@ -200,7 +201,7 @@ public:
     }
 
     // Inlined in code `(wallId - 2) & 3`
-    inline eWall GetOpposingWall(eWall wallId) {
+    eWall GetOpposingWall(eWall wallId) const {
         switch (wallId) {
         case eWall::X_A: return eWall::X_B;
         case eWall::Y_A: return eWall::Y_B;
@@ -218,7 +219,7 @@ public:
     RwMatrix                   m_Mat{};                 // 0x18
     float                      m_DistSq{};              // 0x58
     TList_c<FurnitureEntity_c> m_FurnitureEntityList{}; // 0x5C
-    Tiles<eTileStatusS8>       m_Tiles{};               // 0x68
+    Tiles<eTileStatus>         m_Tiles{};               // 0x68
     CNodeAddress               m_ExitAddr{};            // 0x3EC
     CNodeAddress               m_DoorAddr{};            // 0x3F0
     CVector                    m_ExitPos{};             // 0x3F4

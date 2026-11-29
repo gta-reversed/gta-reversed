@@ -167,8 +167,8 @@ namespace CGeneral { // More like `Math` (Or `Meth`, given how bad the code is, 
     * @addr unk
     * @brief Set the random seed
     */
-    static void SetRandomSeed(uint32 s) { srand(s); }
-
+    static void SetRandomSeed(uint32 s) { srand(s); } // TODO: REMOVE
+  
     template<typename T = float>
     struct PiecewisePair {
         float x;
