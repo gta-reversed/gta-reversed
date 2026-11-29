@@ -495,40 +495,42 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped) {
         return nullptr;
     }
 
-    auto* const partner = m_Cop->m_pCopPartner; // NOTE: Also used after `SetPartner(nullptr)` below (it's dead then)
-    auto        tt      = TASK_NONE;
-    if (!m_Cop->m_isTheDriver && NoPedOrNoHp(partner)) { // 0x68ea4d
+    auto* const partner       = m_Cop->m_pCopPartner; // NOTE: Also used after `SetPartner(nullptr)` below (it's dead then)
+    const auto  isPartnerLost = !m_Cop->m_isTheDriver && NoPedOrNoHp(partner);
+    if (isPartnerLost) { // 0x68ea4d
         m_Cop->m_isTheDriver = true;
         m_Cop->SetPartner(nullptr);
-        if (ped->IsInVehicle()) {
-            tt = TASK_COMPLEX_LEAVE_CAR;
-        }
     }
+    const auto defaultTT = isPartnerLost && ped->IsInVehicle()
+        ? TASK_COMPLEX_LEAVE_CAR
+        : TASK_NONE;
+
+    const auto ChangeSubTask = [&](eTaskType tt) -> CTask* {
+        MakeCriminalPassengersDoDriveBy(ped);
+        if (tt == TASK_NONE || !m_pSubTask->MakeAbortable(ped)) { // 0x68f691
+            return m_pSubTask;
+        }
+        return CreateSubTask(tt, ped);
+    };
 
     if (ped->m_fHealth <= 0.f) { // 0x68ea8f
-        tt = TASK_FINISHED;
-    } else if (NoPedOrNoHp(m_Criminal)) { // 0x68eaa6
-        tt = GetSubTaskTypeWithoutCriminal(ped, partner, tt);
-    } else {
-        if (!m_Cop->m_isTheDriver) { // 0x68eac8
-            tt = GetSubTaskTypeAsPassenger(ped, partner);
-        } else { // 0x68ebb4
-            if (ped->IsInVehicle()) {
-                ped->m_pVehicle->vehicleFlags.bSirenOrAlarm = true;
-            }
-            tt = m_Criminal->IsInVehicle()
-                ? GetSubTaskTypeForCriminalInCar(ped, partner, tt)
-                : GetSubTaskTypeForCriminalOnFoot(ped, partner, tt);
-        }
-        tt = ProcessBikeDriveBy(ped, tt);
+        return ChangeSubTask(TASK_FINISHED);
     }
-
-    MakeCriminalPassengersDoDriveBy(ped);
-
-    if (tt == TASK_NONE || !m_pSubTask->MakeAbortable(ped)) { // 0x68f691
-        return m_pSubTask;
+    if (NoPedOrNoHp(m_Criminal)) { // 0x68eaa6
+        return ChangeSubTask(GetSubTaskTypeWithoutCriminal(ped, partner, defaultTT));
     }
-    return CreateSubTask(tt, ped);
+    if (!m_Cop->m_isTheDriver) { // 0x68eac8
+        return ChangeSubTask(ProcessBikeDriveBy(ped, GetSubTaskTypeAsPassenger(ped, partner)));
+    }
+    if (ped->IsInVehicle()) { // 0x68ebb4
+        ped->m_pVehicle->vehicleFlags.bSirenOrAlarm = true;
+    }
+    return ChangeSubTask(ProcessBikeDriveBy(
+        ped,
+        m_Criminal->IsInVehicle()
+            ? GetSubTaskTypeForCriminalInCar(ped, partner, defaultTT)
+            : GetSubTaskTypeForCriminalOnFoot(ped, partner, defaultTT)
+    ));
 }
 
 // NOTSA - Code at 0x68f476 - No criminal (alive) is left
