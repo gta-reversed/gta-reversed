@@ -1,36 +1,30 @@
 #pragma once
 
 #include "TaskComplex.h"
+#include "Ped.h"
 
-class CPed;
-class CTaskComplexKillPedFromBoat;
 
 class NOTSA_EXPORT_VTABLE CTaskComplexKillPedFromBoat : public CTaskComplex {
 public:
-    CPed* m_Ped{};
+    static constexpr auto Type = eTaskType::TASK_KILL_PED_FROM_BOAT;
+
+    CTaskComplexKillPedFromBoat(CPed* targetPed);
+    CTaskComplexKillPedFromBoat(const CTaskComplexKillPedFromBoat&);
+    ~CTaskComplexKillPedFromBoat() override = default; // 0x622830
+
+    CTask*    Clone() const override { return new CTaskComplexKillPedFromBoat{ *this }; } // 0x6238A0
+    eTaskType GetTaskType() const override { return Type; }                               // 0x622820
+    CTask*    CreateNextSubTask(CPed* ped) override;
+    CTask*    CreateFirstSubTask(CPed* ped) override;
+    CTask*    ControlSubTask(CPed* ped) override;
+
+private:
+    CTask* CreateSubTask(eTaskType taskType, CPed* ped);
+
 public:
     static void InjectHooks();
 
-    static constexpr auto Type = eTaskType::TASK_KILL_PED_FROM_BOAT;
-
-    CTaskComplexKillPedFromBoat(CPed * ped);
-    ~CTaskComplexKillPedFromBoat() override;
-
-    CTask* Clone() const override;
-    eTaskType GetTaskType() const override { return Type; }
-    CTask* CreateNextSubTask(CPed* ped) override;
-    CTask* CreateFirstSubTask(CPed* ped) override;
-    CTask* ControlSubTask(CPed* ped) override;
- 
-private: // Wrappers for hooks
-    // 0x6227C0
-    CTaskComplexKillPedFromBoat* Constructor(CPed* ped) {
-        this->CTaskComplexKillPedFromBoat::CTaskComplexKillPedFromBoat(ped);
-        return this;
-    }
-    // 0x622830
-    CTaskComplexKillPedFromBoat* Destructor() {
-        this->CTaskComplexKillPedFromBoat::~CTaskComplexKillPedFromBoat();
-        return this;
-    }
+private:
+    CPed::Ref m_TargetPed{};
 };
+VALIDATE_SIZE(CTaskComplexKillPedFromBoat, 0x10);

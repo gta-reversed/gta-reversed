@@ -24,7 +24,8 @@ public:
     CTask*    CreateFirstSubTask(CPed* ped) override;
     CTask*    ControlSubTask(CPed* ped) override;
 
-    const auto& GetOffset() const { return m_Offset; }
+    const auto& GetOffset() const { return m_Offset; }               // NOTSA
+    void        SetOffset(const CVector& offset) { m_Offset = offset; } // NOTSA
 
 private: // Wrappers for hooks
     // 0x683240
