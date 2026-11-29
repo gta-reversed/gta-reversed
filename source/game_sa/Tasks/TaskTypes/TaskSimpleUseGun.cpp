@@ -313,7 +313,7 @@ void CTaskSimpleUseGun::AimGun(CPed* ped) {
         }
     } else if (ped->m_pedIK.bUseArm) { // 0x61EFB4
         const auto* const pd = ped->GetPlayerData();
-        if (pd && pd->m_bFreeAiming && m_TargetPos.x == 0.f && m_TargetPos.y == 0.f && notsa::contains({ MODE_AIMWEAPON, MODE_AIMWEAPON_ATTACHED }, TheCamera.m_aCams[0].m_nMode)) { // The player is free-aiming
+        if (pd && pd->m_bFreeAiming && CVector2D{ m_TargetPos }.IsZero() && notsa::contains({ MODE_AIMWEAPON, MODE_AIMWEAPON_ATTACHED }, TheCamera.m_aCams[0].m_nMode)) { // The player is free-aiming
             CVector origin, target;
             TheCamera.Find3rdPersonCamTargetVector(20.f, ped->GetPosition() + CVector{ 0.f, 0.f, 0.7f }, origin, target);
             if (CanLookAt()) {
