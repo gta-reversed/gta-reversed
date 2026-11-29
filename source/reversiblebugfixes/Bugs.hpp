@@ -110,6 +110,7 @@ inline const ReversibleBugFix CCarEnterExit_GetPassengerAtCarDoor_NoPassengerSea
     .Name        = "CCarEnterExit::GetPassengerAtCarDoor - Door without a passenger seat",
     .Description = "Return the driver instead of reading `m_apPassengers[-1]` when the door has no passenger seat",
     .Credit      = "zsrv"
+};
 inline const ReversibleBugFix CTaskSimpleSlideToCoord_Constructor_UninitializedTimer{
     .Name        = "CTaskSimpleSlideToCoord - Uninitialized timer",
     .Description = "The constructor without an anim doesn't initialize the timer, so `ProcessPed` never starts the 2 second timeout, "
