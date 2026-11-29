@@ -9,6 +9,8 @@ static inline auto& s_TransformedShadowTrianglePoints = StaticRef<CVector*>(0xC6
 static inline auto& s_SunPosNrm                       = StaticRef<CVector>(0x8D5244); // CVector(1.0, 1.0, -2.0)
 
 namespace {
+constexpr auto MAX_STENCIL_SHADOW_DIST      = 50.f;
+constexpr auto SHADOW_VERTICES_PER_FACE     = 15u; //!< Size of `m_ShadowFacesData` (in vertices) per shadow face
 constexpr auto VEHICLE_SHADOW_LENGTH        = 5.f;
 constexpr auto FLYING_VEHICLE_SHADOW_LENGTH = 40.f;
 constexpr auto OBJECT_SHADOW_LENGTH         = 60.f;
@@ -84,6 +86,43 @@ void BuildShadowVolume(CStencilShadowObject& object, CCollisionData& colData, co
         }
     }
 }
+
+// 0x711160, 0x7111F0 (2 identical copies)
+float GetSignedDistanceToBoundingSphereSq(CEntity* entity, const CVector& pos) {
+    const auto* const colModel = entity->GetColModel();
+    const auto        dist     = (pos - entity->TransformFromObjectSpace(colModel->GetBoundCenter())).Magnitude();
+    const auto        radius   = colModel->GetBoundRadius();
+    return (dist < radius ? -1.f : 1.f) * sq(dist - radius);
+}
+
+// 0x710BA0
+CStencilShadowObject* FindShadowObject(const CEntity* owner) {
+    for (auto* obj = CStencilShadows::pFirstActiveStencilShadowObject; obj; obj = obj->m_pNext) {
+        if (obj->m_pOwner == owner) {
+            return obj;
+        }
+    }
+    return nullptr;
+}
+
+// 0x711280
+void CreateShadowObject(CStencilShadowObject& object, CEntity* owner, eStencilShadowObjType type) {
+    if (type != eStencilShadowObjType::OBJECT && type != eStencilShadowObjType::VEHICLE) {
+        return;
+    }
+    auto* const colData = owner->GetColData();
+    if (!colData || !colData->bHasShadowInfo || (int32)colData->m_nNumShadowTriangles <= 0) {
+        return;
+    }
+    object.m_NumShadowFaces        = (int16)colData->m_nNumShadowTriangles;
+    object.m_FaceID                = colData->m_nNumShadowTriangles * SHADOW_VERTICES_PER_FACE;
+    object.m_pOwner                = owner;
+    object.m_Type                  = type;
+    object.m_SizeOfShadowFacesData = 0;
+    object.m_ShadowFacesData       = (CVector*)CMemoryMgr::Malloc(object.m_FaceID * sizeof(CVector));
+    owner->RegisterReference(&object.m_pOwner);
+    CStencilShadows::UpdateHierarchy(CStencilShadows::pFirstAvailableStencilShadowObject, CStencilShadows::pFirstActiveStencilShadowObject, &object);
+}
 }; // namespace
 
 void CStencilShadows::InjectHooks() {
@@ -95,7 +134,7 @@ void CStencilShadows::InjectHooks() {
     RH_ScopedInstall(Process, 0x711D90);
     RH_ScopedInstall(GraphicsHighQuality, 0x70F9B0);
     RH_ScopedInstall(UpdateHierarchy, 0x710BC0);
-    RH_ScopedInstall(RegisterStencilShadows, 0x711760, {.Reversed = false});
+    RH_ScopedInstall(RegisterStencilShadows, 0x711760);
     RH_ScopedInstall(RenderStencilShadows, 0x7113B0);
     RH_ScopedInstall(RenderForVehicle, 0x70FAE0);
     RH_ScopedInstall(RenderForObject, 0x710310);
@@ -177,11 +216,11 @@ void CStencilShadows::Render(const CRGBA& color) {
 
 // unused
 // 0x710AF0
-void CStencilShadows::SunSetPositionFromEntity(const CEntity* entity) {
-    if (!entity) {
+void CStencilShadows::SunSetPositionFromEntity(const RwObject* object) {
+    if (!object) {
         return;
     }
-    s_SunPosNrm = entity->GetPosition().Normalized();
+    s_SunPosNrm = CVector{ RwFrameGetMatrix(static_cast<RwFrame*>(rwObjectGetParent(object)))->at }.Normalized();
 }
 
 // 0x710B50
@@ -383,5 +422,112 @@ void CStencilShadows::UpdateHierarchy(CStencilShadowObject*& firstAvailable, CSt
 }
 
 // 0x711760
-void CStencilShadows::RegisterStencilShadows(CVector& cameraPos, bool doNotCreateNew) {
+bool CStencilShadows::RegisterStencilShadows(CVector& cameraPos, bool doNotCreateNew) {
+    const auto IsHiddenObject = [](CEntity* entity) {
+        return entity->GetIsTypeObject() && (!entity->GetIsVisible() || entity->AsObject()->IsExploded() || entity->AsObject()->objectFlags.bIsBroken);
+    };
+    const auto HasShadowInfo = [](CEntity* entity) {
+        const auto* const colModel = entity->GetColModel();
+        return colModel && colModel->GetData() && colModel->GetData()->bHasShadowInfo;
+    };
+    //! Create a shadow object for `owner`, returns false if there are no free shadow objects left
+    const auto TryCreateShadowObject = [](CEntity* owner, eStencilShadowObjType type) {
+        if (!pFirstAvailableStencilShadowObject) {
+            return false;
+        }
+        CreateShadowObject(*pFirstAvailableStencilShadowObject, owner, type);
+        return pFirstAvailableStencilShadowObject != nullptr;
+    };
+    //! Register an entity of a sector list (if it should cast a shadow), returns false if there are no free shadow objects left
+    const auto RegisterSectorEntity = [&](CEntity* entity) {
+        if (entity->m_bIsProcObject || IsHiddenObject(entity) || !HasShadowInfo(entity) || !entity->ProcessScan()) {
+            return true;
+        }
+        if (!entity->IsInCurrentArea() || entity->GetModelInfo()->GetModelType() != MODEL_INFO_ATOMIC || FindShadowObject(entity)) {
+            return true;
+        }
+        if (GetSignedDistanceToBoundingSphereSq(entity, cameraPos) <= sq(MAX_STENCIL_SHADOW_DIST)) {
+            return TryCreateShadowObject(entity, eStencilShadowObjType::OBJECT);
+        }
+        return true;
+    };
+
+    if (doNotCreateNew) {
+        for (auto* obj = pFirstActiveStencilShadowObject; obj;) {
+            auto* const next = obj->m_pNext;
+            if (!obj->m_pOwner || IsHiddenObject(obj->m_pOwner)) {
+                obj->Destroy();
+            }
+            obj = next;
+        }
+        return true;
+    }
+
+    // 0x7117cd - Remove the shadows that are not needed anymore
+    for (auto* obj = pFirstActiveStencilShadowObject; obj;) {
+        auto* const next     = obj->m_pNext;
+        auto* const owner    = obj->m_pOwner;
+        const auto  IsTooFar = [&] {
+            return GetSignedDistanceToBoundingSphereSq(owner, cameraPos) > sq(MAX_STENCIL_SHADOW_DIST);
+        };
+        if (!owner || IsHiddenObject(owner)) {
+            obj->Destroy();
+        } else {
+            switch (const auto type = obj->m_Type) {
+            case eStencilShadowObjType::NONE:
+                break;
+            case eStencilShadowObjType::OBJECT: // 0x711834
+                if (IsTooFar() || !owner->IsInCurrentArea()) {
+                    obj->Destroy();
+                }
+                break;
+            case eStencilShadowObjType::VEHICLE: // 0x711820
+                if (IsTooFar()) {
+                    obj->Destroy();
+                }
+                break;
+            default:
+                NOTSA_UNREACHABLE_CASE(type);
+            }
+        }
+        obj = next;
+    }
+    if (!pFirstAvailableStencilShadowObject) {
+        return true;
+    }
+
+    // 0x711879 - Vehicles
+    for (auto& veh : GetVehiclePool()->GetAllValid()) {
+        if (!HasShadowInfo(&veh) || veh.m_pCollisionList.IsEmpty() || FindShadowObject(&veh)) {
+            continue;
+        }
+        if (GetSignedDistanceToBoundingSphereSq(&veh, cameraPos) <= sq(MAX_STENCIL_SHADOW_DIST) && !TryCreateShadowObject(&veh, eStencilShadowObjType::VEHICLE)) {
+            return false;
+        }
+    }
+    if (!pFirstAvailableStencilShadowObject) {
+        return true;
+    }
+
+    // 0x711932 - Buildings and objects
+    const auto minX = std::max(CWorld::GetSectorX(cameraPos.x - MAX_STENCIL_SHADOW_DIST), 0);
+    const auto minY = std::max(CWorld::GetSectorY(cameraPos.y - MAX_STENCIL_SHADOW_DIST), 0);
+    const auto maxX = std::min(CWorld::GetSectorX(cameraPos.x + MAX_STENCIL_SHADOW_DIST), MAX_SECTORS_X - 1);
+    const auto maxY = std::min(CWorld::GetSectorY(cameraPos.y + MAX_STENCIL_SHADOW_DIST), MAX_SECTORS_Y - 1);
+    CWorld::AdvanceCurrentScanCode();
+    for (auto y = minY; y <= maxY; y++) {
+        for (auto x = minX; x <= maxX; x++) {
+            for (auto* const building : CWorld::GetSector(x, y).Buildings) {
+                if (!RegisterSectorEntity(building)) {
+                    return false;
+                }
+            }
+            for (auto* const object : CWorld::GetRepeatSector(x, y).Objects) {
+                if (!RegisterSectorEntity(object)) {
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
 }
