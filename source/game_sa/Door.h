@@ -50,7 +50,7 @@ public:
     union {
         uint16 m_Dirn{};
         struct {
-            uint16 Direction : 4;
+            uint16 DirAxis : 4;
             uint16 bBased : 1;
             uint16 bLowGravity : 1;
             uint16 bChassis : 1;

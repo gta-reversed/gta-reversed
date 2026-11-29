@@ -5470,7 +5470,7 @@ void CAutomobile::ProcessSwingingDoor(eCarNodes nodeIdx, eDoors doorIdx)
     // If it's the bonnet, we possibly apply some angle velocity based on our current speedsq
     if (doorIdx == eDoors::DOOR_BONNET) {
         auto& bonnet = m_doors[eDoors::DOOR_BONNET];
-        if (bonnet.doorFlags.Direction == DOOR_AXIS_Y) {
+        if (bonnet.doorFlags.DirAxis == DOOR_AXIS_Y) {
             bonnet.m_AngVel += ((std::sin(bonnet.m_Angle + 0.1f) * BONNET_SWING_RADIUS) * m_matrix->GetForward() * m_vecMoveSpeed).ComponentwiseSum();
         }
     }

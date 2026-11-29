@@ -72,7 +72,7 @@ void RenderDoorInfo(CDoor& door) {
 
     if (ImGui::CollapsingHeader("Flags")) {
         ImGui::Text("m_Dirn raw: 0x%04X", door);
-        ImGui::Text("Direction (axis):  %s", EnumToString(static_cast<eDoorAxis>(door.doorFlags.Direction)));
+        ImGui::Text("Direction (axis):  %s", EnumToString(static_cast<eDoorAxis>(door.doorFlags.Axis)));
         ImGui::Text("BASED:      %s", door.doorFlags.bBased ? "Yes" : "No");
         ImGui::Text("LOW_GRAVITY:%s", door.doorFlags.bLowGravity ? "Yes" : "No");
         ImGui::Text("CHASSIS:    %s", door.doorFlags.bChassis ? "Yes" : "No");
