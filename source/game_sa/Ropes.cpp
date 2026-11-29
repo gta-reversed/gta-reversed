@@ -74,52 +74,51 @@ void CRopes::Render() {
 // Must be used in loop to make attached to holder
 // 0x556B40
 bool CRopes::RegisterRope(uint32 ropeId, uint32 ropeType, CVector startPos, bool expires, uint8 segmentCount, uint8 flags, CPhysical* holder, uint32 timeExpire) {
-    // NOTE: The member names of `CRope` are off: `m_fMass` is the total length, `m_fTotalLength` the length of one segment,
-    //       `m_fSegmentLength` how far the rope is let down (0..1, see `CObject::GetRopeHeight`). Kept, other files use them.
-
     // 0x556B4C - Already registered: move it to `startPos`
     if (const auto idx = FindRope(ropeId); idx >= 0) {
         auto& rope = aRopes[idx];
-        rope.m_nFlags2 |= 1; // 0x556BE8
-        rope.m_nSegments = segmentCount;
+        rope.m_IsRegistered     = true; // 0x556BE8
+        rope.m_NumFixedSegments = segmentCount;
 
-        // NOTE/BUG: The original doesn't check the segment count, `32` (A rope let down all the way) writes past both arrays
+        // BUGFIX: The original doesn't clamp the count, `32` (rope let down all the way) writes past both arrays
         const auto lastSegment = notsa::bugfixes::GenericOOB
             ? std::min<uint32>(segmentCount, NUM_ROPE_SEGMENTS - 1)
             : segmentCount;
         for (auto i = 0u; i <= lastSegment; i++) {
-            rope.m_aSegments[i] = startPos;
-            rope.m_aSpeed[i]    = CVector{};
+            rope.m_Segments[i]      = startPos;
+            rope.m_SegmentSpeeds[i] = CVector{};
         }
         rope.CreateHookObjectForRope();
         return true;
     }
 
     // 0x556B6C - Otherwise take a free slot
-    const auto it = rng::find(aRopes, eRopeType::NONE, &CRope::m_nType);
+    const auto it = rng::find(aRopes, eRopeType::NONE, &CRope::m_Type);
     if (it == aRopes.end()) {
         return false;
     }
-    auto& rope               = *it;
+    auto& rope = *it;
 
-    rope.m_nId               = ropeId;
-    rope.m_aSegments[0]      = startPos;
-    rope.m_aSpeed[0]         = CVector{};
-    rope.m_nSegments         = segmentCount;
-    rope.m_nFlags2           = (uint8)((rope.m_nFlags2 & ~0b110) | ((flags & 1) << 2) | 1); // 0x556CC7
-    rope.m_fGroundZ          = 0.f;
-    rope.m_pAttachedEntity   = nullptr;
-    rope.m_pRopeAttachObject = nullptr;
-    rope.m_fSegmentLength    = holder && holder->GetIsTypeVehicle() ? 0.9f : 0.5f; // 0x556CF9
-    rope.m_nFlags1           = 0;
-    rope.m_pRopeHolder       = holder;
-    rope.m_nType             = (eRopeType)ropeType;
-    CEntity::SafeRegisterRef(rope.m_pRopeHolder);
-    rope.m_nTime = expires ? CTimer::GetTimeInMS() + timeExpire : 0;
+    rope.m_Id               = ropeId;
+    rope.m_Segments[0]      = startPos;
+    rope.m_SegmentSpeeds[0] = CVector{};
+    rope.m_NumFixedSegments = segmentCount;
+    rope.m_IsRegistered     = true; // 0x556CC7
+    rope.m_Flag2            = false;
+    rope.m_HitsGround       = flags & 1;
+    rope.m_GroundZ          = 0.f;
+    rope.m_HookObject       = nullptr;
+    rope.m_CarriedEntity    = nullptr;
+    rope.m_Height           = holder && holder->GetIsTypeVehicle() ? 0.9f : 0.5f; // 0x556CF9
+    rope.m_PickUpCooldown   = 0;
+    rope.m_Holder           = holder;
+    rope.m_Type             = (eRopeType)ropeType;
+    CEntity::SafeRegisterRef(rope.m_Holder);
+    rope.m_ExpireTime = expires ? CTimer::GetTimeInMS() + timeExpire : 0;
 
     // 0x556D62
-    rope.m_fMass = [&] {
-        switch (rope.m_nType) {
+    rope.m_TotalLength = [&] {
+        switch (rope.m_Type) {
         case eRopeType::MAGNET:           return 10.f;
         case eRopeType::CRANE_MAGNO:      return 50.f;
         case eRopeType::WRECKING_BALL:
@@ -128,22 +127,22 @@ bool CRopes::RegisterRope(uint32 ropeId, uint32 ropeType, CVector startPos, bool
         default:                          return 20.f;
         }
     }();
-    rope.m_fTotalLength = rope.m_fMass / (float)(NUM_ROPE_SEGMENTS - 1);
+    rope.m_SegmentLength = rope.m_TotalLength / (float)(NUM_ROPE_SEGMENTS - 1);
 
-    switch (rope.m_nType) {
+    switch (rope.m_Type) {
     case eRopeType::CRANE_MAGNO:
     case eRopeType::WRECKING_BALL:
     case eRopeType::QUARRY_CRANE_ARM:
     case eRopeType::CRANE_TROLLEY:    { // 0x556DDA - Straight down
         for (auto i = 1u; i < NUM_ROPE_SEGMENTS; i++) {
-            rope.m_aSegments[i] = rope.m_aSegments[i - 1] - CVector{ 0.f, 0.f, rope.m_fTotalLength }; // NOTE: The speeds are not reset here
+            rope.m_Segments[i] = rope.m_Segments[i - 1] - CVector{ 0.f, 0.f, rope.m_SegmentLength }; // NOTE: The speeds are not reset here
         }
         break;
     }
     default: { // 0x557015 - Zig-zag along the X axis
         for (auto i = 1u; i < NUM_ROPE_SEGMENTS; i++) {
-            rope.m_aSegments[i] = rope.m_aSegments[i - 1] + CVector{ i % 2 ? rope.m_fTotalLength : -rope.m_fTotalLength, 0.f, 0.f };
-            rope.m_aSpeed[i]    = CVector{};
+            rope.m_Segments[i]      = rope.m_Segments[i - 1] + CVector{ i % 2 ? rope.m_SegmentLength : -rope.m_SegmentLength, 0.f, 0.f };
+            rope.m_SegmentSpeeds[i] = CVector{};
         }
         break;
     }
@@ -182,9 +181,9 @@ bool CRopes::FindCoorsAlongRope(uint32 ropeId, float distAlongRope, CVector* out
     const auto segmentPos = std::clamp(distAlongRope, 0.f, 0.999f) * (float)(NUM_ROPE_SEGMENTS - 1);
     const auto segment    = (uint32)segmentPos;
 
-    *outPos               = Lerp(rope.m_aSegments[segment], rope.m_aSegments[segment + 1], segmentPos - (float)segment);
+    *outPos               = Lerp(rope.m_Segments[segment], rope.m_Segments[segment + 1], segmentPos - (float)segment);
     if (outSpeed) {
-        *outSpeed = rope.m_aSpeed[segment + 1];
+        *outSpeed = rope.m_SegmentSpeeds[segment + 1];
     }
     return true;
 }
