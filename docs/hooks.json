@@ -27561,6 +27561,11 @@
   },
   {
     "Category": "CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset>",
+    "Name": "SetMaxEntityDist2D",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset>",
     "Name": "Clone",
     "IsReversed": true
   },
@@ -32051,18 +32056,18 @@
   },
   {
     "Category": "CTaskComplexFollowLeaderInFormation",
-    "Name": "Constructor",
+    "Name": "Constructor-1",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowLeaderInFormation",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowLeaderInFormation",
     "Name": "CreateSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowLeaderInFormation",
@@ -32087,7 +32092,7 @@
   {
     "Category": "CTaskComplexFollowLeaderInFormation",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleTriggerLookAt",

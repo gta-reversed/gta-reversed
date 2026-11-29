@@ -1,17 +1,17 @@
 # Reimplementation progress (*): 94%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 29, 2026 at 13:54:09 UTC
-(Triggered by commit [c3726c3a](https://github.com/gta-reversed/gta-reversed/commit/c3726c3ae9b789aa75f4b3893434a954ea16a335))
+Last update was at Nov 29, 2026 at 14:17:01 UTC
+(Triggered by commit [af4ad48e](https://github.com/gta-reversed/gta-reversed/commit/af4ad48eae27a82fd03a08f7a84d81b6182c5699))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8390 out of 8946 functions done in 797 categories)
+## Stats (8393 out of 8947 functions done in 797 categories)
 
-#### Completely reversed categories (712/797) [89%]
+#### Completely reversed categories (713/797) [89%]
 
 <details>
 <summary>See list of categories</summary>
@@ -424,7 +424,7 @@ Last update was at Nov 29, 2026 at 13:54:09 UTC
 - CTaskComplexSeekCoverUntilTargetDead (10)<br />
 - CTaskComplexSeekEntityRadiusAngleOffset (9)<br />
 - CTaskComplexSeekEntityStandard (9)<br />
-- CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset> (9)<br />
+- CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset> (10)<br />
 - CTaskComplexSeekEntityAiming (7)<br />
 - CTaskComplexSeekEntityAnyMeansXYOffset (5)<br />
 - CTaskComplexShuffleSeats (10)<br />
@@ -548,6 +548,7 @@ Last update was at Nov 29, 2026 at 13:54:09 UTC
 - CTaskSimpleUninterruptable (1)<br />
 - CTaskComplexFallAndGetUp (9)<br />
 - CTaskComplexFollowNodeRoute (19)<br />
+- CTaskComplexFollowLeaderInFormation (8)<br />
 - CTaskSimpleTriggerLookAt (6)<br />
 - CTaskSimpleHitHead (4)<br />
 - CTaskUtilityLineUpPedWithCar (5)<br />
@@ -730,7 +731,7 @@ Last update was at Nov 29, 2026 at 13:54:09 UTC
 
 </details>
 
-#### Partially reversed categories (78/797) [10%]
+#### Partially reversed categories (77/797) [10%]
 
 <details>
 <summary>See list of categories</summary>
@@ -783,7 +784,6 @@ Last update was at Nov 29, 2026 at 13:54:09 UTC
 - CTaskSimpleUseGun (18/19) [95%]<br />
 - CTaskSimpleGangDriveBy (11/13) [85%]<br />
 - CTaskComplexHitPedWithCar (6/10) [60%]<br />
-- CTaskComplexFollowLeaderInFormation (6/8) [75%]<br />
 - CTaskSimpleJetPack (13/14) [93%]<br />
 - CTaskComplexSunbathe (4/8) [50%]<br />
 - CTaskComplexCrossRoadLookAndAchieveHeading (5/9) [56%]<br />
