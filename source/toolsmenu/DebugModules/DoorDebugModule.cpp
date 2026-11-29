@@ -33,52 +33,51 @@ inline std::optional<const char*> EnumToString(eDoorState v) {
 
 void RenderDoorInfo(CDoor& door) {
     if (ImGui::CollapsingHeader("Angles", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::Text("Open Angle:    %.4f rad", door.m_openAngle);
-        ImGui::Text("Closed Angle:  %.4f rad", door.m_closedAngle);
-        ImGui::Text("Current Angle: %.4f rad", door.m_angle);
-        ImGui::Text("Prev Angle:    %.4f rad", door.m_prevAngle);
+        ImGui::Text("Open Angle:    %.4f rad", door.m_OpenAngle);
+        ImGui::Text("Closed Angle:  %.4f rad", door.m_ClosedAngle);
+        ImGui::Text("Current Angle: %.4f rad", door.m_Angle);
+        ImGui::Text("Prev Angle:    %.4f rad", door.m_PrevAngle);
         ImGui::Text("Open Ratio:    %.4f", door.GetAngleOpenRatio());
 
         ImGui::Spacing();
 
-        float openAngle = door.m_openAngle;
+        float openAngle = door.m_OpenAngle;
         if (ImGui::SliderFloat("Set Open Angle", &openAngle, -3.14f, 3.14f)) {
-            door.m_openAngle = openAngle;
+            door.m_OpenAngle = openAngle;
         }
 
-        float closedAngle = door.m_closedAngle;
+        float closedAngle = door.m_ClosedAngle;
         if (ImGui::SliderFloat("Set Closed Angle", &closedAngle, -3.14f, 3.14f)) {
-            door.m_closedAngle = closedAngle;
+            door.m_ClosedAngle = closedAngle;
         }
     }
 
     if (ImGui::CollapsingHeader("State", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::Text("Door State: %s (%d)", EnumToString(door.m_doorState), static_cast<int>(door.m_doorState));
-        ImGui::Text("Axis:       %s (%d)", EnumToString(door.m_axis), static_cast<int>(door.m_axis));
+        ImGui::Text("Door State: %s (%d)", EnumToString(door.m_DoorState), static_cast<int>(door.m_DoorState));
+        ImGui::Text("Axis:       %s (%d)", EnumToString(door.m_Axis), static_cast<int>(door.m_Axis));
         ImGui::Text("Is Closed:  %s", door.IsClosed() ? "Yes" : "No");
         ImGui::Text("Is Fully Open: %s", door.IsFullyOpen() ? "Yes" : "No");
     }
 
     if (ImGui::CollapsingHeader("Physics", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::Text("Angular Velocity: %.4f", door.m_angVel);
+        ImGui::Text("Angular Velocity: %.4f", door.m_AngVel);
 
-        float angVel = door.m_angVel;
+        float angVel = door.m_AngVel;
         if (ImGui::SliderFloat("Set Ang Velocity", &angVel, -CDoor::DOOR_SPEED_MAX_CAPPED, CDoor::DOOR_SPEED_MAX_CAPPED)) {
-            door.m_angVel = angVel;
+            door.m_AngVel = angVel;
         }
 
         ImGui::Text("Max Capped Speed: %.4f", CDoor::DOOR_SPEED_MAX_CAPPED);
     }
 
     if (ImGui::CollapsingHeader("Flags")) {
-        const uint16 dirn = door.m_dirn;
-        ImGui::Text("m_dirn raw: 0x%04X", dirn);
-        ImGui::Text("Direction (axis):  %s", EnumToString(static_cast<eDoorAxis>(dirn & DOOR_EXTRA_DIRN_MASK)));
-        ImGui::Text("BASED:      %s", (dirn & DOOR_EXTRA_BASED) ? "Yes" : "No");
-        ImGui::Text("LOW_GRAVITY:%s", (dirn & DOOR_EXTRA_LOW_GRAVITY) ? "Yes" : "No");
-        ImGui::Text("CHASSIS:    %s", (dirn & DOOR_EXTRA_CHASSIS) ? "Yes" : "No");
-        ImGui::Text("FIXEDSTATE: %s", (dirn & DOOR_EXTRA_FIXEDSTATE) ? "Yes" : "No");
-        ImGui::Text("FIRETRUCK:  %s", (dirn & DOOR_EXTRA_FIRETRUCK) ? "Yes" : "No");
+        ImGui::Text("m_Dirn raw: 0x%04X", door);
+        ImGui::Text("Direction (axis):  %s", EnumToString(static_cast<eDoorAxis>(door.doorFlags.Direction)));
+        ImGui::Text("BASED:      %s", door.doorFlags.bBased ? "Yes" : "No");
+        ImGui::Text("LOW_GRAVITY:%s", door.doorFlags.bLowGravity ? "Yes" : "No");
+        ImGui::Text("CHASSIS:    %s", door.doorFlags.bChassis ? "Yes" : "No");
+        ImGui::Text("FIXEDSTATE: %s", door.doorFlags.bFixedState ? "Yes" : "No");
+        ImGui::Text("FIRETRUCK:  %s", door.doorFlags.bFireTruck ? "Yes" : "No");
     }
 
     if (ImGui::CollapsingHeader("Actions")) {

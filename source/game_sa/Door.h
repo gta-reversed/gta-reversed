@@ -44,16 +44,26 @@ enum eDoorState : uint8 {
 
 class CDoor {
 public:
-    float m_openAngle{};
-    float m_closedAngle{};
+    float m_OpenAngle{};
+    float m_ClosedAngle{};
 
-    uint16     m_dirn{}; // Def a bitfield. 2 x 4 bits + some more
-    eDoorAxis  m_axis{}; // X, Y, Z - Right/left, front/back, up/down
-    eDoorState m_doorState{};
+    union {
+        uint16 m_Dirn{};
+        struct {
+            uint16 Direction : 4;
+            uint16 bBased : 1;
+            uint16 bLowGravity : 1;
+            uint16 bChassis : 1;
+            uint16 bFixedState : 1;
+            uint16 bFireTruck : 1;
+        } doorFlags;
+    };
+    eDoorAxis  m_Axis{}; // X, Y, Z - Right/left, front/back, up/down
+    eDoorState m_DoorState{};
 
-    float m_angle{};
-    float m_prevAngle{};
-    float m_angVel{};    // Angular velocity
+    float m_Angle{};
+    float m_PrevAngle{};
+    float m_AngVel{};    // Angular velocity
 
     inline static float DOOR_SPEED_MAX_CAPPED = 0.5f; // 0x8D3950
 
@@ -61,11 +71,11 @@ public:
     CDoor() = default;
 
     void Init(float open, float closed, eDoorAxis dirn, eDoorAxis axis, uint16 /*eDoorExtraFlags*/ extraFlags) {
-        m_openAngle = open;  
-        m_closedAngle = closed;
-        m_axis = axis;  
+        m_OpenAngle = open;  
+        m_ClosedAngle = closed;
+        m_Axis = axis;  
 
-        m_dirn = dirn | extraFlags;
+        m_Dirn = dirn | extraFlags;
     }
 
     bool Process(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const CVector& oldTurnSpeed, Const CVector& offset);
@@ -75,35 +85,35 @@ public:
     // There was a typo in the names of some functions
     // it has been corrected: `Ret` has been changed to `Get`
 
-    float GetDoorAngVel() const { return m_angVel; } // RetDoorAngVel
-    float GetDoorAngle() const { return m_angle; } // RetDoorAngle
-    float GetAngleWhenClosed() const { return m_closedAngle; } // RetAngleWhenClosed
-    float GetAngleWhenOpen() const { return m_openAngle; } // RetAngleWhenOpen
+    float GetDoorAngVel() const { return m_AngVel; } // RetDoorAngVel
+    float GetDoorAngle() const { return m_Angle; } // RetDoorAngle
+    float GetAngleWhenClosed() const { return m_ClosedAngle; } // RetAngleWhenClosed
+    float GetAngleWhenOpen() const { return m_OpenAngle; } // RetAngleWhenOpen
     float GetAngleOpenRatio() const;
     bool IsClosed() const;
     bool IsFullyOpen() const;
 
-    eDoorAxis GetAxes() const { return m_axis; } // RetAxes
-    eDoorState GetDoorState() const { return m_doorState; } // RetDoorState
+    eDoorAxis GetAxes() const { return m_Axis; } // RetAxes
+    eDoorState GetDoorState() const { return m_DoorState; } // RetDoorState
 
     void SetExtraWheelPositions(float wheel1, float wheel2, float wheel3, float wheel4) {
-        m_openAngle = wheel1;
-        m_closedAngle = wheel2;
-        m_angle = wheel3;
-        m_prevAngle = wheel4;
+        m_OpenAngle = wheel1;
+        m_ClosedAngle = wheel2;
+        m_Angle = wheel3;
+        m_PrevAngle = wheel4;
     }
 
     void GetExtraWheelPositions(float& wheel1, float& wheel2, float& wheel3, float& wheel4) {
-        wheel1 = m_openAngle;
-        wheel2 = m_closedAngle;
-        wheel3 = m_angle;
-        wheel4 = m_prevAngle;
+        wheel1 = m_OpenAngle;
+        wheel2 = m_ClosedAngle;
+        wheel3 = m_Angle;
+        wheel4 = m_PrevAngle;
     }
 
     // NOTSA
     void UpdateFrameMatrix(CMatrix& mat);
-    void OpenFully() { m_angle = m_openAngle; }
-    void CloseFully() { m_angle = m_closedAngle; }
+    void OpenFully() { m_Angle = m_OpenAngle; }
+    void CloseFully() { m_Angle = m_ClosedAngle; }
 
 private:
     friend void InjectHooksMain();

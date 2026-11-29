@@ -88,7 +88,7 @@ CPlane::CPlane(int32 modelIndex, eVehicleCreatedBy createdBy) : CAutomobile(mode
         leftDoor.Init(-TWO_PI / 5.0f, 0.0f, DOOR_AXIS_NEG_Y, DOOR_AXIS_Z, DOOR_EXTRA_BASED);
         break;
     case MODEL_VORTEX:
-        if (m_panels[FRONT_LEFT_PANEL].m_nFrameId == (uint16)-1)
+        if (m_panels[FRONT_LEFT_PANEL].m_ComponentIndex == UINT16_MAX)
             m_panels[FRONT_LEFT_PANEL].SetPanel(PLANE_GEAR_L, 1, -0.25f);
         break;
     case MODEL_STUNT:
@@ -268,7 +268,7 @@ void CPlane::OpenDoor(CPed* ped, int32 componentId, eDoors door, float doorOpenR
     if (false) // byte_C1CAFC
     {
         CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[componentId]), false);
-        const auto y = m_doors[door].m_angle - m_doors[door].m_prevAngle + matrix.GetPosition().y;
+        const auto y = m_doors[door].m_Angle - m_doors[door].m_PrevAngle + matrix.GetPosition().y;
         matrix.SetTranslate({matrix.GetPosition().x, y, matrix.GetPosition().z});
         matrix.UpdateRW();
     }

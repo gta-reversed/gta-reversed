@@ -260,11 +260,11 @@ CAutomobile::CAutomobile(int32 modelIndex, eVehicleCreatedBy createdBy, bool set
     // 0x6B0EE6
     // Do something with misc components? Not sure..
     if (m_nModelIndex == MODEL_TOWTRUCK && m_aCarNodes[CAR_MISC_B]) {
-        if (auto& panelFL = m_panels[FRONT_LEFT_PANEL]; panelFL.m_nFrameId == (uint16)-1) {
+        if (auto& panelFL = m_panels[FRONT_LEFT_PANEL]; panelFL.m_ComponentIndex == UINT16_MAX) {
             panelFL.SetPanel(CAR_MISC_B, 2, 1.f);
         }
     } else if (m_nModelIndex == MODEL_TRACTOR && m_aCarNodes[CAR_BOOT]) {
-        if (auto& panelFL = m_panels[FRONT_LEFT_PANEL]; panelFL.m_nFrameId == (uint16)-1) {
+        if (auto& panelFL = m_panels[FRONT_LEFT_PANEL]; panelFL.m_ComponentIndex == UINT16_MAX) {
             panelFL.SetPanel(CAR_BOOT, 1, 1.f);
         }
     }
@@ -283,10 +283,10 @@ CAutomobile::CAutomobile(int32 modelIndex, eVehicleCreatedBy createdBy, bool set
             return 0.02f;
         };
         m_swingingChassis.Init(GetAngleMult() * PI, -GetAngleMult() * PI, DOOR_AXIS_NEG_Y, DOOR_AXIS_Z, DOOR_EXTRA_CHASSIS | DOOR_EXTRA_FIXEDSTATE);
-        m_swingingChassis.m_doorState = eDoorState::DOOR_HIT_MAX_END;
+        m_swingingChassis.m_DoorState = eDoorState::DOOR_HIT_MAX_END;
     } else if (modelIndex == MODEL_FIRELA) {
         m_swingingChassis.Init(0.1f * PI, -0.1f * PI, DOOR_AXIS_NEG_Y, DOOR_AXIS_Z, DOOR_EXTRA_FIXEDSTATE | DOOR_EXTRA_FIRETRUCK);
-        m_swingingChassis.m_doorState = eDoorState::DOOR_HIT_MAX_END;
+        m_swingingChassis.m_DoorState = eDoorState::DOOR_HIT_MAX_END;
     }
 
     m_moveForce = CVector();
@@ -1716,10 +1716,10 @@ int32 CAutomobile::ProcessEntityCollision(CEntity* entity, CColPoint* outColPoin
     const auto GetRhinosaurusRexExtraWheelSuspCompression = [this](size_t extraWheelIdx) -> float& { // 
         auto& door = m_doors[4 + extraWheelIdx / 4];
         switch (extraWheelIdx % 4) {
-        case 0: return door.m_openAngle;
-        case 1: return door.m_closedAngle;
-        case 2: return door.m_angle;
-        case 3: return door.m_prevAngle;
+        case 0: return door.m_OpenAngle;
+        case 1: return door.m_ClosedAngle;
+        case 2: return door.m_Angle;
+        case 3: return door.m_PrevAngle;
         default: NOTSA_UNREACHABLE();
         }
     };
@@ -4171,7 +4171,7 @@ void CAutomobile::FixPanel(eCarNodes nodeIndex, ePanels panel) {
 
     // Remove any bouncing panels belonging to this frame
     for (auto&& panelx : m_panels) {
-        if (panelx.m_nFrameId == nodeIndex) {
+        if (panelx.m_ComponentIndex == nodeIndex) {
             panelx.ResetPanel();
         }
     }
@@ -4510,7 +4510,7 @@ void CAutomobile::PopBootUsingPhysics() {
         m_damageManager.SetDoorStatus(eDoors::DOOR_BOOT, DAMSTATE_OPENED_DAMAGED);
         break;
     }
-    m_doors[eDoors::DOOR_BOOT].m_angVel = -2.f;
+    m_doors[eDoors::DOOR_BOOT].m_AngVel = -2.f;
 }
 
 // 0x6A4520
@@ -5470,8 +5470,8 @@ void CAutomobile::ProcessSwingingDoor(eCarNodes nodeIdx, eDoors doorIdx)
     // If it's the bonnet, we possibly apply some angle velocity based on our current speedsq
     if (doorIdx == eDoors::DOOR_BONNET) {
         auto& bonnet = m_doors[eDoors::DOOR_BONNET];
-        if ((bonnet.m_dirn & DOOR_EXTRA_DIRN_MASK) == DOOR_AXIS_Y) {
-            bonnet.m_angVel += ((std::sin(bonnet.m_angle + 0.1f) * BONNET_SWING_RADIUS) * m_matrix->GetForward() * m_vecMoveSpeed).ComponentwiseSum();
+        if (bonnet.doorFlags.Direction == DOOR_AXIS_Y) {
+            bonnet.m_AngVel += ((std::sin(bonnet.m_Angle + 0.1f) * BONNET_SWING_RADIUS) * m_matrix->GetForward() * m_vecMoveSpeed).ComponentwiseSum();
         }
     }
 
@@ -5492,7 +5492,7 @@ void CAutomobile::ProcessSwingingDoor(eCarNodes nodeIdx, eDoors doorIdx)
    
     // Possibly detach bonnet and let it fly
     if (doorIdx == eDoors::DOOR_BONNET) {
-        if (   door.m_doorState == DAMSTATE_OPENED                      // Still open (couldn't close it) ; todo: Comparison of different enumeration types ('eDoorState' and 'ePanelDamageState') is deprecated
+        if (   door.m_DoorState == DAMSTATE_OPENED                      // Still open (couldn't close it) ; todo: Comparison of different enumeration types ('eDoorState' and 'ePanelDamageState') is deprecated
             && DotProduct(m_vecMoveSpeed, m_matrix->GetForward()) > 0.4f // Speed's direction is kinda forwards
         ) {
             auto* flyingObj = SpawnFlyingComponent(CAR_BONNET, 2)->AsVehicle();
@@ -5530,7 +5530,7 @@ CObject* CAutomobile::RemoveBonnetInPedCollision() {
         return nullptr; // Not open/missing
     }
 
-    if (const auto& bonnet = m_doors[eDoors::DOOR_BONNET]; bonnet.GetAngleWhenOpen() * 0.4f >= bonnet.m_angle) {
+    if (const auto& bonnet = m_doors[eDoors::DOOR_BONNET]; bonnet.GetAngleWhenOpen() * 0.4f >= bonnet.m_Angle) {
         return nullptr; // Not open enough
     }
 
@@ -6196,10 +6196,10 @@ void CAutomobile::SetDoorDamage(eDoors doorIdx, bool withoutVisualEffect)
             SetComponentVisibility(frame, eAtomicComponentFlag::ATOMIC_DAMAGED);
         }
 
-        if (door.m_prevAngle != 0.f) {
-            door.m_angle = 0.f;
-            door.m_prevAngle = 0.f;
-            door.m_angVel = 0.f;
+        if (door.m_PrevAngle != 0.f) {
+            door.m_Angle = 0.f;
+            door.m_PrevAngle = 0.f;
+            door.m_AngVel = 0.f;
 
             // Reset component rotation
             {
@@ -6228,7 +6228,7 @@ void CAutomobile::SetDoorDamage(eDoors doorIdx, bool withoutVisualEffect)
     case DAMSTATE_OPENED_DAMAGED: {
         RwFrameForAllObjects(frame, CVehicleModelInfo::SetAtomicFlagCB, (void*)eAtomicComponentFlag::ATOMIC_DONT_CULL);
         if (doorIdx == eDoors::DOOR_BONNET) {
-            door.m_angVel = 0.2f;
+            door.m_AngVel = 0.2f;
         }
         break;
     }
@@ -6427,9 +6427,9 @@ CBouncingPanel* CAutomobile::CheckIfExistsGetFree(eCarNodes nodeIdx) {
     // This is the original code.. I'm not sure how it works..
     // It checks panel's frame == `nodeIdx`, but only up until the first one whose frame is == -1... Weird, maybe a bug?
     for (auto&& panel : m_panels) {
-        if (panel.m_nFrameId == (uint16)-1) {
+        if (panel.m_ComponentIndex == UINT16_MAX) {
             return &panel;
-        } else if (panel.m_nFrameId == nodeIdx) {
+        } else if (panel.m_ComponentIndex == nodeIdx) {
             return nullptr;
         }
     }

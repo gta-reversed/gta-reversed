@@ -12,81 +12,76 @@ void CBouncingPanel::InjectHooks() {
 
 // 0x6F4910
 void CBouncingPanel::ResetPanel() {
-    m_nFrameId = -1;
+    m_ComponentIndex = UINT16_MAX;
 }
 
 // 0x6F4920
-void CBouncingPanel::SetPanel(int16 frameId, int16 axis, float angleLimit) {
-    m_nFrameId = frameId;
-    m_nAxis = axis;
-    m_fAngleLimit = angleLimit;
-    m_vecRotation = CVector();
-    m_vecPos = CVector();
-}
-
-float CBouncingPanel::GetAngleChange(float velocity) const {
-    return std::clamp(velocity, -BOUNCE_VEL_CHANGE_LIMIT, BOUNCE_VEL_CHANGE_LIMIT) * m_fAngleLimit;
+void CBouncingPanel::SetPanel(int16 compId, int16 axis, float mult) {
+    m_ComponentIndex  = compId;
+    m_BounceAxis      = axis;
+    m_BounceApplyMult = mult;
+    m_BounceAngle     = CVector();
+    m_BounceTurnSpeed = CVector();
 }
 
 // 0x6F49A0
-void CBouncingPanel::ProcessPanel(CVehicle* vehicle, RwFrame* frame, CVector moveForce, CVector turnForce, float fReturnMultiplier, float fDampMultiplier) {
-    CMatrix  frameMat{RwFrameGetMatrix(frame)};
-    CMatrix& vehMat = vehicle->GetMatrix();
-    CVector  compPos = vehMat.TransformVector(frameMat.GetPosition());
-    CVector  angularVelocity = vehMat.InverseTransformVector(vehicle->GetSpeed(compPos) - moveForce + CrossProduct(compPos, turnForce));
+void CBouncingPanel::ProcessPanel(CVehicle* vehicle, RwFrame* frame, CVector oldMoveSpeed, CVector oldTurnSpeed, float returnMult, float dampMult) {
+    CMatrix        frameMat{ RwFrameGetMatrix(frame) };
+    const CMatrix& vehMat     = vehicle->GetMatrix();
+    const CVector  compPos    = vehMat.TransformVector(frameMat.GetPosition());
+    const CVector  localAccel = vehMat.InverseTransformVector(vehicle->GetSpeed(compPos) - (oldTurnSpeed.Cross(compPos) + oldMoveSpeed));
 
-    switch (m_nAxis) {
+    // scaled and clamped contribution of an acceleration component to the bounce velocity
+    const auto GetAngleChange = [this](float accel) {
+        return std::clamp(accel, -BOUNCE_VEL_CHANGE_LIMIT, BOUNCE_VEL_CHANGE_LIMIT) * m_BounceApplyMult;
+    };
+
+    switch (m_BounceAxis) {
+    case 0: { // X
+        m_BounceTurnSpeed.y += GetAngleChange(localAccel.z);
+        m_BounceTurnSpeed.z += GetAngleChange(localAccel.y);
+        break;
+    }
+    case 1: { // Y
+        m_BounceTurnSpeed.x += GetAngleChange(localAccel.z);
+        m_BounceTurnSpeed.z += GetAngleChange(localAccel.y);
+        break;
+    }
+    case 2: { // Z
+        m_BounceTurnSpeed.x += GetAngleChange(localAccel.y);
+        m_BounceTurnSpeed.y += GetAngleChange(localAccel.x);
+        break;
+    }
+    }
+
+    const auto areMultsSet = returnMult > -1.0f && dampMult > -1.0f;
+    const auto rtnMult     = areMultsSet ? returnMult
+                                         : ((m_BounceAxis == 2) ? BOUNCE_HANGING_RETURN_MULT : BOUNCE_SPRING_RETURN_MULT);
+    const auto dmpMult     = areMultsSet ? dampMult
+                                         : ((m_BounceAxis == 2) ? BOUNCE_HANGING_DAMP_MULT : BOUNCE_SPRING_DAMP_MULT);
+
+    m_BounceTurnSpeed -= rtnMult * m_BounceAngle * CTimer::GetTimeStep();
+    m_BounceTurnSpeed *= std::pow(dmpMult, CTimer::GetTimeStep());
+    m_BounceAngle += m_BounceTurnSpeed * CTimer::GetTimeStep();
+
+    // write the rotation back into the frame matrix
+    switch (m_BounceAxis) {
     case 0: {
-        m_vecPos.y += GetAngleChange(angularVelocity.z);
-        m_vecPos.z += GetAngleChange(angularVelocity.y);
+        auto& right = frameMat.GetRight();
+        right.y     = m_BounceAngle.z;
+        right.z     = m_BounceAngle.y;
         break;
     }
     case 1: {
-        m_vecPos.x += GetAngleChange(angularVelocity.z);
-        m_vecPos.z += GetAngleChange(angularVelocity.y);
+        auto& fwd = frameMat.GetForward();
+        fwd.x     = m_BounceAngle.z;
+        fwd.z     = m_BounceAngle.x;
         break;
     }
     case 2: {
-        m_vecPos.x += GetAngleChange(angularVelocity.y);
-        m_vecPos.y += GetAngleChange(angularVelocity.x);
-        break;
-    }
-    }
-
-    const bool areMultsSet = fReturnMultiplier > -1.0f && fDampMultiplier > -1.0f;
-    {
-        const float rtnMult = areMultsSet
-            ? fReturnMultiplier
-            : m_nAxis == 2 ? BOUNCE_HANGING_RETURN_MULT : BOUNCE_SPRING_RETURN_MULT;
-
-        m_vecPos -= rtnMult * m_vecRotation * CTimer::GetTimeStep();
-    }
-    {
-        const float dampMult = areMultsSet
-            ? fDampMultiplier
-            : m_nAxis == 2 ? BOUNCE_HANGING_DAMP_MULT : BOUNCE_SPRING_DAMP_MULT;
-
-        m_vecPos *= pow(dampMult, CTimer::GetTimeStep());
-    }
-    m_vecRotation += m_vecPos * CTimer::GetTimeStep();
-
-    switch (m_nAxis) {
-    case 0: {
-        CVector& right = frameMat.GetRight();
-        right.y = m_vecRotation.z;
-        right.z = m_vecRotation.y;
-        break;
-    }
-    case 1: {
-        CVector& fwd = frameMat.GetForward();
-        fwd.x = m_vecRotation.z;
-        fwd.z = m_vecRotation.x;
-        break;
-    }
-    case 2: {
-        CVector& up = frameMat.GetUp();
-        up.y = m_vecRotation.x;
-        up.x = m_vecRotation.y;
+        auto& up = frameMat.GetUp();
+        up.y     = m_BounceAngle.x;
+        up.x     = m_BounceAngle.y;
         break;
     }
     }
