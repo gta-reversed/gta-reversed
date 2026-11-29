@@ -1,17 +1,17 @@
 # Reimplementation progress (*): 93%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 28, 2026 at 23:45:18 UTC
-(Triggered by commit [c7c5fe8b](https://github.com/gta-reversed/gta-reversed/commit/c7c5fe8bf900498c0d26c38a6f354f8d4bebef23))
+Last update was at Nov 29, 2026 at 01:15:54 UTC
+(Triggered by commit [6579f22d](https://github.com/gta-reversed/gta-reversed/commit/6579f22d0208a5f2bbe7c62cbec0393c5fd484c7))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8338 out of 8942 functions done in 797 categories)
+## Stats (8342 out of 8942 functions done in 797 categories)
 
-#### Completely reversed categories (696/797) [87%]
+#### Completely reversed categories (698/797) [88%]
 
 <details>
 <summary>See list of categories</summary>
@@ -146,6 +146,7 @@ Last update was at Nov 28, 2026 at 23:45:18 UTC
 - CRegisteredCorona (1)<br />
 - CDraw (2)<br />
 - CEntryExitManager (18)<br />
+- CEntryExit (11)<br />
 - CInformGroupEvent (3)<br />
 - CInformGroupEventQueue (4)<br />
 - CGangs (8)<br />
@@ -539,6 +540,7 @@ Last update was at Nov 28, 2026 at 23:45:18 UTC
 - CTaskComplexFollowNodeRoute (19)<br />
 - CTaskSimpleTriggerLookAt (6)<br />
 - CTaskSimpleHitHead (4)<br />
+- CTaskUtilityLineUpPedWithCar (5)<br />
 - CTaskSimpleLand (6)<br />
 - CTaskSimpleSetStayInSamePlace (6)<br />
 - CTaskSimpleJump (8)<br />
@@ -714,7 +716,7 @@ Last update was at Nov 28, 2026 at 23:45:18 UTC
 
 </details>
 
-#### Partially reversed categories (93/797) [12%]
+#### Partially reversed categories (91/797) [11%]
 
 <details>
 <summary>See list of categories</summary>
@@ -740,7 +742,6 @@ Last update was at Nov 28, 2026 at 23:45:18 UTC
 - CGangWars (32/35) [91%]<br />
 - CPedGroups (2/11) [18%]<br />
 - CCustomCarPlateMgr (14/15) [93%]<br />
-- CEntryExit (10/11) [91%]<br />
 - CPlayerInfo (26/29) [90%]<br />
 - CCarEnterExit (27/32) [84%]<br />
 - CPathFind (54/62) [87%]<br />
@@ -778,7 +779,6 @@ Last update was at Nov 28, 2026 at 23:45:18 UTC
 - CTaskComplexHitPedWithCar (6/10) [60%]<br />
 - CTaskComplexGoPickUpEntity (4/7) [57%]<br />
 - CTaskComplexFollowLeaderInFormation (6/8) [75%]<br />
-- CTaskUtilityLineUpPedWithCar (2/5) [40%]<br />
 - CTaskSimpleJetPack (13/14) [93%]<br />
 - CTaskComplexWaitForPed (7/8) [88%]<br />
 - CTaskComplexWanderStandard (5/10) [50%]<br />

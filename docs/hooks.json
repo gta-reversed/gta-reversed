@@ -12967,7 +12967,7 @@
   {
     "Category": "CEntryExit",
     "Name": "TransitionFinished",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CEntryExit",
@@ -32131,23 +32131,23 @@
   },
   {
     "Category": "CTaskUtilityLineUpPedWithCar",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
     "Category": "CTaskUtilityLineUpPedWithCar",
     "Name": "GetLocalPositionToOpenCarDoor",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskUtilityLineUpPedWithCar",
     "Name": "GetPositionToOpenCarDoor",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskUtilityLineUpPedWithCar",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleLand",
