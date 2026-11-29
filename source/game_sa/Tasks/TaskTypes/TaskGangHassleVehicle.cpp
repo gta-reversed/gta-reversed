@@ -8,7 +8,7 @@ void CTaskGangHassleVehicle::InjectHooks() {
 
     RH_ScopedInstall(Constructor, 0x65FAC0);
     RH_ScopedInstall(Destructor, 0x65FB60);
-    RH_ScopedInstall(GetTargetHeading, 0x65FDD0, { .Reversed = false });
+    RH_ScopedInstall(GetTargetHeading, 0x65FDD0);
     RH_ScopedInstall(CalcTargetOffset, 0x6641A0);
     RH_ScopedInstall(Clone, 0x65FC00, { .Reversed = false });
     RH_ScopedInstall(CreateNextSubTask, 0x65FC80, { .Reversed = false });
@@ -51,7 +51,20 @@ CTaskGangHassleVehicle::~CTaskGangHassleVehicle() {
 
 // 0x65FDD0
 float CTaskGangHassleVehicle::GetTargetHeading(CPed* ped) {
-    return plugin::CallMethodAndReturn<float, 0x65FDD0, CTaskGangHassleVehicle*, CPed*>(this, ped);
+    const CVector2D fwd = m_Vehicle->GetMatrix().GetForward(),
+                    right = m_Vehicle->GetMatrix().GetRight();
+    const auto  GetHeading = [](CVector2D dir) {
+        return CGeneral::LimitRadianAngle(dir.Heading());
+    };
+    switch (m_nHasslePosId) {
+    case 0:
+    case 2:  return GetHeading(right); // Right
+    case 1:
+    case 3:  return GetHeading(-right); // Left
+    case 4:  return GetHeading(fwd);    // Front
+    case 5:  return GetHeading(-fwd);   // Back
+    default: return GetHeading(right);  // Right
+    }
 }
 
 // 0x6641A0

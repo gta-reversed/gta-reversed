@@ -169,6 +169,11 @@ inline const ReversibleBugFix CTaskComplexSignalAtPed_Constructor_InitialPause{
     .Description = "The original constructor ignores the initial pause argument, so the ped always pauses for a random time between 0 and 2 seconds before signaling. The fix uses the provided initial pause value.",
     .Credit      = "Pirulax"
 };
+inline const ReversibleBugFix CTaskComplexFollowPatrolRoute_CreateFirstSubTask_ClosestDist{
+    .Name        = "CTaskComplexFollowPatrolRoute::CreateFirstSubTask - Closest route point",
+    .Description = "When looking for the route point closest to the ped the original compares each squared distance with the square of the closest squared distance so far, so it can pick a point that is further away. The fix compares the squared distances.",
+    .Credit      = "TheReal-Kaze"
+};
 inline const ReversibleBugFix CTaskComplexFollowPedFootsteps_ControlSubTask_TrailLength{
     .Name        = "CTaskComplexFollowPedFootsteps::ControlSubTask - Trail length",
     .Description = "To choose between walking and running the original sums the squared distances of the footsteps to the first one. The fix uses the length of the way to the target along the footsteps.",

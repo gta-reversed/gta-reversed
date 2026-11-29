@@ -1,22 +1,22 @@
-# Reimplementation progress (*): 93%
+# Reimplementation progress (*): 94%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 28, 2026 at 23:20:02 UTC
-(Triggered by commit [1dfea5a6](https://github.com/gta-reversed/gta-reversed/commit/1dfea5a67d4d68db1f5ce2b77f5b296a25705154))
+Last update was at Nov 29, 2026 at 12:23:22 UTC
+(Triggered by commit [c6207bd2](https://github.com/gta-reversed/gta-reversed/commit/c6207bd2c71af0c0c851bbd21ae2fdf145258649))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8337 out of 8942 functions done in 797 categories)
+## Stats (8387 out of 8946 functions done in 797 categories)
 
-#### Completely reversed categories (695/797) [87%]
+#### Completely reversed categories (709/797) [89%]
 
 <details>
 <summary>See list of categories</summary>
 - CDoor (6)<br />
-- CPatrolRoute (2)<br />
+- CPatrolRoute (3)<br />
 - CControllerConfigManager (58)<br />
 - CFormation (9)<br />
 - CHandShaker (3)<br />
@@ -41,6 +41,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CWeaponEffects (9)<br />
 - CBouncingPanel (3)<br />
 - CRope (7)<br />
+- CRopes (11)<br />
 - CWeaponInfo (10)<br />
 - CCurrentVehicle (2)<br />
 - CCurves (6)<br />
@@ -146,6 +147,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CRegisteredCorona (1)<br />
 - CDraw (2)<br />
 - CEntryExitManager (18)<br />
+- CEntryExit (11)<br />
 - CInformGroupEvent (3)<br />
 - CInformGroupEventQueue (4)<br />
 - CGangs (8)<br />
@@ -155,6 +157,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CGamma (2)<br />
 - CHudColours (5)<br />
 - CTxdStore (26)<br />
+- CCarEnterExit (32)<br />
 - CEntityScanner (4)<br />
 - CPedType (13)<br />
 - CAcquaintance (5)<br />
@@ -309,6 +312,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CEventPedEnteredMyVehicle (9)<br />
 - CEventPotentialGetRunOver (9)<br />
 - CEventSexyPed (8)<br />
+- CEventSource (1)<br />
 - CRect (8)<br />
 - CMatrixLink (2)<br />
 - CMatrixLinkList (10)<br />
@@ -382,6 +386,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CTaskComplexFleePoint (11)<br />
 - CTaskComplexFleeShooting (8)<br />
 - CTaskComplexFollowLeaderAnyMeans (8)<br />
+- CTaskComplexFollowPatrolRoute (10)<br />
 - CTaskComplexFollowPointRoute (13)<br />
 - CTaskComplexGangJoinRespond (7)<br />
 - CTaskComplexGangLeader (13)<br />
@@ -391,6 +396,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CTaskComplexGoToCarDoorAndStandStill (11)<br />
 - CTaskComplexGoToPointAiming (8)<br />
 - CTaskComplexGoToPointAndStandStillAndAchieveHeading (8)<br />
+- CTaskComplexGoToPointAnyMeans (7)<br />
 - CTaskComplexGoToPointShooting (3)<br />
 - CTaskComplexGotoDoorAndOpen (9)<br />
 - CTaskComplexHitByGunResponse (8)<br />
@@ -453,6 +459,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CTaskSimpleCarCloseDoorFromInside (10)<br />
 - CTaskSimpleCarCloseDoorFromOutside (10)<br />
 - CTaskSimpleCarFallOut (9)<br />
+- CTaskSimpleCarForcePedOut (6)<br />
 - CTaskSimpleCarGetOut (10)<br />
 - CTaskSimpleCarGetIn (9)<br />
 - CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse (6)<br />
@@ -474,6 +481,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CTaskSimpleDuckToggle (6)<br />
 - CTaskSimpleEvasiveDive (8)<br />
 - CTaskSimpleEvasiveStep (6)<br />
+- CTaskSimpleFightingControl (7)<br />
 - CTaskSimpleFinishBrain (2)<br />
 - CTaskSimpleGunControl (6)<br />
 - CTaskSimpleHandsUp (4)<br />
@@ -490,6 +498,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CTaskSimpleKillPedWithCar (7)<br />
 - CTaskSimpleHurtPedWithCar (6)<br />
 - CTaskSimpleLookAbout (3)<br />
+- CTaskSimpleOnEscalator (5)<br />
 - CTaskSimplePickUpBike (9)<br />
 - CTaskSimplePlayerOnFire (6)<br />
 - CTaskSimpleRunTimedAnim (7)<br />
@@ -525,6 +534,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CTaskSimplePlayerOnFoot (12)<br />
 - CTaskComplexFollowPedFootsteps (9)<br />
 - CTaskComplexGetUpAndStandStill (5)<br />
+- CTaskComplexGoPickUpEntity (7)<br />
 - CTaskSimpleDie (7)<br />
 - CTaskSimpleDuck (15)<br />
 - CTaskComplexPolicePursuit (13)<br />
@@ -538,6 +548,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CTaskComplexFollowNodeRoute (19)<br />
 - CTaskSimpleTriggerLookAt (6)<br />
 - CTaskSimpleHitHead (4)<br />
+- CTaskUtilityLineUpPedWithCar (5)<br />
 - CTaskSimpleLand (6)<br />
 - CTaskSimpleSetStayInSamePlace (6)<br />
 - CTaskSimpleJump (8)<br />
@@ -545,6 +556,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CTaskSimpleClimb (15)<br />
 - CTaskComplexPlayHandSignalAnim (9)<br />
 - CTaskComplexJump (6)<br />
+- CTaskComplexWanderStandard (10)<br />
 - CTaskComplexEnterCar (14)<br />
 - CTaskSimpleTogglePedThreatScanner (6)<br />
 - CTaskComplexUseGoggles (5)<br />
@@ -562,6 +574,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CTaskComplexEnterCarAsPassengerTimed (9)<br />
 - CTaskComplexEnterCarAsPassengerWait (8)<br />
 - CTaskSimpleNone (5)<br />
+- CTaskComplexKillPedOnFoot (9)<br />
 - CTaskSimpleThrowProjectile (9)<br />
 - CTaskSimpleGoToPoint (6)<br />
 - CTaskComplexWanderMedic (5)<br />
@@ -674,6 +687,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CAEPedlessSpeechAudioEntity (11)<br />
 - CAEPedSpeechAudioEntity (58)<br />
 - CAEWeaponAudioEntity (20)<br />
+- CAEPoliceScannerAudioEntity (17)<br />
 - CAEScriptAudioEntity (19)<br />
 - CAETwinLoopSoundEntity (7)<br />
 - CAEVehicleAudioEntity (106)<br />
@@ -713,7 +727,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 
 </details>
 
-#### Partially reversed categories (93/797) [12%]
+#### Partially reversed categories (80/797) [10%]
 
 <details>
 <summary>See list of categories</summary>
@@ -722,7 +736,6 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CInterestingEvents (3/7) [43%]<br />
 - CMenuSystem (20/21) [95%]<br />
 - CPedList (5/7) [71%]<br />
-- CRopes (9/11) [82%]<br />
 - CGenericGameStorage (5/19) [26%]<br />
 - C_PcSave (4/5) [80%]<br />
 - CFileLoader (47/48) [98%]<br />
@@ -739,9 +752,7 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CGangWars (32/35) [91%]<br />
 - CPedGroups (2/11) [18%]<br />
 - CCustomCarPlateMgr (14/15) [93%]<br />
-- CEntryExit (10/11) [91%]<br />
 - CPlayerInfo (26/29) [90%]<br />
-- CCarEnterExit (27/32) [84%]<br />
 - CPathFind (54/62) [87%]<br />
 - CRadar (63/65) [97%]<br />
 - CPickups (35/37) [95%]<br />
@@ -759,32 +770,23 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - FxEmitterBP_c (2/9) [22%]<br />
 - CEventScanner (1/4) [25%]<br />
 - CTaskAllocatorKillThreatsBasic (5/6) [83%]<br />
-- CTaskGangHassleVehicle (3/8) [38%]<br />
-- CTaskComplexFollowPatrolRoute (5/9) [56%]<br />
-- CTaskComplexGoToPointAnyMeans (5/7) [71%]<br />
+- CTaskGangHassleVehicle (4/8) [50%]<br />
 - CTaskComplexKillCriminal (9/11) [82%]<br />
 - CTaskComplexKillPedOnFootArmed (9/11) [82%]<br />
 - CTaskComplexLeaveCarAndWander (4/8) [50%]<br />
 - CTaskSimpleBeKickedOnGround (4/8) [50%]<br />
-- CTaskSimpleCarForcePedOut (4/6) [67%]<br />
 - CTaskSimpleDead (5/6) [83%]<br />
-- CTaskSimpleFightingControl (6/7) [86%]<br />
-- CTaskSimpleOnEscalator (4/5) [80%]<br />
 - CTaskSimpleCarDrive (7/13) [54%]<br />
 - CTaskComplexPartnerChat (4/6) [67%]<br />
 - CTaskSimpleUseGun (18/19) [95%]<br />
-- CTaskSimpleGangDriveBy (4/12) [33%]<br />
+- CTaskSimpleGangDriveBy (11/13) [85%]<br />
 - CTaskComplexHitPedWithCar (6/10) [60%]<br />
-- CTaskComplexGoPickUpEntity (4/7) [57%]<br />
 - CTaskComplexFollowLeaderInFormation (6/8) [75%]<br />
-- CTaskUtilityLineUpPedWithCar (2/5) [40%]<br />
 - CTaskSimpleJetPack (13/14) [93%]<br />
 - CTaskComplexWaitForPed (7/8) [88%]<br />
-- CTaskComplexWanderStandard (5/10) [50%]<br />
 - CTaskComplexSunbathe (4/8) [50%]<br />
 - CTaskComplexCrossRoadLookAndAchieveHeading (5/9) [56%]<br />
 - CTaskComplexWalkRoundObject (5/8) [62%]<br />
-- CTaskComplexKillPedOnFoot (3/8) [38%]<br />
 - CTaskSimpleCarSetPedOut (5/7) [71%]<br />
 - CTaskComplexLeaveCar (6/11) [55%]<br />
 - CTaskComplexPartnerShove (4/5) [80%]<br />
@@ -798,7 +800,6 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 - CConversations (10/11) [91%]<br />
 - CPedToPlayerConversations (2/3) [67%]<br />
 - CAEPedAudioEntity (16/20) [80%]<br />
-- CAEPoliceScannerAudioEntity (13/17) [76%]<br />
 - CAEAmbienceTrackManager (6/7) [86%]<br />
 - CAERadioTrackManager (38/43) [88%]<br />
 - CBike (22/40) [55%]<br />
@@ -813,13 +814,12 @@ Last update was at Nov 28, 2026 at 23:20:02 UTC
 
 </details>
 
-#### Not-at-all reversed categories (9/797) [1%]
+#### Not-at-all reversed categories (8/797) [1%]
 
 <details>
 <summary>See list of categories</summary>
 - CPedStuckChecker (1)<br />
 - CMentalState (2)<br />
-- CEventSource (1)<br />
 - CTaskComplexGangFollower (7)<br />
 - CTaskSimpleFight (5)<br />
 - CDecisionMakerTypes (8)<br />
