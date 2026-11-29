@@ -26,10 +26,10 @@ void CBouncingPanel::SetPanel(int16 compId, int16 axis, float mult) {
 
 // 0x6F49A0
 void CBouncingPanel::ProcessPanel(CVehicle* vehicle, RwFrame* frame, CVector oldMoveSpeed, CVector oldTurnSpeed, float returnMult, float dampMult) {
-    CMatrix        frameMat{ RwFrameGetMatrix(frame) };
-    const CMatrix& vehMat     = vehicle->GetMatrix();
-    const CVector  compPos    = vehMat.TransformVector(frameMat.GetPosition());
-    const CVector  localAccel = vehMat.InverseTransformVector(vehicle->GetSpeed(compPos) - (oldTurnSpeed.Cross(compPos) + oldMoveSpeed));
+    CMatrix     frameMat{ RwFrameGetMatrix(frame) };
+    const auto& vehMat     = vehicle->GetMatrix();
+    const auto  compPos    = vehMat.TransformVector(frameMat.GetPosition());
+    const auto  localAccel = vehMat.InverseTransformVector(vehicle->GetSpeed(compPos) - (oldTurnSpeed.Cross(compPos) + oldMoveSpeed));
 
     // scaled and clamped contribution of an acceleration component to the bounce velocity
     const auto GetAngleChange = [this](float accel) {
@@ -55,13 +55,18 @@ void CBouncingPanel::ProcessPanel(CVehicle* vehicle, RwFrame* frame, CVector old
     }
 
     const auto areMultsSet = returnMult > -1.0f && dampMult > -1.0f;
-    const auto rtnMult     = areMultsSet ? returnMult
+    {
+        const auto rtnMult = areMultsSet ? returnMult
                                          : ((m_BounceAxis == 2) ? BOUNCE_HANGING_RETURN_MULT : BOUNCE_SPRING_RETURN_MULT);
-    const auto dmpMult     = areMultsSet ? dampMult
+
+        m_BounceTurnSpeed -= rtnMult * m_BounceAngle * CTimer::GetTimeStep();
+    }
+    {
+        const auto dmpMult = areMultsSet ? dampMult
                                          : ((m_BounceAxis == 2) ? BOUNCE_HANGING_DAMP_MULT : BOUNCE_SPRING_DAMP_MULT);
 
-    m_BounceTurnSpeed -= rtnMult * m_BounceAngle * CTimer::GetTimeStep();
-    m_BounceTurnSpeed *= std::pow(dmpMult, CTimer::GetTimeStep());
+        m_BounceTurnSpeed *= std::pow(dmpMult, CTimer::GetTimeStep());
+    }
     m_BounceAngle += m_BounceTurnSpeed * CTimer::GetTimeStep();
 
     // write the rotation back into the frame matrix

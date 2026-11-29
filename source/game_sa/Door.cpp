@@ -40,7 +40,7 @@ void CDoor::InjectHooks() {
 // 0x6F4040
 bool CDoor::Process(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const CVector& oldTurnSpeed, Const CVector& offset) {
     auto accel = vehicle->GetSpeed(offset) - (oldTurnSpeed.Cross(offset) + oldMoveSpeed);      // vel/oldVel
-    accel.z += CTimer::GetTimeStep() * (doorFlags.bLowGravity ? 0.0016f : 0.008f); // TODO: Gravity
+    accel.z += CTimer::GetTimeStep() * (doorFlags.LowGravity ? 0.0016f : 0.008f); // TODO: Gravity
     accel     = vehicle->GetMatrix().InverseTransformVector(accel);
 
     auto dirn = CVector{};
@@ -79,7 +79,7 @@ bool CDoor::Process(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const CVecto
 
     // 0x6F42A8
     // Angular velocity update
-    if (doorFlags.bChassis) {
+    if (doorFlags.Chassis) {
         // Cutscene or airborne: use reduced apply rate
         const auto applyRate = useReducedChassisRates ? DOOR_APPLY_RATE_CHASSIS_CUTSCENE : DOOR_APPLY_RATE_CHASSIS;
         m_AngVel += applyRate * torque;
@@ -89,7 +89,7 @@ bool CDoor::Process(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const CVecto
 
     // 0x6F42E8
     // Attenuation (damping + spring)
-    if (doorFlags.bChassis) {
+    if (doorFlags.Chassis) {
         const auto dampRate = useReducedChassisRates ? DOOR_DAMP_RATE_CHASSIS_CUTSCENE : DOOR_DAMP_RATE_CHASSIS;
         m_AngVel            = std::pow(dampRate, CTimer::GetTimeStep()) * m_AngVel - CTimer::GetTimeStep() * m_Angle * DOOR_SPRING_RATE_CHASSIS;
     } else if (vehicle->IsBoat()) {
@@ -101,13 +101,13 @@ bool CDoor::Process(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const CVecto
     }
 
     // Speed limit
-    const auto capSpeed = (doorFlags.bChassis) ? DOOR_SPEED_MAX_CAPPED_CHASSIS
-                      : (doorFlags.bFireTruck) ? DOOR_SPEED_MAX_CAPPED_FIRETRUCK
+    const auto capSpeed = (doorFlags.Chassis) ? DOOR_SPEED_MAX_CAPPED_CHASSIS
+                      : (doorFlags.FireTruck) ? DOOR_SPEED_MAX_CAPPED_FIRETRUCK
                                                 : CDoor::DOOR_SPEED_MAX_CAPPED;
     m_AngVel = std::clamp(m_AngVel, -capSpeed, capSpeed);
     m_Angle += m_AngVel; // Integration of an angle
 
-    if (!doorFlags.bFixedState) {
+    if (!doorFlags.FixedState) {
         m_DoorState = DOOR_NOTHING;
     }
 
@@ -120,19 +120,19 @@ bool CDoor::Process(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const CVecto
         // 0x6F446E
         m_AngVel *= -0.8f; // TODO: define?
         m_Angle = m_OpenAngle;
-        if (!doorFlags.bFixedState) {
+        if (!doorFlags.FixedState) {
             m_DoorState = DOOR_HIT_MAX_END;
         }
     } else if (hitClosed) {
         // 0x6F4492
         m_Angle = m_ClosedAngle;
-        if (doorFlags.bBased && !doorFlags.bFixedState && std::abs(m_AngVel) > DOOR_SLAM_SHUT_SPEED) {
+        if (doorFlags.Based && !doorFlags.FixedState && std::abs(m_AngVel) > DOOR_SLAM_SHUT_SPEED) {
             m_AngVel    = 0.0f;
             m_DoorState = DOOR_SLAM_SHUT;
             return true;
         }
-        m_AngVel *= doorFlags.bLowGravity ? -0.9f : -0.4f; // TODO: define?
-        if (!doorFlags.bFixedState) {
+        m_AngVel *= doorFlags.LowGravity ? -0.9f : -0.4f; // TODO: define?
+        if (!doorFlags.FixedState) {
             m_DoorState = DOOR_HIT_MIN_END;
         }
     }
@@ -176,7 +176,7 @@ void CDoor::Open(float angRatio) {
     m_PrevAngle = m_Angle;
     if (angRatio >= 1.0f) {
         m_Angle = m_OpenAngle;
-        if (!doorFlags.bFixedState) {
+        if (!doorFlags.FixedState) {
             m_DoorState = DOOR_HIT_MAX_END;
         }
     } else {

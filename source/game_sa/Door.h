@@ -51,11 +51,11 @@ public:
         uint16 m_Dirn{};
         struct {
             uint16 DirAxis : 4;
-            uint16 bBased : 1;
-            uint16 bLowGravity : 1;
-            uint16 bChassis : 1;
-            uint16 bFixedState : 1;
-            uint16 bFireTruck : 1;
+            uint16 Based : 1;
+            uint16 LowGravity : 1;
+            uint16 Chassis : 1;
+            uint16 FixedState : 1;
+            uint16 FireTruck : 1;
         } doorFlags;
     };
     eDoorAxis  m_Axis{}; // X, Y, Z - Right/left, front/back, up/down
