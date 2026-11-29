@@ -26351,12 +26351,17 @@
   },
   {
     "Category": "CTaskComplexGoToPointAndStandStillAndAchieveHeading",
-    "Name": "Constructor",
+    "Name": "Constructor-1",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexGoToPointAndStandStillAndAchieveHeading",
-    "Name": "Destructor",
+    "Name": "Desructor",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskComplexGoToPointAndStandStillAndAchieveHeading",
+    "Name": "CreateSubTask",
     "IsReversed": true
   },
   {
@@ -26372,11 +26377,6 @@
   {
     "Category": "CTaskComplexGoToPointAndStandStillAndAchieveHeading",
     "Name": "CreateNextSubTask",
-    "IsReversed": true
-  },
-  {
-    "Category": "CTaskComplexGoToPointAndStandStillAndAchieveHeading",
-    "Name": "CreateSubTask",
     "IsReversed": true
   },
   {

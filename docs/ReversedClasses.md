@@ -1,8 +1,8 @@
 # Reimplementation progress (*): 94%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 29, 2026 at 13:15:36 UTC
-(Triggered by commit [3d6703fe](https://github.com/gta-reversed/gta-reversed/commit/3d6703fe19f1e5b706460732e8296c5433a15dcd))
+Last update was at Nov 29, 2026 at 13:54:09 UTC
+(Triggered by commit [c3726c3a](https://github.com/gta-reversed/gta-reversed/commit/c3726c3ae9b789aa75f4b3893434a954ea16a335))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
