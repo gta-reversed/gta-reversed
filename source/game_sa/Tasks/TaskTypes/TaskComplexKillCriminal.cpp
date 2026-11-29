@@ -501,7 +501,7 @@ CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* ped) {
         m_Cop->m_isTheDriver = true;
         m_Cop->SetPartner(nullptr);
     }
-    const auto defaultTT = isPartnerLost && ped->IsInVehicle()
+    const auto defaultTT     = isPartnerLost && ped->IsInVehicle()
         ? TASK_COMPLEX_LEAVE_CAR
         : TASK_NONE;
 
