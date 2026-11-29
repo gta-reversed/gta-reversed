@@ -58,7 +58,12 @@ bool CDoor::Process(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const CVecto
     // Rotate the direction around the door's axis by the current angle
     const auto sinAngle = std::sin(m_Angle);
     float      torque{};
-    if (m_Axis == DOOR_AXIS_X || m_Axis == DOOR_AXIS_Z) {
+    if (m_Axis == DOOR_AXIS_Y) {
+        // NOTE: OG do not process Y for cars (e.g. gullwing doors if you wish)
+        // only case is Marquis and its usage is very specific - for its dangling, folded-up bermuda rig
+        assert(vehicle->IsBoat());
+        torque = sinAngle;
+    } else {
         const auto cosAngle = std::cos(m_Angle);
         const auto a        = (m_Axis + 1) % 3;
         const auto b        = (m_Axis + 2) % 3;
@@ -67,11 +72,6 @@ bool CDoor::Process(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const CVecto
         dirn[a]             = newA;
         dirn[b]             = newB;
         torque              = accel.Cross(dirn)[m_Axis];
-    } else {
-        // NOTE: OG do not process Y for cars (e.g. gullwing doors)
-        // only case is Marquis and its usage is very specific
-        assert(vehicle->IsBoat());
-        torque = sinAngle;
     }
 
     // Cutscene or airborne chassis parts use reduced rates
@@ -158,6 +158,7 @@ bool CDoor::ProcessImpact(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const 
     }
 
     // NOTE: OG only computes the cross product for the X and Z axes, for Y axis its oldVelocity.y
+    // useless here but lets keep for now
     const auto torque = (m_Axis == DOOR_AXIS_X || m_Axis == DOOR_AXIS_Z)
         ? accel.Cross(dirn)[m_Axis]
         : oldVelocity.y;
