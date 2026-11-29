@@ -3615,6 +3615,14 @@ bool CPed::IsInVehicleThatHasADriver() {
 }
 
 /*!
+ * @notsa
+ * @note You may need to set `bInVehicle` separately
+ */
+void CPed::SetVehicle(CVehicle* v) {
+    CEntity::ChangeEntityReference(m_pVehicle, v);
+}
+
+/*!
 * @notsa
 */
 CPedGroup* CPed::GetGroup() const {
