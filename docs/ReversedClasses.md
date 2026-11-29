@@ -1,17 +1,17 @@
 # Reimplementation progress (*): 94%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 29, 2026 at 12:23:22 UTC
-(Triggered by commit [c6207bd2](https://github.com/gta-reversed/gta-reversed/commit/c6207bd2c71af0c0c851bbd21ae2fdf145258649))
+Last update was at Nov 29, 2026 at 13:15:36 UTC
+(Triggered by commit [3d6703fe](https://github.com/gta-reversed/gta-reversed/commit/3d6703fe19f1e5b706460732e8296c5433a15dcd))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8387 out of 8946 functions done in 797 categories)
+## Stats (8390 out of 8946 functions done in 797 categories)
 
-#### Completely reversed categories (709/797) [89%]
+#### Completely reversed categories (712/797) [89%]
 
 <details>
 <summary>See list of categories</summary>
@@ -22,6 +22,7 @@ Last update was at Nov 29, 2026 at 12:23:22 UTC
 - CHandShaker (3)<br />
 - CCutsceneMgr (35)<br />
 - CFileMgr (17)<br />
+- CPedStuckChecker (1)<br />
 - CPlayerRelationshipRecorder (5)<br />
 - CRemote (2)<br />
 - CLoadedCarGroup (8)<br />
@@ -354,6 +355,7 @@ Last update was at Nov 29, 2026 at 12:23:22 UTC
 - CPedGroupDefaultTaskAllocatorSitInLeaderCar (2)<br />
 - CPedGroupDefaultTaskAllocatorRandom (2)<br />
 - CTaskAllocator (3)<br />
+- CTaskAllocatorKillThreatsBasic (6)<br />
 - CTaskAllocatorKillThreatsDriveby (5)<br />
 - CTaskAllocatorKillThreatsBasicRandomGroup (2)<br />
 - CTaskAllocatorKillOnFoot (4)<br />
@@ -555,6 +557,7 @@ Last update was at Nov 29, 2026 at 12:23:22 UTC
 - CTaskSimpleFall (6)<br />
 - CTaskSimpleClimb (15)<br />
 - CTaskComplexPlayHandSignalAnim (9)<br />
+- CTaskComplexWaitForPed (8)<br />
 - CTaskComplexJump (6)<br />
 - CTaskComplexWanderStandard (10)<br />
 - CTaskComplexEnterCar (14)<br />
@@ -727,7 +730,7 @@ Last update was at Nov 29, 2026 at 12:23:22 UTC
 
 </details>
 
-#### Partially reversed categories (80/797) [10%]
+#### Partially reversed categories (78/797) [10%]
 
 <details>
 <summary>See list of categories</summary>
@@ -769,7 +772,6 @@ Last update was at Nov 29, 2026 at 12:23:22 UTC
 - FxPrimBP_c (1/2) [50%]<br />
 - FxEmitterBP_c (2/9) [22%]<br />
 - CEventScanner (1/4) [25%]<br />
-- CTaskAllocatorKillThreatsBasic (5/6) [83%]<br />
 - CTaskGangHassleVehicle (4/8) [50%]<br />
 - CTaskComplexKillCriminal (9/11) [82%]<br />
 - CTaskComplexKillPedOnFootArmed (9/11) [82%]<br />
@@ -783,7 +785,6 @@ Last update was at Nov 29, 2026 at 12:23:22 UTC
 - CTaskComplexHitPedWithCar (6/10) [60%]<br />
 - CTaskComplexFollowLeaderInFormation (6/8) [75%]<br />
 - CTaskSimpleJetPack (13/14) [93%]<br />
-- CTaskComplexWaitForPed (7/8) [88%]<br />
 - CTaskComplexSunbathe (4/8) [50%]<br />
 - CTaskComplexCrossRoadLookAndAchieveHeading (5/9) [56%]<br />
 - CTaskComplexWalkRoundObject (5/8) [62%]<br />
@@ -814,11 +815,10 @@ Last update was at Nov 29, 2026 at 12:23:22 UTC
 
 </details>
 
-#### Not-at-all reversed categories (8/797) [1%]
+#### Not-at-all reversed categories (7/797) [0.9%]
 
 <details>
 <summary>See list of categories</summary>
-- CPedStuckChecker (1)<br />
 - CMentalState (2)<br />
 - CTaskComplexGangFollower (7)<br />
 - CTaskSimpleFight (5)<br />

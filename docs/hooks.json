@@ -677,7 +677,7 @@
   {
     "Category": "CPedStuckChecker",
     "Name": "TestPedStuck",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CPlayerRelationshipRecorder",
@@ -24722,7 +24722,7 @@
   {
     "Category": "CTaskAllocatorKillThreatsBasic",
     "Name": "ComputeClosestPeds",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskAllocatorKillThreatsBasic",
@@ -32522,7 +32522,7 @@
   {
     "Category": "CTaskComplexWaitForPed",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexJump",
