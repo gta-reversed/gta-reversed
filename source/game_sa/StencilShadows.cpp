@@ -123,38 +123,6 @@ void CreateShadowObject(CStencilShadowObject& object, CEntity* owner, eStencilSh
     owner->RegisterReference(&object.m_pOwner);
     CStencilShadows::UpdateHierarchy(CStencilShadows::pFirstAvailableStencilShadowObject, CStencilShadows::pFirstActiveStencilShadowObject, &object);
 }
-
-//! Create a shadow object for `owner`, returns false if there are no free shadow objects left
-bool TryCreateShadowObject(CEntity* owner, eStencilShadowObjType type) {
-    if (!CStencilShadows::pFirstAvailableStencilShadowObject) {
-        return false;
-    }
-    CreateShadowObject(*CStencilShadows::pFirstAvailableStencilShadowObject, owner, type);
-    return CStencilShadows::pFirstAvailableStencilShadowObject != nullptr;
-}
-
-bool IsHiddenObject(CEntity* entity) {
-    return entity->GetIsTypeObject() && (!entity->GetIsVisible() || entity->AsObject()->IsExploded() || entity->AsObject()->objectFlags.bIsBroken);
-}
-
-bool HasShadowInfo(CEntity* entity) {
-    const auto* const colModel = entity->GetColModel();
-    return colModel && colModel->GetData() && colModel->GetData()->bHasShadowInfo;
-}
-
-//! Register an entity of a sector list (if it should cast a shadow), returns false if there are no free shadow objects left
-bool RegisterSectorEntity(CEntity* entity, const CVector& cameraPos) {
-    if (entity->m_bIsProcObject || IsHiddenObject(entity) || !HasShadowInfo(entity) || !entity->ProcessScan()) {
-        return true;
-    }
-    if (!entity->IsInCurrentArea() || entity->GetModelInfo()->GetModelType() != MODEL_INFO_ATOMIC || FindShadowObject(entity)) {
-        return true;
-    }
-    if (GetSignedDistanceToBoundingSphereSq(entity, cameraPos) <= sq(MAX_STENCIL_SHADOW_DIST)) {
-        return TryCreateShadowObject(entity, eStencilShadowObjType::OBJECT);
-    }
-    return true;
-}
 }; // namespace
 
 void CStencilShadows::InjectHooks() {
@@ -455,6 +423,35 @@ void CStencilShadows::UpdateHierarchy(CStencilShadowObject*& firstAvailable, CSt
 
 // 0x711760
 bool CStencilShadows::RegisterStencilShadows(CVector& cameraPos, bool doNotCreateNew) {
+    const auto IsHiddenObject = [](CEntity* entity) {
+        return entity->GetIsTypeObject() && (!entity->GetIsVisible() || entity->AsObject()->IsExploded() || entity->AsObject()->objectFlags.bIsBroken);
+    };
+    const auto HasShadowInfo = [](CEntity* entity) {
+        const auto* const colModel = entity->GetColModel();
+        return colModel && colModel->GetData() && colModel->GetData()->bHasShadowInfo;
+    };
+    //! Create a shadow object for `owner`, returns false if there are no free shadow objects left
+    const auto TryCreateShadowObject = [](CEntity* owner, eStencilShadowObjType type) {
+        if (!pFirstAvailableStencilShadowObject) {
+            return false;
+        }
+        CreateShadowObject(*pFirstAvailableStencilShadowObject, owner, type);
+        return pFirstAvailableStencilShadowObject != nullptr;
+    };
+    //! Register an entity of a sector list (if it should cast a shadow), returns false if there are no free shadow objects left
+    const auto RegisterSectorEntity = [&](CEntity* entity) {
+        if (entity->m_bIsProcObject || IsHiddenObject(entity) || !HasShadowInfo(entity) || !entity->ProcessScan()) {
+            return true;
+        }
+        if (!entity->IsInCurrentArea() || entity->GetModelInfo()->GetModelType() != MODEL_INFO_ATOMIC || FindShadowObject(entity)) {
+            return true;
+        }
+        if (GetSignedDistanceToBoundingSphereSq(entity, cameraPos) <= sq(MAX_STENCIL_SHADOW_DIST)) {
+            return TryCreateShadowObject(entity, eStencilShadowObjType::OBJECT);
+        }
+        return true;
+    };
+
     if (doNotCreateNew) {
         for (auto* obj = pFirstActiveStencilShadowObject; obj;) {
             auto* const next = obj->m_pNext;
@@ -521,12 +518,12 @@ bool CStencilShadows::RegisterStencilShadows(CVector& cameraPos, bool doNotCreat
     for (auto y = minY; y <= maxY; y++) {
         for (auto x = minX; x <= maxX; x++) {
             for (auto* const building : CWorld::GetSector(x, y).Buildings) {
-                if (!RegisterSectorEntity(building, cameraPos)) {
+                if (!RegisterSectorEntity(building)) {
                     return false;
                 }
             }
             for (auto* const object : CWorld::GetRepeatSector(x, y).Objects) {
-                if (!RegisterSectorEntity(object, cameraPos)) {
+                if (!RegisterSectorEntity(object)) {
                     return false;
                 }
             }
