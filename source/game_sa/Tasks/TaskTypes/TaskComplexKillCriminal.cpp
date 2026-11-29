@@ -211,7 +211,7 @@ bool CTaskComplexKillCriminal::MakeAbortable(CPed* ped, eAbortPriority priority,
     }
 
     const auto IgnoreEvent = [event] {
-        const_cast<CEvent*>(event)->m_nTimeActive++;
+        const_cast<CEvent*>(event)->Tick();
         return false;
     };
 
@@ -394,13 +394,13 @@ CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* ped) {
         }
 
         if (const auto* const criminalVeh = m_Criminal->m_pVehicle; !criminalVeh) { // 0x68e403
-            if (CGeneral::GetRandomNumber() & 1) {
+            if (CGeneral::DoCoinFlip()) {
                 GivePistol(m_Criminal);
                 AddHateEvent(m_Criminal, ped, TASK_COMPLEX_KILL_PED_ON_FOOT);
             }
         } else if (criminalVeh->vehicleFlags.bMadDriver) { // 0x68e331
             if (criminalVeh->m_nNumPassengers == 0) {
-                if (CGeneral::GetRandomNumber() & 1) { // 0x68e3d9
+                if (CGeneral::DoCoinFlip()) { // 0x68e3d9
                     GivePistol(m_Criminal);
                 }
             } else {
@@ -568,7 +568,7 @@ eTaskType CTaskComplexKillCriminal::GetSubTaskTypeAsPassenger(CPed* ped, CCopPed
     if (!ped->bInVehicle) {
         return TASK_COMPLEX_ENTER_CAR_AS_PASSENGER;
     }
-    if (partner->bInVehicle && (m_Criminal->GetPosition() - ped->m_pVehicle->GetPosition()).Magnitude() < DRIVEBY_RANGE) { // 0x68eb36 | NOTE: 3D
+    if (partner->bInVehicle && (m_Criminal->GetPosition() - ped->m_pVehicle->GetPosition()).SquaredMagnitude() < sq(DRIVEBY_RANGE)) { // 0x68eb36 | NOTE: 3D
         return TASK_SIMPLE_GANG_DRIVEBY;
     }
     return TASK_SIMPLE_CAR_DRIVE;
@@ -594,7 +594,7 @@ eTaskType CTaskComplexKillCriminal::GetSubTaskTypeForCriminalInCar(CPed* ped, co
         switch (subTaskType) {
         case TASK_COMPLEX_CAR_DRIVE_MISSION:
         case TASK_SIMPLE_GANG_DRIVEBY:       { // 0x68ec8c
-            if (criminalVeh->GetMoveSpeed().Magnitude() >= 0.12f) {
+            if (criminalVeh->GetMoveSpeed().SquaredMagnitude() >= sq(0.12f)) {
                 m_TimeToGetOutOfCar = 1.f;
                 return Finish(tt);
             }
@@ -621,7 +621,7 @@ eTaskType CTaskComplexKillCriminal::GetSubTaskTypeForCriminalInCar(CPed* ped, co
         }
     }
 
-    if (criminalVeh->GetMoveSpeed().Magnitude() < 0.2f) { // 0x68ed83
+    if (criminalVeh->GetMoveSpeed().SquaredMagnitude() < sq(0.2f)) { // 0x68ed83
         if (GetDistSqFrom(ped) < sq(6.f)) {
             return Finish(tt, true);
         }
@@ -632,7 +632,7 @@ eTaskType CTaskComplexKillCriminal::GetSubTaskTypeForCriminalInCar(CPed* ped, co
         return Finish(tt);
     }
     // NOTE: The speed check is always true here (see above), and so is `m_isTheDriver`
-    if (criminalVeh->GetMoveSpeed().Magnitude() >= 0.2f || (criminalVeh->GetPosition() - ped->m_pVehicle->GetPosition()).SquaredMagnitude() > sq(20.f)) { // 0x68eea9 | NOTE: 3D
+    if (criminalVeh->GetMoveSpeed().SquaredMagnitude() >= sq(0.2f) || (criminalVeh->GetPosition() - ped->m_pVehicle->GetPosition()).SquaredMagnitude() > sq(20.f)) { // 0x68eea9 | NOTE: 3D
         return Finish(
             m_Cop->m_isTheDriver
                 ? TASK_COMPLEX_ENTER_CAR_AS_DRIVER
@@ -688,7 +688,7 @@ eTaskType CTaskComplexKillCriminal::ProcessBikeDriveBy(CPed* ped, eTaskType tt) 
     const bool startDriveBy =
         subTaskType == TASK_COMPLEX_CAR_DRIVE_MISSION
         && (tt == TASK_NONE || tt == TASK_COMPLEX_CAR_DRIVE_MISSION)
-        && (m_Criminal->GetPosition() - veh->GetPosition()).Magnitude() < DRIVEBY_RANGE; // NOTE: 3D
+        && (m_Criminal->GetPosition() - veh->GetPosition()).SquaredMagnitude() < sq(DRIVEBY_RANGE); // NOTE: 3D
 
     if (!startDriveBy && tt != TASK_SIMPLE_GANG_DRIVEBY && subTaskType != TASK_SIMPLE_GANG_DRIVEBY) { // 0x68f343
         return tt;
@@ -749,7 +749,7 @@ void CTaskComplexKillCriminal::MakeCriminalPassengersDoDriveBy(CPed* ped) const 
         return;
     }
     const auto* const criminalVeh = m_Criminal->m_pVehicle;
-    if (criminalVeh->m_nNumPassengers == 0 || (criminalVeh->GetPosition() - ped->GetPosition()).Magnitude() >= DRIVEBY_RANGE) { // NOTE: 3D
+    if (criminalVeh->m_nNumPassengers == 0 || (criminalVeh->GetPosition() - ped->GetPosition()).SquaredMagnitude() >= sq(DRIVEBY_RANGE)) { // NOTE: 3D
         return;
     }
     for (auto* const passenger : criminalVeh->GetPassengers()) { // 0x68f5d1
