@@ -4,8 +4,13 @@
 
 class CTaskComplexSequence;
 
-enum ePartnerState : int8 {
-    PARTNER_STATE_UNK_1 = 1
+enum class ePartnerState : int8 {
+    PICK_POINTS = 1,  //!< Stand still, then the lead speaker picks both meeting points
+    WAIT_FOR_POINT,   //!< Stand still until we have a point, then walk to it
+    GO_TO_POINT,      //!< Walk to the point, then turn to face the partner
+    WAIT_FOR_PARTNER, //!< Wait for the partner to arrive too
+    LINE_UP,          //!< Line up with the partner (1m apart, or wait for them)
+    PLAY_SEQUENCE,    //!< Run the partner sequence
 };
 
 class NOTSA_EXPORT_VTABLE CTaskComplexPartner : public CTaskComplex {
@@ -39,7 +44,7 @@ public:
     CVector       m_point{};
     CVector       m_targetPoint{};
     bool          m_leadSpeaker{};
-    ePartnerState m_partnerState{ PARTNER_STATE_UNK_1 };
+    ePartnerState m_partnerState{ ePartnerState::PICK_POINTS };
     int8          m_firstToTargetFlag{ -1 };
     int8          m_updateDirectionCount{};
     bool          m_taskCompleted{};

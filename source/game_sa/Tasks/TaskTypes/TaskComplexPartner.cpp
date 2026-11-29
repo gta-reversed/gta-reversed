@@ -55,7 +55,7 @@ void CTaskComplexPartner::CalcTargetPositions(CPed * ped, CVector * point, CVect
     const CVector dir       = toPartner.Normalized();
     CVector       mid       = pedPos + toPartner * m_distanceMultiplier;
 
-    if (GetTaskType() != TASK_COMPLEX_PARTNER_CHAT) {
+    if (!notsa::isa<CTaskComplexPartnerChat>(this)) {
         // Move the meeting point until it's far enough from both peds
         for (auto i = 0;; i++) {
             if (i > 10) {
@@ -92,6 +92,7 @@ int32 CTaskComplexPartner::GetPartnerState() {
 
 // 0x683AD0
 CTask * CTaskComplexPartner::CreateNextSubTask(CPed * ped) {
+    // NOTE: The partner's task is looked up by `m_taskId` here and below, see `GetPartnerState`
     const auto partnerTask = m_partner
         ? static_cast<CTaskComplexPartner*>(m_partner->GetTaskManager().FindActiveTaskByType((eTaskType)m_taskId))
         : nullptr;
@@ -104,50 +105,50 @@ CTask * CTaskComplexPartner::CreateNextSubTask(CPed * ped) {
     };
 
     switch (m_partnerState) {
-    case 1: { // Wait for the stand still to finish, then pick the meeting points
-        if (m_pSubTask->GetTaskType() != TASK_SIMPLE_STAND_STILL) {
+    case ePartnerState::PICK_POINTS: {
+        if (!notsa::isa<CTaskSimpleStandStill>(m_pSubTask)) {
             return nullptr;
         }
         if (m_leadSpeaker) {
             CalcTargetPositions(ped, &m_point, &m_targetPoint);
             static_cast<CTaskComplexPartner*>(m_partner->GetTaskManager().FindActiveTaskByType((eTaskType)m_taskId))->m_point = m_targetPoint;
         }
-        m_partnerState = (ePartnerState)2;
+        m_partnerState = ePartnerState::WAIT_FOR_POINT;
         return CreateStandStill();
     }
-    case 2: { // Go to our point (if we have one)
-        if (m_pSubTask->GetTaskType() != TASK_SIMPLE_STAND_STILL) {
+    case ePartnerState::WAIT_FOR_POINT: {
+        if (!notsa::isa<CTaskSimpleStandStill>(m_pSubTask)) {
             return nullptr;
         }
-        if (m_point.x == 0.f && m_point.y == 0.f) {
+        if (CVector2D{ m_point }.IsZero()) {
             return CreateStandStill();
         }
-        m_partnerState          = (ePartnerState)3;
+        m_partnerState          = ePartnerState::GO_TO_POINT;
         m_goToPointFrameCounter = 0;
         return new CTaskComplexGoToPointAndStandStill{ PEDMOVE_WALK, m_point, 0.1f, 0.f, false, true };
     }
-    case 3: { // Arrived, face the partner
+    case ePartnerState::GO_TO_POINT: {
         switch (m_pSubTask->GetTaskType()) {
         case TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
             return new CTaskComplexTurnToFaceEntityOrCoord{ m_partner, 0.5f, 0.2f };
         case TASK_COMPLEX_TURN_TO_FACE_ENTITY:
-            m_partnerState = (ePartnerState)4;
+            m_partnerState = ePartnerState::WAIT_FOR_PARTNER;
             return CreateStandStill();
         default:
             return nullptr;
         }
     }
-    case 4: { // Wait for the partner to arrive too, the first one there gets `m_firstToTargetFlag = 0`
-        const auto  partnerState = GetPartnerState();
+    case ePartnerState::WAIT_FOR_PARTNER: { // The first one there gets `m_firstToTargetFlag = 0`
+        const auto  partnerState = (ePartnerState)GetPartnerState();
         auto* const pt           = static_cast<CTaskComplexPartner*>(m_partner->GetTaskManager().FindActiveTaskByType((eTaskType)m_taskId));
-        if (partnerState == 4 || partnerState == 5) {
+        if (partnerState == ePartnerState::WAIT_FOR_PARTNER || partnerState == ePartnerState::LINE_UP) {
             if (m_firstToTargetFlag == -1) {
                 m_firstToTargetFlag = 0;
             }
             if (pt->m_firstToTargetFlag == -1) {
                 pt->m_firstToTargetFlag = 1;
             }
-            m_partnerState = (ePartnerState)5;
+            m_partnerState = ePartnerState::LINE_UP;
         } else {
             if (m_firstToTargetFlag == -1) {
                 m_firstToTargetFlag = 1;
@@ -159,33 +160,33 @@ CTask * CTaskComplexPartner::CreateNextSubTask(CPed * ped) {
         }
         return CreateStandStill();
     }
-    case 5: {
+    case ePartnerState::LINE_UP: {
         if (!m_makePedAlwaysFacePartner) {
-            if (GetPartnerState() >= 5) {
+            if ((ePartnerState)GetPartnerState() >= ePartnerState::LINE_UP) {
                 // Make sure the ped wanders off the way it's facing after this
-                auto* const defaultTask = ped->GetTaskManager().GetTaskPrimary(TASK_PRIMARY_DEFAULT);
-                if (defaultTask && defaultTask->GetTaskType() == TASK_COMPLEX_WANDER && static_cast<CTaskComplexWander*>(defaultTask)->GetWanderType() == WANDER_TYPE_STANDARD) {
+                auto* const tWander =notsa::dyn_cast_if_present<CTaskComplexWander>(ped->GetTaskManager().GetTaskPrimary(TASK_PRIMARY_DEFAULT));
+                if (tWander && tWander->GetWanderType() == WANDER_TYPE_STANDARD) {
                     const auto& fwd    = ped->GetForward();
-                    auto*       wander = new CTaskComplexWanderStandard{ PEDMOVE_WALK, (uint8)CGeneral::GetNodeHeadingFromVector(-fwd.x, -fwd.y), true };
+                    auto*       wander = new CTaskComplexWanderStandard{ PEDMOVE_WALK, (uint8)CVector2D{ -fwd.x, -fwd.y }.NodeHeading(), true };
                     wander->SetMinNextScanTime(CTimer::GetTimeInMS() + 100'000);
                     ped->GetTaskManager().SetTask(wander, TASK_PRIMARY_DEFAULT);
                 }
-                m_partnerState = (ePartnerState)6;
+                m_partnerState = ePartnerState::PLAY_SEQUENCE;
             }
         } else if (m_firstToTargetFlag == 1) {
-            if (GetPartnerState() == 6) {
-                m_partnerState = (ePartnerState)6;
+            if ((ePartnerState)GetPartnerState() == ePartnerState::PLAY_SEQUENCE) {
+                m_partnerState = ePartnerState::PLAY_SEQUENCE;
             }
         } else {
             // Shuffle (max 0.02 per step) until we're 1m away from the partner
             const auto pedPos       = CVector2D{ ped->GetPosition() };
             const auto partnerPos   = CVector2D{ m_partner->GetPosition() };
             const auto partnerToPed = pedPos - partnerPos;
-            if (const auto dist = partnerToPed.Magnitude(); dist > 0.99f && dist < 1.01f) {
-                m_partnerState = (ePartnerState)6;
+            if (const auto distSq = partnerToPed.SquaredMagnitude(); distSq > sq(0.99f) && distSq < sq(1.01f)) {
+                m_partnerState = ePartnerState::PLAY_SEQUENCE;
             } else {
                 const CVector2D toSpot         = partnerPos + partnerToPed.Normalized() - pedPos;
-                const CVector2D shift          = toSpot.Magnitude() > 0.02f
+                const CVector2D shift          = toSpot.SquaredMagnitude() > sq(0.02f)
                     ? toSpot.Normalized() * 0.02f
                     : toSpot;
                 const auto&     mat            = ped->GetMatrix();
@@ -197,7 +198,7 @@ CTask * CTaskComplexPartner::CreateNextSubTask(CPed * ped) {
         }
         return CreateStandStill();
     }
-    case 6: { // Both there, run the actual partner sequence (once per `m_updateDirectionCount`)
+    case ePartnerState::PLAY_SEQUENCE: { // Both there, run the actual partner sequence (once per `m_updateDirectionCount`)
         if (m_requiredAnimsStreamedIn && m_updateDirectionCount) {
             m_updateDirectionCount--;
             return GetPartnerSequence();
@@ -234,16 +235,17 @@ CTask * CTaskComplexPartner::ControlSubTask(CPed * ped) {
         if (!m_partner) {
             return false;
         }
+        // NOTE: Looked up by `m_taskId`, see `GetPartnerState`
         auto* const t = static_cast<CTaskComplexPartner*>(m_partner->GetTaskManager().FindActiveTaskByType((eTaskType)m_taskId));
         return t && t->m_partner == ped && !m_taskCompleted;
     };
-    if ((m_partnerState > 1 || !m_partner || m_taskCompleted) && !IsPartnerStillWithUs()) {
+    if ((m_partnerState > ePartnerState::PICK_POINTS || !m_partner || m_taskCompleted) && !IsPartnerStillWithUs()) {
         if (m_pSubTask->MakeAbortable(ped, ABORT_PRIORITY_URGENT, nullptr)) {
             return nullptr;
         }
     }
 
-    if (m_pSubTask->GetTaskType() == TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL && ++m_goToPointFrameCounter > 150) {
+    if (notsa::isa<CTaskComplexGoToPointAndStandStill>(m_pSubTask) && ++m_goToPointFrameCounter > 150) {
         if (m_pSubTask->MakeAbortable(ped, ABORT_PRIORITY_URGENT, nullptr)) {
             return nullptr;
         }
