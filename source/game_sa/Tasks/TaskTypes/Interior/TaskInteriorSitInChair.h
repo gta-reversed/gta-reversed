@@ -22,8 +22,6 @@ public:
     bool      ProcessPed(CPed* ped) override;
 
 private:
-    void StartAnim(CPed* ped, AnimationId animId, float blendDelta);
-
     static void FinishAnimCB(CAnimBlendAssociation* anim, void* data);
 
 public:

@@ -65,6 +65,14 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed* ped) {
         ? m_Anim->GetAnimId()
         : ANIM_ID_UNDEFINED;
 
+    const auto StartAnim = [&](AnimationId newAnimId, float blendDelta) {
+        if (m_Anim) {
+            m_Anim->SetDefaultDeleteCallback();
+        }
+        m_Anim = CAnimManager::BlendAnimation(ped->GetRpClump(), ANIM_GROUP_INT_HOUSE, newAnimId, blendDelta);
+        m_Anim->SetFinishCallback(FinishAnimCB, this);
+    };
+
     ped->SetMoveState(PEDMOVE_STILL);
 
     if (m_LastAnimHasFinished && !RpAnimBlendClumpGetAssociation(ped->GetRpClump(), ANIM_ID_LOU_OUT)) { // 0x676D5F
@@ -81,7 +89,7 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed* ped) {
             break;
         case ANIM_ID_LOU_LOOP: // 0x676DB7
             if (!m_UpdatePedPos) {
-                StartAnim(ped, ANIM_ID_LOU_OUT, 1000.f);
+                StartAnim(ANIM_ID_LOU_OUT, 1000.f);
                 m_UpdatePedPos = true;
                 return false;
             }
@@ -99,13 +107,13 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed* ped) {
             switch (m_PrevAnimId) {
             case ANIM_ID_UNDEFINED: // 0x676E3D
                 if (!m_SitInChairInstantly) {
-                    StartAnim(ped, ANIM_ID_LOU_IN, 4.f);
+                    StartAnim(ANIM_ID_LOU_IN, 4.f);
                     break;
                 }
                 [[fallthrough]];
             case ANIM_ID_LOU_IN: // 0x676EC2
                 m_GetOutOfChairTimer.Start(m_GetOutOfChairInterval);
-                StartAnim(ped, ANIM_ID_LOU_LOOP, 1000.f);
+                StartAnim(ANIM_ID_LOU_LOOP, 1000.f);
                 m_UpdatePedPos = true;
                 break;
             default:
@@ -127,7 +135,7 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed* ped) {
         }
 
         if (m_GetOutOfChairTimer.IsOutOfTime() && m_Anim->GetAnimId() != ANIM_ID_LOU_OUT) { // 0x676FF7
-            StartAnim(ped, ANIM_ID_LOU_OUT, 1000.f);
+            StartAnim(ANIM_ID_LOU_OUT, 1000.f);
             m_UpdatePedPos = true;
         }
 
@@ -176,15 +184,6 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed* ped) {
     }
 
     return false;
-}
-
-// NOTSA
-void CTaskInteriorSitInChair::StartAnim(CPed* ped, AnimationId animId, float blendDelta) {
-    if (m_Anim) {
-        m_Anim->SetDefaultDeleteCallback();
-    }
-    m_Anim = CAnimManager::BlendAnimation(ped->GetRpClump(), ANIM_GROUP_INT_HOUSE, animId, blendDelta);
-    m_Anim->SetFinishCallback(FinishAnimCB, this);
 }
 
 void CTaskInteriorSitInChair::InjectHooks() {
