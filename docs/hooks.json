@@ -29012,7 +29012,7 @@
   {
     "Category": "CTaskSimpleCarForcePedOut",
     "Name": "Clone",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleCarForcePedOut",
@@ -29027,7 +29027,7 @@
   {
     "Category": "CTaskSimpleCarForcePedOut",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleCarGetOut",
@@ -32552,27 +32552,27 @@
   {
     "Category": "CTaskComplexWanderStandard",
     "Name": "WillChat",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWanderStandard",
     "Name": "SetNextMinScanTime",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWanderStandard",
     "Name": "LookForSexyCars",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWanderStandard",
     "Name": "LookForChatPartners",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWanderStandard",
     "Name": "LookForGangMembers",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWanderStandard",

@@ -1,17 +1,17 @@
-# Reimplementation progress (*): 93%
+# Reimplementation progress (*): 94%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 29, 2026 at 02:36:36 UTC
-(Triggered by commit [ffe7203b](https://github.com/gta-reversed/gta-reversed/commit/ffe7203bc7073989fcc898a9edfe61af78c40c06))
+Last update was at Nov 29, 2026 at 03:40:36 UTC
+(Triggered by commit [82fa7c71](https://github.com/gta-reversed/gta-reversed/commit/82fa7c716e7f19664ac16a349585e4f38c700f5d))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8356 out of 8943 functions done in 797 categories)
+## Stats (8363 out of 8943 functions done in 797 categories)
 
-#### Completely reversed categories (703/797) [88%]
+#### Completely reversed categories (705/797) [88%]
 
 <details>
 <summary>See list of categories</summary>
@@ -456,6 +456,7 @@ Last update was at Nov 29, 2026 at 02:36:36 UTC
 - CTaskSimpleCarCloseDoorFromInside (10)<br />
 - CTaskSimpleCarCloseDoorFromOutside (10)<br />
 - CTaskSimpleCarFallOut (9)<br />
+- CTaskSimpleCarForcePedOut (6)<br />
 - CTaskSimpleCarGetOut (10)<br />
 - CTaskSimpleCarGetIn (9)<br />
 - CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse (6)<br />
@@ -552,6 +553,7 @@ Last update was at Nov 29, 2026 at 02:36:36 UTC
 - CTaskSimpleClimb (15)<br />
 - CTaskComplexPlayHandSignalAnim (9)<br />
 - CTaskComplexJump (6)<br />
+- CTaskComplexWanderStandard (10)<br />
 - CTaskComplexEnterCar (14)<br />
 - CTaskSimpleTogglePedThreatScanner (6)<br />
 - CTaskComplexUseGoggles (5)<br />
@@ -721,7 +723,7 @@ Last update was at Nov 29, 2026 at 02:36:36 UTC
 
 </details>
 
-#### Partially reversed categories (86/797) [11%]
+#### Partially reversed categories (84/797) [11%]
 
 <details>
 <summary>See list of categories</summary>
@@ -772,7 +774,6 @@ Last update was at Nov 29, 2026 at 02:36:36 UTC
 - CTaskComplexKillPedOnFootArmed (9/11) [82%]<br />
 - CTaskComplexLeaveCarAndWander (4/8) [50%]<br />
 - CTaskSimpleBeKickedOnGround (4/8) [50%]<br />
-- CTaskSimpleCarForcePedOut (4/6) [67%]<br />
 - CTaskSimpleDead (5/6) [83%]<br />
 - CTaskSimpleCarDrive (7/13) [54%]<br />
 - CTaskComplexPartnerChat (4/6) [67%]<br />
@@ -782,7 +783,6 @@ Last update was at Nov 29, 2026 at 02:36:36 UTC
 - CTaskComplexFollowLeaderInFormation (6/8) [75%]<br />
 - CTaskSimpleJetPack (13/14) [93%]<br />
 - CTaskComplexWaitForPed (7/8) [88%]<br />
-- CTaskComplexWanderStandard (5/10) [50%]<br />
 - CTaskComplexSunbathe (4/8) [50%]<br />
 - CTaskComplexCrossRoadLookAndAchieveHeading (5/9) [56%]<br />
 - CTaskComplexWalkRoundObject (5/8) [62%]<br />
