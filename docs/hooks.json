@@ -15932,7 +15932,7 @@
   {
     "Category": "CPickups",
     "Name": "CreatePickupCoorsCloseToCoors-",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CPickups",
@@ -15962,7 +15962,7 @@
   {
     "Category": "CPickups",
     "Name": "DoPickUpEffects",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CPickups",
@@ -31156,6 +31156,16 @@
   },
   {
     "Category": "CTaskSimpleUseGun",
+    "Name": "Constructor-1",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskSimpleUseGun",
+    "Name": "Desructor",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskSimpleUseGun",
     "Name": "FinishGunAnimCB",
     "IsReversed": true
   },
@@ -31242,7 +31252,7 @@
   {
     "Category": "CTaskSimpleUseGun",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleUseGun",
