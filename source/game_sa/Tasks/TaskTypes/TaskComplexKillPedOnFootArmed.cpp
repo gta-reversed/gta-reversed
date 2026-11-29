@@ -174,7 +174,7 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateMoveInCloserSubTask(CPed* ped) {
     const CVector& targetPos   = m_Target->GetPosition();
     const CVector  pedToTarget = CVector{ CVector2D{ targetPos - ped->GetPosition() } }.Normalized();
     const CVector  toSide      = CVector{ -pedToTarget.y, pedToTarget.x, 0.f } * 1.5f;
-    for (const CVector sidePos : { targetPos + toSide, targetPos - toSide }) {
+    for (const CVector& sidePos : { targetPos + toSide, targetPos - toSide }) {
         if (CWorld::GetIsLineOfSightClear(targetPos, sidePos, true, true, false, false, true, false, false)) {
             return new CTaskComplexGoToPointAndStandStill{ PEDMOVE_RUN, sidePos, 0.5f, 2.f, false, false };
         }
