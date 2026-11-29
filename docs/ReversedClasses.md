@@ -1,17 +1,17 @@
 # Reimplementation progress (*): 93%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 29, 2026 at 01:15:54 UTC
-(Triggered by commit [6579f22d](https://github.com/gta-reversed/gta-reversed/commit/6579f22d0208a5f2bbe7c62cbec0393c5fd484c7))
+Last update was at Nov 29, 2026 at 02:01:57 UTC
+(Triggered by commit [a5874e92](https://github.com/gta-reversed/gta-reversed/commit/a5874e929e562006f43644e61ea3c6d323343eb6))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8342 out of 8942 functions done in 797 categories)
+## Stats (8355 out of 8943 functions done in 797 categories)
 
-#### Completely reversed categories (698/797) [88%]
+#### Completely reversed categories (702/797) [88%]
 
 <details>
 <summary>See list of categories</summary>
@@ -393,6 +393,7 @@ Last update was at Nov 29, 2026 at 01:15:54 UTC
 - CTaskComplexGoToCarDoorAndStandStill (11)<br />
 - CTaskComplexGoToPointAiming (8)<br />
 - CTaskComplexGoToPointAndStandStillAndAchieveHeading (8)<br />
+- CTaskComplexGoToPointAnyMeans (7)<br />
 - CTaskComplexGoToPointShooting (3)<br />
 - CTaskComplexGotoDoorAndOpen (9)<br />
 - CTaskComplexHitByGunResponse (8)<br />
@@ -476,6 +477,7 @@ Last update was at Nov 29, 2026 at 01:15:54 UTC
 - CTaskSimpleDuckToggle (6)<br />
 - CTaskSimpleEvasiveDive (8)<br />
 - CTaskSimpleEvasiveStep (6)<br />
+- CTaskSimpleFightingControl (7)<br />
 - CTaskSimpleFinishBrain (2)<br />
 - CTaskSimpleGunControl (6)<br />
 - CTaskSimpleHandsUp (4)<br />
@@ -527,6 +529,7 @@ Last update was at Nov 29, 2026 at 01:15:54 UTC
 - CTaskSimplePlayerOnFoot (12)<br />
 - CTaskComplexFollowPedFootsteps (9)<br />
 - CTaskComplexGetUpAndStandStill (5)<br />
+- CTaskComplexGoPickUpEntity (7)<br />
 - CTaskSimpleDie (7)<br />
 - CTaskSimpleDuck (15)<br />
 - CTaskComplexPolicePursuit (13)<br />
@@ -565,6 +568,7 @@ Last update was at Nov 29, 2026 at 01:15:54 UTC
 - CTaskComplexEnterCarAsPassengerTimed (9)<br />
 - CTaskComplexEnterCarAsPassengerWait (8)<br />
 - CTaskSimpleNone (5)<br />
+- CTaskComplexKillPedOnFoot (9)<br />
 - CTaskSimpleThrowProjectile (9)<br />
 - CTaskSimpleGoToPoint (6)<br />
 - CTaskComplexWanderMedic (5)<br />
@@ -716,7 +720,7 @@ Last update was at Nov 29, 2026 at 01:15:54 UTC
 
 </details>
 
-#### Partially reversed categories (91/797) [11%]
+#### Partially reversed categories (87/797) [11%]
 
 <details>
 <summary>See list of categories</summary>
@@ -761,23 +765,20 @@ Last update was at Nov 29, 2026 at 01:15:54 UTC
 - FxEmitterBP_c (2/9) [22%]<br />
 - CEventScanner (1/4) [25%]<br />
 - CTaskAllocatorKillThreatsBasic (5/6) [83%]<br />
-- CTaskGangHassleVehicle (3/8) [38%]<br />
+- CTaskGangHassleVehicle (4/8) [50%]<br />
 - CTaskComplexFollowPatrolRoute (5/9) [56%]<br />
-- CTaskComplexGoToPointAnyMeans (5/7) [71%]<br />
 - CTaskComplexKillCriminal (9/11) [82%]<br />
 - CTaskComplexKillPedOnFootArmed (9/11) [82%]<br />
 - CTaskComplexLeaveCarAndWander (4/8) [50%]<br />
 - CTaskSimpleBeKickedOnGround (4/8) [50%]<br />
 - CTaskSimpleCarForcePedOut (4/6) [67%]<br />
 - CTaskSimpleDead (5/6) [83%]<br />
-- CTaskSimpleFightingControl (6/7) [86%]<br />
 - CTaskSimpleOnEscalator (4/5) [80%]<br />
 - CTaskSimpleCarDrive (7/13) [54%]<br />
 - CTaskComplexPartnerChat (4/6) [67%]<br />
 - CTaskSimpleUseGun (18/19) [95%]<br />
 - CTaskSimpleGangDriveBy (4/12) [33%]<br />
 - CTaskComplexHitPedWithCar (6/10) [60%]<br />
-- CTaskComplexGoPickUpEntity (4/7) [57%]<br />
 - CTaskComplexFollowLeaderInFormation (6/8) [75%]<br />
 - CTaskSimpleJetPack (13/14) [93%]<br />
 - CTaskComplexWaitForPed (7/8) [88%]<br />
@@ -785,7 +786,6 @@ Last update was at Nov 29, 2026 at 01:15:54 UTC
 - CTaskComplexSunbathe (4/8) [50%]<br />
 - CTaskComplexCrossRoadLookAndAchieveHeading (5/9) [56%]<br />
 - CTaskComplexWalkRoundObject (5/8) [62%]<br />
-- CTaskComplexKillPedOnFoot (3/8) [38%]<br />
 - CTaskSimpleCarSetPedOut (5/7) [71%]<br />
 - CTaskComplexLeaveCar (6/11) [55%]<br />
 - CTaskComplexPartnerShove (4/5) [80%]<br />
