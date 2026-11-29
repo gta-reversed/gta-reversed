@@ -65,7 +65,7 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed* ped) {
         ? m_Anim->GetAnimId()
         : ANIM_ID_UNDEFINED;
 
-    const auto StartAnim = [&](AnimationId newAnimId, float blendDelta) {
+    const auto StartAnim       = [&](AnimationId newAnimId, float blendDelta) {
         if (m_Anim) {
             m_Anim->SetDefaultDeleteCallback();
         }
