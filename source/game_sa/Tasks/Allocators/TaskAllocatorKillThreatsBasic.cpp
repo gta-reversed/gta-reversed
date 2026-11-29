@@ -89,7 +89,7 @@ void CTaskAllocatorKillThreatsBasic::ComputeClosestPeds(CPedGroup& group1, CPedG
             if (!m2 || !m2->IsAlive()) {
                 continue;
             }
-            distSq[i][j] = (m1->GetPosition() - m2->GetPosition()).SquaredMagnitude(); // NOTE: The original sums `z*z + x*x + y*y`
+            distSq[i][j] = (m1->GetPosition() - m2->GetPosition()).SquaredMagnitude();
         }
     }
 
