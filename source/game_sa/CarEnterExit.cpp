@@ -725,9 +725,7 @@ void CCarEnterExit::SetAnimOffsetForEnterOrExitVehicle() {
 bool CCarEnterExit::SetPedInCarDirect(CPed* ped, CVehicle* vehicle, int32 doorId, bool bAsDriver) {
     if (bAsDriver) {
         // Warp ped into vehicle
-        CTaskSimpleCarSetPedInAsDriver task{ vehicle };
-        task.m_bWarpingInToCar = true;
-        task.ProcessPed(ped);
+        CTaskSimpleCarSetPedInAsDriver task{ vehicle, true }.ProcessPed(ped);
 
         // And make them drive
         ped->GetTaskManager().SetTask(new CTaskComplexCarDriveWander{ vehicle, vehicle->m_autoPilot.m_nCarDrivingStyle, (float)vehicle->m_autoPilot.m_nCruiseSpeed }, TASK_PRIMARY_PRIMARY);
@@ -736,11 +734,7 @@ bool CCarEnterExit::SetPedInCarDirect(CPed* ped, CVehicle* vehicle, int32 doorId
     }
 
     // Warp ped into vehicle
-    {
-        CTaskSimpleCarSetPedInAsPassenger task{ vehicle, (eTargetDoor)doorId };
-        task.m_bWarpingInToCar = true;
-        task.ProcessPed(ped);
-    }
+    CTaskSimpleCarSetPedInAsPassenger task{ vehicle, (eTargetDoor)doorId, true }.ProcessPed(ped);
 
     if (vehicle->IsBike()) {
         ped->GetTaskManager().SetTask(new CTaskComplexCarDrive{ vehicle, false }, TASK_PRIMARY_PRIMARY);
