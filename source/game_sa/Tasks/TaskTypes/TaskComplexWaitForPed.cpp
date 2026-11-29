@@ -42,11 +42,8 @@ CTask* CTaskComplexWaitForPed::CreateFirstSubTask(CPed* ped) {
     if (!m_WaitForPed) {
         return nullptr;
     }
-    // NOTE: Not `m_Timer.Start()`, as that does nothing for negative timeouts (the original always starts it)
-    m_Timer.m_nStartTime = CTimer::GetTimeInMS();
-    m_Timer.m_nInterval  = m_Timeout;
-    m_Timer.m_bStarted   = true;
-    m_FrameCounter       = 0;
+    m_Timer.Start(m_Timeout);
+    m_FrameCounter = 0;
     return new CTaskSimpleStandStill{ 999'999 };
 }
 
@@ -69,7 +66,7 @@ CTask* CTaskComplexWaitForPed::ControlSubTask(CPed* ped) {
 
     // If the ped we're waiting for walks alongside someone, use the offset position, otherwise our own position
     // NOTE/BUG: Seems like code assumes `ped == m_TargetPed->m_TargetPed`, should assert it
-    const auto* const tWalkAlongsidePed = static_cast<CTaskComplexWalkAlongsidePed*>(m_WaitForPed->GetIntelligence()->FindTaskByType(TASK_COMPLEX_WALK_ALONGSIDE_PED));
+    const auto* const tWalkAlongsidePed = m_WaitForPed->GetTaskManager().Find<CTaskComplexWalkAlongsidePed>(false);
     const auto        waitForPoint      = tWalkAlongsidePed
         ? ped->GetMatrix().TransformPoint(tWalkAlongsidePed->GetOffset())
         : ped->GetPosition();
