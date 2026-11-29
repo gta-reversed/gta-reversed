@@ -754,36 +754,32 @@ void CAEPedAudioEntity::HandlePedJacked(eAudioEvents event) {
             .ClientVariable     = (float)(startTimeMs),
         });
     };
-    const auto PlayHitSounds = [&](eSoundID strikeSoundID, eSoundID impactSoundID, uint32 startTimeMs) {
-        PlayJackedSound(SND_BANK_SLOT_WEAPON_GEN, strikeSoundID, startTimeMs);
-        PlayJackedSound(SND_BANK_SLOT_WEAPON_GEN, impactSoundID, startTimeMs);
+    //! Play the sounds of the hit (`strikeSoundID` is optional), then the one of the body hitting the ground
+    const auto PlaySounds = [&](std::optional<eSoundID> strikeSoundID, std::optional<eSoundID> impactSoundID, uint32 hitDelayMs, uint32 fallDelayMs) {
+        if (strikeSoundID) {
+            PlayJackedSound(SND_BANK_SLOT_WEAPON_GEN, *strikeSoundID, now + hitDelayMs);
+        }
+        if (impactSoundID) {
+            PlayJackedSound(SND_BANK_SLOT_WEAPON_GEN, *impactSoundID, now + hitDelayMs);
+        }
+        if (AEAudioHardware.EnsureSoundBankIsLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC)) { // 0x4E25C0
+            PlayJackedSound(SND_BANK_SLOT_FOOTSTEPS_GENERIC, 0, now + fallDelayMs);
+        }
     };
 
-    const auto fallTimeMs = [&]() -> uint32 {
-        switch (event) {
-        case AE_PED_JACKED_CAR_PUNCH: // 0x4E23D1
-            PlayHitSounds(SND_GENRL_WEAPONS_KNUCKLE, CAEAudioUtility::GetRandomNumberInRange<eSoundID>(SND_GENRL_WEAPONS_BOX_FACE1, SND_GENRL_WEAPONS_BOX_FACE4), now + 500);
-            return now + 2'133;
-        case AE_PED_JACKED_CAR_HEAD_BANG: // 0x4E2415
-            PlayHitSounds(SND_GENRL_WEAPONS_DILDO, CAEAudioUtility::GetRandomNumberInRange<eSoundID>(SND_GENRL_WEAPONS_BODY_PUNCH1, SND_GENRL_WEAPONS_BODY_PUNCH4), now + 933);
-            return now + 2'633;
-        case AE_PED_JACKED_CAR_KICK: // 0x4E243E
-            PlayJackedSound(SND_BANK_SLOT_WEAPON_GEN, CAEAudioUtility::GetRandomNumberInRange<eSoundID>(SND_GENRL_WEAPONS_BOX_FACE1, SND_GENRL_WEAPONS_BOX_FACE4), now + 900);
-            return now + 2'800;
-        case AE_PED_JACKED_BIKE: // 0x4E2466
-            PlayHitSounds(SND_GENRL_WEAPONS_KNUCKLE, CAEAudioUtility::GetRandomNumberInRange<eSoundID>(SND_GENRL_WEAPONS_BOX_FACE1, SND_GENRL_WEAPONS_BOX_FACE4), now + 33);
-            return now + 366;
-        case AE_PED_JACKED_DOZER: // 0x4E248F
-            PlayJackedSound(SND_BANK_SLOT_WEAPON_GEN, CAEAudioUtility::GetRandomNumberInRange<eSoundID>(SND_GENRL_WEAPONS_BODY_PUNCH1, SND_GENRL_WEAPONS_BODY_PUNCH4), now + 266);
-            return now + 833;
-        default: // 0x4E25C0
-            return now;
-        }
-    }();
-
-    // 0x4E25C0 - The body hitting the ground
-    if (AEAudioHardware.EnsureSoundBankIsLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC)) {
-        PlayJackedSound(SND_BANK_SLOT_FOOTSTEPS_GENERIC, 0, fallTimeMs);
+    switch (event) {
+    case AE_PED_JACKED_CAR_PUNCH: // 0x4E23D1
+        return PlaySounds(SND_GENRL_WEAPONS_KNUCKLE, CAEAudioUtility::GetRandomNumberInRange<eSoundID>(SND_GENRL_WEAPONS_BOX_FACE1, SND_GENRL_WEAPONS_BOX_FACE4), 500, 2'133);
+    case AE_PED_JACKED_CAR_HEAD_BANG: // 0x4E2415
+        return PlaySounds(SND_GENRL_WEAPONS_DILDO, CAEAudioUtility::GetRandomNumberInRange<eSoundID>(SND_GENRL_WEAPONS_BODY_PUNCH1, SND_GENRL_WEAPONS_BODY_PUNCH4), 933, 2'633);
+    case AE_PED_JACKED_CAR_KICK: // 0x4E243E
+        return PlaySounds(std::nullopt, CAEAudioUtility::GetRandomNumberInRange<eSoundID>(SND_GENRL_WEAPONS_BOX_FACE1, SND_GENRL_WEAPONS_BOX_FACE4), 900, 2'800);
+    case AE_PED_JACKED_BIKE: // 0x4E2466
+        return PlaySounds(SND_GENRL_WEAPONS_KNUCKLE, CAEAudioUtility::GetRandomNumberInRange<eSoundID>(SND_GENRL_WEAPONS_BOX_FACE1, SND_GENRL_WEAPONS_BOX_FACE4), 33, 366);
+    case AE_PED_JACKED_DOZER: // 0x4E248F
+        return PlaySounds(std::nullopt, CAEAudioUtility::GetRandomNumberInRange<eSoundID>(SND_GENRL_WEAPONS_BODY_PUNCH1, SND_GENRL_WEAPONS_BODY_PUNCH4), 266, 833);
+    default:
+        return PlaySounds(std::nullopt, std::nullopt, 0, 0);
     }
 }
 
@@ -919,7 +915,7 @@ void CAEPedAudioEntity::PlayFightSound(eSoundBankSlot slot, eSoundID soundID, eA
 
 // 0x4DA510
 float CAEPedAudioEntity::GetHitSurfaceVolume(eSurfaceType surface) {
-    return std::log10((float)(gCollisionLookup[surface].ParamD) * 0.01f) * 20.f;
+    return CAEAudioUtility::AudioLog10((float)(gCollisionLookup[surface].ParamD) * 0.01f) * 20.f; // NOTE: The original has no lower limit here (`-inf` for 0)
 }
 
 void CAEPedAudioEntity::InjectHooks() {
