@@ -2237,7 +2237,7 @@
   {
     "Category": "CRopes",
     "Name": "RegisterRope",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CRopes",
@@ -2252,7 +2252,7 @@
   {
     "Category": "CRopes",
     "Name": "FindCoorsAlongRope",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CRopes",
@@ -13812,12 +13812,12 @@
   {
     "Category": "CCarEnterExit",
     "Name": "GetNearestCarPassengerDoor",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCarEnterExit",
     "Name": "GetPositionToOpenCarDoor",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCarEnterExit",
@@ -13857,12 +13857,12 @@
   {
     "Category": "CCarEnterExit",
     "Name": "IsPlayerToQuitCarEnter",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCarEnterExit",
     "Name": "IsRoomForPedToLeaveCar",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCarEnterExit",
@@ -13882,7 +13882,7 @@
   {
     "Category": "CCarEnterExit",
     "Name": "MakeUndraggedPassengerPedsLeaveCar",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCarEnterExit",
@@ -31247,22 +31247,22 @@
   {
     "Category": "CTaskSimpleGangDriveBy",
     "Name": "SetupStaticAnimForPlayer",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleGangDriveBy",
     "Name": "CheckIfThereNoObstaclesForFiring",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleGangDriveBy",
     "Name": "SetupStaticAnimForNPC",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleGangDriveBy",
     "Name": "BlendAnimation",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleGangDriveBy",
@@ -31273,6 +31273,11 @@
     "Category": "CTaskSimpleGangDriveBy",
     "Name": "ProcessAiming",
     "IsReversed": false
+  },
+  {
+    "Category": "CTaskSimpleGangDriveBy",
+    "Name": "DeleteAnimCB",
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleGangDriveBy",
@@ -31287,12 +31292,12 @@
   {
     "Category": "CTaskSimpleGangDriveBy",
     "Name": "MakeAbortable",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleGangDriveBy",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexObserveTrafficLightsAndAchieveHeading",
@@ -38947,7 +38952,7 @@
   {
     "Category": "CAEPoliceScannerAudioEntity",
     "Name": "AddAudioEvent",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEPoliceScannerAudioEntity",
@@ -38957,7 +38962,7 @@
   {
     "Category": "CAEPoliceScannerAudioEntity",
     "Name": "LoadSlots",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEPoliceScannerAudioEntity",
@@ -38982,7 +38987,7 @@
   {
     "Category": "CAEPoliceScannerAudioEntity",
     "Name": "PlayLoadedDialogue",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEPoliceScannerAudioEntity",
@@ -39007,7 +39012,7 @@
   {
     "Category": "CAEPoliceScannerAudioEntity",
     "Name": "Service",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEScriptAudioEntity",
