@@ -202,7 +202,7 @@ bool CDoor::IsClosed() const {
 
 // 0x6F4820
 bool CDoor::IsFullyOpen() const {
-    return std::fabsf(GetAngleWhenOpen()) - 0.5f <= std::fabsf(GetDoorAngle());
+    return std::abs(GetAngleWhenOpen()) - 0.5f <= std::abs(GetDoorAngle());
 }
 
 // NOTSA
