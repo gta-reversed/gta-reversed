@@ -27,7 +27,7 @@ public:
     void ProcessArmBopping(CPed* ped, bool canBop, float camDistSq);
     void ProcessBopping(CPed* ped, bool canBop);
 
-    [[nodiscard]] auto GetVehicle() const { return m_Vehicle; }
+    [[nodiscard]] CVehicle* GetVehicle() const { return m_Vehicle; }
 
     static void InjectHooks();
 
@@ -36,7 +36,7 @@ private:
     static void FinishRollingDoorCB(CAnimBlendAssociation* anim, void* data);
 
 protected:
-    CVehicle*                     m_Vehicle{};
+    CVehicle::Ref                 m_Vehicle{};
     CAnimBlendAssociation*        m_AnimCloseDoorRolling{};
     CTaskUtilityLineUpPedWithCar* m_TaskUtilityLineUpPedWithCar{};
     CTaskTimer                    m_NoDriverTimer{}; //!< Passenger in the front seat of a car without a driver takes it over after this

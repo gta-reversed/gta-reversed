@@ -19,12 +19,9 @@
 
 // 0x63C340
 CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle* vehicle, CTaskUtilityLineUpPedWithCar* utilityTask, bool updateCurrentVehicle) :
-    m_Vehicle{
-        vehicle
-},
-    m_TaskUtilityLineUpPedWithCar{ utilityTask ? new CTaskUtilityLineUpPedWithCar{ CVector{}, 0, utilityTask->m_nDoorOpenPosType, utilityTask->m_nDoorIdx } : nullptr },
+    m_Vehicle{ vehicle },
+    m_TaskUtilityLineUpPedWithCar{ utilityTask ? new CTaskUtilityLineUpPedWithCar{ CVector{}, 0, utilityTask->GetDoorOpenPosType(), utilityTask->GetTargetDoor() } : nullptr },
     m_UpdateCurrentVehicle{ updateCurrentVehicle } {
-    CEntity::SafeRegisterRef(m_Vehicle);
 }
 
 // NOTSA
@@ -34,8 +31,6 @@ CTaskSimpleCarDrive::CTaskSimpleCarDrive(const CTaskSimpleCarDrive& o) :
 
 // 0x63C460
 CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
-    CEntity::SafeCleanUpRef(m_Vehicle);
-
     delete std::exchange(m_TaskUtilityLineUpPedWithCar, nullptr);
 
     if (m_IsRollingDoor && m_AnimCloseDoorRolling) {
@@ -305,7 +300,7 @@ bool CTaskSimpleCarDrive::ProcessPed(CPed* ped) {
     const auto radioRetuneJustStarted = AudioEngine.HasRadioRetuneJustStarted();
 
     if (m_UpdateCurrentVehicle && ped->IsInVehicle() && ped->m_pVehicle != m_Vehicle) {
-        CEntity::ChangeEntityReference(m_Vehicle, ped->m_pVehicle);
+        m_Vehicle = ped->m_pVehicle;
     }
 
     if (!m_Vehicle || !ped->bInVehicle) {
@@ -450,7 +445,7 @@ void CTaskSimpleCarDrive::FinishRollingDoorCB(CAnimBlendAssociation* anim, void*
 
     self->m_IsRollingDoor        = false;
     self->m_AnimCloseDoorRolling = nullptr;
-    if (auto* const veh = self->m_Vehicle) {
+    if (auto* const veh = self->m_Vehicle.Get()) {
         veh->ClearGettingOutFlags(1);
         if (auto* const driver = veh->m_pDriver) {
             veh->ProcessOpenDoor(driver, CAR_DOOR_LF, veh->GetAnimGroup().GetGroup(ANIM_ID_CAR_ROLLDOOR), ANIM_ID_CAR_ROLLDOOR, 1.f);

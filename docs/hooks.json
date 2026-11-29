@@ -40,6 +40,11 @@
     "IsReversed": true
   },
   {
+    "Category": "CPatrolRoute",
+    "Name": "Reverse",
+    "IsReversed": true
+  },
+  {
     "Category": "CControllerConfigManager",
     "Name": "Constructor",
     "IsReversed": true
@@ -672,7 +677,7 @@
   {
     "Category": "CPedStuckChecker",
     "Name": "TestPedStuck",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CPlayerRelationshipRecorder",
@@ -2127,7 +2132,7 @@
   {
     "Category": "CWeaponEffects",
     "Name": "Render",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CPedList",
@@ -2192,7 +2197,7 @@
   {
     "Category": "CRope",
     "Name": "UpdateWeightInRope",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CRope",
@@ -2212,7 +2217,7 @@
   {
     "Category": "CRope",
     "Name": "Update",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CRopes",
@@ -2237,7 +2242,7 @@
   {
     "Category": "CRopes",
     "Name": "RegisterRope",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CRopes",
@@ -2252,7 +2257,7 @@
   {
     "Category": "CRopes",
     "Name": "FindCoorsAlongRope",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CRopes",
@@ -6662,7 +6667,7 @@
   {
     "Category": "CPedGroupIntelligence",
     "Name": "ComputeScriptCommandTasks",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCollision",
@@ -10297,7 +10302,7 @@
   {
     "Category": "CPostEffects",
     "Name": "HeatHazeFX",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CPostEffects",
@@ -10357,7 +10362,7 @@
   {
     "Category": "CPostEffects",
     "Name": "SpeedFX",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CPostEffects",
@@ -10372,7 +10377,7 @@
   {
     "Category": "CPostEffects",
     "Name": "Radiosity",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CPostEffects",
@@ -10442,17 +10447,17 @@
   {
     "Category": "CStencilShadows",
     "Name": "RenderForVehicle",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CStencilShadows",
     "Name": "RenderForObject",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CStencilShadows",
     "Name": "Render",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CStencilShadows",
@@ -11107,7 +11112,7 @@
   {
     "Category": "CCamera",
     "Name": "CopyCameraMatrixToRWCam",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCamera",
@@ -11197,7 +11202,7 @@
   {
     "Category": "CCamera",
     "Name": "TakeControlAttachToEntity",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCamera",
@@ -11212,7 +11217,7 @@
   {
     "Category": "CCamera",
     "Name": "SetNearClipBasedOnPedCollision",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCamera",
@@ -11272,12 +11277,12 @@
   {
     "Category": "CCamera",
     "Name": "HandleCameraMotionForDucking",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCamera",
     "Name": "HandleCameraMotionForDuckingDuringAim",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCamera",
@@ -11317,12 +11322,12 @@
   {
     "Category": "CCamera",
     "Name": "CalculateFrustumPlanes",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCamera",
     "Name": "CalculateDerivedValues",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCamera",
@@ -11412,7 +11417,7 @@
   {
     "Category": "CCamera",
     "Name": "ProcessShake-float",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCamera",
@@ -11422,17 +11427,17 @@
   {
     "Category": "CCamera",
     "Name": "UpdateSoundDistances",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCamera",
     "Name": "IsSphereVisible-",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCamera",
     "Name": "ProcessShake-void",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CMessages",
@@ -11962,7 +11967,7 @@
   {
     "Category": "CRoadBlocks",
     "Name": "CreateRoadBlockBetween2Points",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CRoadBlocks",
@@ -12627,7 +12632,7 @@
   {
     "Category": "CClouds",
     "Name": "RenderBottomFromHeight",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CClouds",
@@ -12967,7 +12972,7 @@
   {
     "Category": "CEntryExit",
     "Name": "TransitionFinished",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CEntryExit",
@@ -13202,6 +13207,11 @@
   {
     "Category": "CPlayerInfo",
     "Name": "Save",
+    "IsReversed": true
+  },
+  {
+    "Category": "CPlayerInfo",
+    "Name": "CPlayerCrossHair::Render",
     "IsReversed": true
   },
   {
@@ -13807,12 +13817,12 @@
   {
     "Category": "CCarEnterExit",
     "Name": "GetNearestCarPassengerDoor",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCarEnterExit",
     "Name": "GetPositionToOpenCarDoor",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCarEnterExit",
@@ -13852,12 +13862,12 @@
   {
     "Category": "CCarEnterExit",
     "Name": "IsPlayerToQuitCarEnter",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCarEnterExit",
     "Name": "IsRoomForPedToLeaveCar",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCarEnterExit",
@@ -13877,7 +13887,7 @@
   {
     "Category": "CCarEnterExit",
     "Name": "MakeUndraggedPassengerPedsLeaveCar",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCarEnterExit",
@@ -16652,12 +16662,12 @@
   {
     "Category": "CPedSaveStructure",
     "Name": "Construct",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CPedSaveStructure",
     "Name": "Extract",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CCopPed",
@@ -18817,62 +18827,127 @@
   {
     "Category": "D3DResourceSystem",
     "Name": "CancelBuffering",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "GetTotalIndexDataSize",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "GetTotalPixelsSize",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "Init",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "SetUseD3DResourceBuffering",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "Shutdown",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "TidyUpD3DIndexBuffers",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "TidyUpD3DTextures",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "CreateIndexBuffer",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "CreateTexture",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "DestroyIndexBuffer",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "D3DResourceSystem",
     "Name": "DestroyTexture",
-    "IsReversed": false
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DTextureBuffer::Setup",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DTextureBuffer::Clear",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DTextureBuffer::Destroy",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DTextureBuffer::Pop",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DTextureBuffer::Push",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DTextureBuffer::Resize",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DTextureBuffer::GetTotalDataSize",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DTextureBuffer::PushWithoutIncreasingCounter",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DIndexDataBuffer::Clear",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DIndexDataBuffer::Destroy",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DIndexDataBuffer::Pop",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DIndexDataBuffer::Resize",
+    "IsReversed": true
+  },
+  {
+    "Category": "D3DResourceSystem",
+    "Name": "D3DIndexDataBuffer::GetTotalDataSize",
+    "IsReversed": true
   },
   {
     "Category": "CStaticShadow",
@@ -19067,12 +19142,12 @@
   {
     "Category": "CShadows",
     "Name": "AddPermanentShadow",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CShadows",
     "Name": "UpdatePermanentShadows",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CShadows",
@@ -19172,17 +19247,17 @@
   {
     "Category": "CShadows",
     "Name": "GeneratePolysForStaticShadow",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CShadows",
     "Name": "StoreStaticShadow",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CShadows",
     "Name": "StoreShadowForVehicle",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CShadows",
@@ -20446,8 +20521,38 @@
   },
   {
     "Category": "FxEmitter_c",
+    "Name": "Init",
+    "IsReversed": true
+  },
+  {
+    "Category": "FxEmitter_c",
+    "Name": "Update",
+    "IsReversed": true
+  },
+  {
+    "Category": "FxEmitter_c",
+    "Name": "Reset",
+    "IsReversed": true
+  },
+  {
+    "Category": "FxEmitter_c",
+    "Name": "AddParticle-mat",
+    "IsReversed": true
+  },
+  {
+    "Category": "FxEmitter_c",
+    "Name": "AddParticle-pos",
+    "IsReversed": true
+  },
+  {
+    "Category": "FxEmitter_c",
     "Name": "CreateParticles",
-    "IsReversed": false
+    "IsReversed": true
+  },
+  {
+    "Category": "FxEmitter_c",
+    "Name": "CreateParticle",
+    "IsReversed": true
   },
   {
     "Category": "Fx_c",
@@ -20677,12 +20782,12 @@
   {
     "Category": "CGroupEventHandler",
     "Name": "ComputeResponsLeaderQuitEnteringCar",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CGroupEventHandler",
     "Name": "ComputeResponseLeaderEnteredCar",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CGroupEventHandler",
@@ -22457,7 +22562,7 @@
   {
     "Category": "CEventHandler",
     "Name": "ComputeKnockOffBikeResponse",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CEventHandler",
@@ -22497,12 +22602,12 @@
   {
     "Category": "CEventHandler",
     "Name": "ComputePedCollisionWithPedResponse",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CEventHandler",
     "Name": "ComputePedCollisionWithPlayerResponse",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CEventHandler",
@@ -22882,7 +22987,7 @@
   {
     "Category": "CEventSource",
     "Name": "ComputeEventSourceType",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CEventScanner",
@@ -24572,7 +24677,7 @@
   {
     "Category": "CPedGroupDefaultTaskAllocatorSitInLeaderCar",
     "Name": "AllocateDefaultTasks",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CPedGroupDefaultTaskAllocatorSitInLeaderCar",
@@ -24617,7 +24722,7 @@
   {
     "Category": "CTaskAllocatorKillThreatsBasic",
     "Name": "ComputeClosestPeds",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskAllocatorKillThreatsBasic",
@@ -24782,7 +24887,7 @@
   {
     "Category": "CTaskComplexUseClosestFreeScriptedAttractor",
     "Name": "ComputeClosestFreeScriptedEffect",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexUseClosestFreeScriptedAttractor",
@@ -24802,7 +24907,7 @@
   {
     "Category": "CTaskComplexUseClosestFreeScriptedAttractor",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexUseClosestFreeScriptedAttractor",
@@ -24822,12 +24927,12 @@
   {
     "Category": "CTaskSimpleChoking",
     "Name": "DeleteAnimChokeCB",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleChoking",
     "Name": "UpdateChoke",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleChoking",
@@ -24847,7 +24952,7 @@
   {
     "Category": "CTaskSimpleChoking",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleLeaveGroup",
@@ -24896,28 +25001,38 @@
   },
   {
     "Category": "CTaskGangHasslePed",
-    "Name": "Constructor",
+    "Name": "Constructor-1",
     "IsReversed": true
   },
   {
     "Category": "CTaskGangHasslePed",
-    "Name": "Destructor",
+    "Name": "Desructor",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskGangHasslePed",
+    "Name": "Clone",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskGangHasslePed",
+    "Name": "GetTaskType",
     "IsReversed": true
   },
   {
     "Category": "CTaskGangHasslePed",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskGangHasslePed",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskGangHasslePed",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskGangHassleVehicle",
@@ -24932,7 +25047,7 @@
   {
     "Category": "CTaskGangHassleVehicle",
     "Name": "GetTargetHeading",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskGangHassleVehicle",
@@ -24961,38 +25076,48 @@
   },
   {
     "Category": "CTaskGoToVehicleAndLean",
-    "Name": "Constructor",
+    "Name": "Constructor-0",
     "IsReversed": true
   },
   {
     "Category": "CTaskGoToVehicleAndLean",
-    "Name": "Destructor",
+    "Name": "Desructor",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskGoToVehicleAndLean",
+    "Name": "DoTidyUp",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskGoToVehicleAndLean",
+    "Name": "CalcTargetPos",
     "IsReversed": true
   },
   {
     "Category": "CTaskGoToVehicleAndLean",
     "Name": "Clone",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskGoToVehicleAndLean",
     "Name": "MakeAbortable",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskGoToVehicleAndLean",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskGoToVehicleAndLean",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskGoToVehicleAndLean",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskLeanOnVehicle",
@@ -25001,7 +25126,7 @@
   },
   {
     "Category": "CTaskLeanOnVehicle",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
@@ -25017,7 +25142,7 @@
   {
     "Category": "CTaskLeanOnVehicle",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexCarSlowBeDraggedOut",
@@ -25182,7 +25307,7 @@
   {
     "Category": "CTaskComplexDestroyCarArmed",
     "Name": "CreateSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexDestroyCarArmed",
@@ -25781,8 +25906,13 @@
   },
   {
     "Category": "CTaskComplexFollowPatrolRoute",
+    "Name": "GetNextSubTaskType",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskComplexFollowPatrolRoute",
     "Name": "CreateSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowPatrolRoute",
@@ -25797,17 +25927,17 @@
   {
     "Category": "CTaskComplexFollowPatrolRoute",
     "Name": "MakeAbortable",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowPatrolRoute",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowPatrolRoute",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowPatrolRoute",
@@ -25916,18 +26046,18 @@
   },
   {
     "Category": "CTaskComplexGangJoinRespond",
-    "Name": "Constructor",
+    "Name": "Constructor-0",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexGangJoinRespond",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexGangJoinRespond",
     "Name": "Clone",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGangJoinRespond",
@@ -25937,26 +26067,26 @@
   {
     "Category": "CTaskComplexGangJoinRespond",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGangJoinRespond",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGangJoinRespond",
     "Name": "ControlSubTask",
-    "IsReversed": false
-  },
-  {
-    "Category": "CTaskComplexGangLeader",
-    "Name": "Constructor",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexGangLeader",
-    "Name": "Destructor",
+    "Name": "Constructor-1",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskComplexGangLeader",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
@@ -26056,28 +26186,43 @@
   },
   {
     "Category": "CTaskComplexGoToAttractor",
-    "Name": "Constructor",
+    "Name": "Constructor-1",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexGoToAttractor",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexGoToAttractor",
     "Name": "Clone",
-    "IsReversed": false
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskComplexGoToAttractor",
+    "Name": "GetTaskType",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskComplexGoToAttractor",
+    "Name": "MakeAbortable",
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGoToAttractor",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGoToAttractor",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskComplexGoToAttractor",
+    "Name": "ControlSubTask",
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGoToBoatSteeringWheel",
@@ -26206,12 +26351,17 @@
   },
   {
     "Category": "CTaskComplexGoToPointAndStandStillAndAchieveHeading",
-    "Name": "Constructor",
+    "Name": "Constructor-1",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexGoToPointAndStandStillAndAchieveHeading",
-    "Name": "Destructor",
+    "Name": "Desructor",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskComplexGoToPointAndStandStillAndAchieveHeading",
+    "Name": "CreateSubTask",
     "IsReversed": true
   },
   {
@@ -26227,11 +26377,6 @@
   {
     "Category": "CTaskComplexGoToPointAndStandStillAndAchieveHeading",
     "Name": "CreateNextSubTask",
-    "IsReversed": true
-  },
-  {
-    "Category": "CTaskComplexGoToPointAndStandStillAndAchieveHeading",
-    "Name": "CreateSubTask",
     "IsReversed": true
   },
   {
@@ -26256,7 +26401,7 @@
   },
   {
     "Category": "CTaskComplexGoToPointAnyMeans",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
@@ -26267,7 +26412,7 @@
   {
     "Category": "CTaskComplexGoToPointAnyMeans",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGoToPointAnyMeans",
@@ -26277,7 +26422,7 @@
   {
     "Category": "CTaskComplexGoToPointAnyMeans",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGoToPointShooting",
@@ -26296,38 +26441,48 @@
   },
   {
     "Category": "CTaskComplexGotoDoorAndOpen",
-    "Name": "Constructor-0",
-    "IsReversed": true
-  },
-  {
-    "Category": "CTaskComplexGotoDoorAndOpen",
     "Name": "Constructor-1",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexGotoDoorAndOpen",
-    "Name": "Destructor",
+    "Name": "Constructor-2",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskComplexGotoDoorAndOpen",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexGotoDoorAndOpen",
     "Name": "Clone",
-    "IsReversed": false
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskComplexGotoDoorAndOpen",
+    "Name": "GetTaskType",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskComplexGotoDoorAndOpen",
+    "Name": "MakeAbortable",
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGotoDoorAndOpen",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGotoDoorAndOpen",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGotoDoorAndOpen",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexHitByGunResponse",
@@ -27067,7 +27222,7 @@
   {
     "Category": "CTaskComplexOpenPassengerDoor",
     "Name": "Clone",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexOpenPassengerDoor",
@@ -27406,6 +27561,11 @@
   },
   {
     "Category": "CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset>",
+    "Name": "SetMaxEntityDist2D",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset>",
     "Name": "Clone",
     "IsReversed": true
   },
@@ -27546,12 +27706,12 @@
   },
   {
     "Category": "CTaskComplexSignalAtPed",
-    "Name": "Constructor",
+    "Name": "Constructor-0",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexSignalAtPed",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
@@ -27567,17 +27727,17 @@
   {
     "Category": "CTaskComplexSignalAtPed",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexSignalAtPed",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexSignalAtPed",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexSitDownThenIdleThenStandUp",
@@ -28216,18 +28376,18 @@
   },
   {
     "Category": "CTaskComplexWaitForBus",
-    "Name": "Constructor",
+    "Name": "Constructor-0",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexWaitForBus",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexWaitForBus",
     "Name": "Clone",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWaitForBus",
@@ -28237,12 +28397,12 @@
   {
     "Category": "CTaskComplexWaitForBus",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWaitForBus",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWaitForBus",
@@ -28867,7 +29027,7 @@
   {
     "Category": "CTaskSimpleCarForcePedOut",
     "Name": "Clone",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleCarForcePedOut",
@@ -28882,7 +29042,7 @@
   {
     "Category": "CTaskSimpleCarForcePedOut",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleCarGetOut",
@@ -29647,7 +29807,7 @@
   {
     "Category": "CTaskSimpleFightingControl",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleFinishBrain",
@@ -29962,7 +30122,7 @@
   {
     "Category": "CTaskSimpleOnEscalator",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimplePickUpBike",
@@ -30381,12 +30541,12 @@
   },
   {
     "Category": "CTaskSimpleThrowControl",
-    "Name": "Constructor",
+    "Name": "Constructor-1",
     "IsReversed": true
   },
   {
     "Category": "CTaskSimpleThrowControl",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
@@ -30827,7 +30987,7 @@
   {
     "Category": "CTaskComplexUseMobilePhone",
     "Name": "RemovePhoneModel",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexUseMobilePhone",
@@ -30847,22 +31007,22 @@
   {
     "Category": "CTaskComplexUseMobilePhone",
     "Name": "MakeAbortable",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexUseMobilePhone",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexUseMobilePhone",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexUseMobilePhone",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleStandStill",
@@ -31102,22 +31262,22 @@
   {
     "Category": "CTaskSimpleGangDriveBy",
     "Name": "SetupStaticAnimForPlayer",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleGangDriveBy",
     "Name": "CheckIfThereNoObstaclesForFiring",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleGangDriveBy",
     "Name": "SetupStaticAnimForNPC",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleGangDriveBy",
     "Name": "BlendAnimation",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleGangDriveBy",
@@ -31128,6 +31288,11 @@
     "Category": "CTaskSimpleGangDriveBy",
     "Name": "ProcessAiming",
     "IsReversed": false
+  },
+  {
+    "Category": "CTaskSimpleGangDriveBy",
+    "Name": "DeleteAnimCB",
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleGangDriveBy",
@@ -31142,12 +31307,12 @@
   {
     "Category": "CTaskSimpleGangDriveBy",
     "Name": "MakeAbortable",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleGangDriveBy",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexObserveTrafficLightsAndAchieveHeading",
@@ -31246,12 +31411,12 @@
   },
   {
     "Category": "CTaskSimplePlayerOnFoot",
-    "Name": "Constructor",
+    "Name": "Constructor-0",
     "IsReversed": true
   },
   {
     "Category": "CTaskSimplePlayerOnFoot",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
@@ -31277,7 +31442,7 @@
   {
     "Category": "CTaskSimplePlayerOnFoot",
     "Name": "PlayerControlFighter",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimplePlayerOnFoot",
@@ -31332,22 +31497,22 @@
   {
     "Category": "CTaskComplexFollowPedFootsteps",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowPedFootsteps",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowPedFootsteps",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowPedFootsteps",
     "Name": "CreateSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGetUpAndStandStill",
@@ -31397,17 +31562,17 @@
   {
     "Category": "CTaskComplexGoPickUpEntity",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGoPickUpEntity",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGoPickUpEntity",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleDie",
@@ -31891,18 +32056,18 @@
   },
   {
     "Category": "CTaskComplexFollowLeaderInFormation",
-    "Name": "Constructor",
+    "Name": "Constructor-1",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowLeaderInFormation",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowLeaderInFormation",
     "Name": "CreateSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowLeaderInFormation",
@@ -31927,7 +32092,7 @@
   {
     "Category": "CTaskComplexFollowLeaderInFormation",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleTriggerLookAt",
@@ -31986,23 +32151,23 @@
   },
   {
     "Category": "CTaskUtilityLineUpPedWithCar",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
     "Category": "CTaskUtilityLineUpPedWithCar",
     "Name": "GetLocalPositionToOpenCarDoor",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskUtilityLineUpPedWithCar",
     "Name": "GetPositionToOpenCarDoor",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskUtilityLineUpPedWithCar",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleLand",
@@ -32281,28 +32446,28 @@
   },
   {
     "Category": "CTaskComplexPlayHandSignalAnim",
-    "Name": "Constructor",
+    "Name": "Constructor-0",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexPlayHandSignalAnim",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexPlayHandSignalAnim",
     "Name": "GetAnimIdForPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexPlayHandSignalAnim",
     "Name": "CreateSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexPlayHandSignalAnim",
     "Name": "Clone",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexPlayHandSignalAnim",
@@ -32317,12 +32482,12 @@
   {
     "Category": "CTaskComplexPlayHandSignalAnim",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexPlayHandSignalAnim",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWaitForPed",
@@ -32362,7 +32527,7 @@
   {
     "Category": "CTaskComplexWaitForPed",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexJump",
@@ -32407,27 +32572,27 @@
   {
     "Category": "CTaskComplexWanderStandard",
     "Name": "WillChat",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWanderStandard",
     "Name": "SetNextMinScanTime",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWanderStandard",
     "Name": "LookForSexyCars",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWanderStandard",
     "Name": "LookForChatPartners",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWanderStandard",
     "Name": "LookForGangMembers",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWanderStandard",
@@ -32671,6 +32836,11 @@
   },
   {
     "Category": "CTaskComplexBeInCouple",
+    "Name": "GetPartnerSide",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskComplexBeInCouple",
     "Name": "Clone",
     "IsReversed": true
   },
@@ -32687,7 +32857,7 @@
   {
     "Category": "CTaskComplexBeInCouple",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexBeInCouple",
@@ -32697,7 +32867,7 @@
   {
     "Category": "CTaskComplexBeInCouple",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexGoToPointAndStandStill",
@@ -32817,7 +32987,7 @@
   {
     "Category": "CTaskSimpleCarSetPedInAsPassenger",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexDriveFireTruck",
@@ -33091,18 +33261,18 @@
   },
   {
     "Category": "CTaskComplexEnterCarAsPassengerWait",
-    "Name": "Constructor",
+    "Name": "Constructor-0",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexEnterCarAsPassengerWait",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexEnterCarAsPassengerWait",
     "Name": "CreateSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexEnterCarAsPassengerWait",
@@ -33117,17 +33287,17 @@
   {
     "Category": "CTaskComplexEnterCarAsPassengerWait",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexEnterCarAsPassengerWait",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexEnterCarAsPassengerWait",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleNone",
@@ -33162,7 +33332,12 @@
   {
     "Category": "CTaskComplexKillPedOnFoot",
     "Name": "CreateSubTask",
-    "IsReversed": false
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskComplexKillPedOnFoot",
+    "Name": "SayAttackGang",
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexKillPedOnFoot",
@@ -33177,22 +33352,22 @@
   {
     "Category": "CTaskComplexKillPedOnFoot",
     "Name": "MakeAbortable",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexKillPedOnFoot",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexKillPedOnFoot",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexKillPedOnFoot",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleThrowProjectile",
@@ -33342,12 +33517,12 @@
   {
     "Category": "CTaskComplexCarDriveWander",
     "Name": "SetUpCar",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexCarDriveWander",
     "Name": "CreateSubTaskCannotGetInCar",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleStealthKill",
@@ -33462,7 +33637,7 @@
   {
     "Category": "CTaskComplexWanderCriminal",
     "Name": "LookForCarsToSteal",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWanderCriminal",
@@ -33477,7 +33652,7 @@
   {
     "Category": "CTaskComplexWanderCriminal",
     "Name": "ScanForStuff",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWanderProstitute",
@@ -33502,7 +33677,7 @@
   {
     "Category": "CTaskComplexWanderProstitute",
     "Name": "ScanForStuff",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexPartnerGreet",
@@ -33541,12 +33716,12 @@
   },
   {
     "Category": "CTaskComplexWalkRoundCar",
-    "Name": "Constructor",
+    "Name": "Constructor-1",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexWalkRoundCar",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
@@ -33562,7 +33737,7 @@
   {
     "Category": "CTaskComplexWalkRoundCar",
     "Name": "ComputeRouteRoundSmallCar",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWalkRoundCar",
@@ -33572,7 +33747,7 @@
   {
     "Category": "CTaskComplexWalkRoundCar",
     "Name": "ComputeRouteRoundBigCar",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWalkRoundCar",
@@ -33597,12 +33772,12 @@
   {
     "Category": "CTaskComplexWalkRoundCar",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexWalkRoundCar",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexMedicTreatInjuredPed",
@@ -33746,13 +33921,13 @@
   },
   {
     "Category": "CTaskComplexKillPedFromBoat",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
     "Category": "CTaskComplexKillPedFromBoat",
     "Name": "Clone",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexKillPedFromBoat",
@@ -33762,17 +33937,17 @@
   {
     "Category": "CTaskComplexKillPedFromBoat",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexKillPedFromBoat",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexKillPedFromBoat",
     "Name": "ControlSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexLeaveCar",
@@ -34662,12 +34837,12 @@
   {
     "Category": "CTaskComplexDriveToPoint",
     "Name": "IsTargetBlocked-Any",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexDriveToPoint",
     "Name": "IsTargetBlocked-Array",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexDriveToPoint",
@@ -34692,7 +34867,7 @@
   {
     "Category": "CTaskComplexDriveToPoint",
     "Name": "Drive",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskSimpleSlideToCoord",
@@ -34706,7 +34881,7 @@
   },
   {
     "Category": "CTaskSimpleSlideToCoord",
-    "Name": "Destructor",
+    "Name": "Desructor",
     "IsReversed": true
   },
   {
@@ -34727,7 +34902,7 @@
   {
     "Category": "CTaskSimpleSlideToCoord",
     "Name": "ProcessPed",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexPartnerDeal",
@@ -34983,56 +35158,6 @@
     "Category": "CEntitySeekPosCalculatorFixedPos",
     "Name": "ComputeEntitySeekPos",
     "IsReversed": true
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "Init",
-    "IsReversed": false
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "GetIndexOfScriptBrainWithThisName",
-    "IsReversed": true
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "HasAttractorScriptBrainWithThisNameLoaded",
-    "IsReversed": true
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "StartNewStreamedScriptBrain",
-    "IsReversed": false
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "StartAttractorScriptBrainWithThisName",
-    "IsReversed": true
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "StartOrRequestNewStreamedScriptBrain",
-    "IsReversed": false
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "IsObjectWithinBrainActivationRange",
-    "IsReversed": false
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "CheckIfNewEntityNeedsScript",
-    "IsReversed": false
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded",
-    "IsReversed": false
-  },
-  {
-    "Category": "CScriptsForBrains",
-    "Name": "RequestAttractorScriptBrainWithThisName",
-    "IsReversed": false
   },
   {
     "Category": "CTaskComplexChat",
@@ -35587,7 +35712,7 @@
   {
     "Category": "RpAnimBlend",
     "Name": "RpAnimBlendClumpUpdateAnimations",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "RpAnimBlend",
@@ -35742,6 +35867,11 @@
   {
     "Category": "CDecision",
     "Name": "From",
+    "IsReversed": true
+  },
+  {
+    "Category": "CDecision",
+    "Name": "HasResponse",
     "IsReversed": true
   },
   {
@@ -38222,7 +38352,7 @@
   {
     "Category": "CAEFrontendAudioEntity",
     "Name": "AddAudioEvent",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEFrontendAudioEntity",
@@ -38837,7 +38967,7 @@
   {
     "Category": "CAEPoliceScannerAudioEntity",
     "Name": "AddAudioEvent",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEPoliceScannerAudioEntity",
@@ -38847,7 +38977,7 @@
   {
     "Category": "CAEPoliceScannerAudioEntity",
     "Name": "LoadSlots",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEPoliceScannerAudioEntity",
@@ -38872,7 +39002,7 @@
   {
     "Category": "CAEPoliceScannerAudioEntity",
     "Name": "PlayLoadedDialogue",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEPoliceScannerAudioEntity",
@@ -38897,7 +39027,7 @@
   {
     "Category": "CAEPoliceScannerAudioEntity",
     "Name": "Service",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEScriptAudioEntity",
@@ -38977,7 +39107,7 @@
   {
     "Category": "CAEScriptAudioEntity",
     "Name": "ProcessMissionAudioEvent",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEScriptAudioEntity",
@@ -38992,7 +39122,7 @@
   {
     "Category": "CAEScriptAudioEntity",
     "Name": "UpdateParameters",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAETwinLoopSoundEntity",
@@ -39497,12 +39627,12 @@
   {
     "Category": "CAEVehicleAudioEntity",
     "Name": "ProcessDummyBicycle",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEVehicleAudioEntity",
     "Name": "ProcessPlayerBicycle",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEVehicleAudioEntity",
@@ -39517,7 +39647,7 @@
   {
     "Category": "CAEVehicleAudioEntity",
     "Name": "ProcessDummyHovercraft",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAEVehicleAudioEntity",
@@ -40737,7 +40867,7 @@
   {
     "Category": "CAERadioTrackManager",
     "Name": "TrackRadioStation",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAERadioTrackManager",
@@ -40747,12 +40877,12 @@
   {
     "Category": "CAERadioTrackManager",
     "Name": "CheckForTrackConcatenation",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAERadioTrackManager",
     "Name": "QueueUpTracksForStation",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAERadioTrackManager",
@@ -40832,7 +40962,7 @@
   {
     "Category": "CAERadioTrackManager",
     "Name": "StopRadio",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CAERadioTrackManager",
@@ -42116,7 +42246,7 @@
   },
   {
     "Category": "CQuadBike",
-    "Name": "Constructor",
+    "Name": "Constructor-1",
     "IsReversed": true
   },
   {
@@ -42142,7 +42272,7 @@
   {
     "Category": "CQuadBike",
     "Name": "ProcessControl",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CQuadBike",
@@ -42871,6 +43001,11 @@
   },
   {
     "Category": "CVehicle",
+    "Name": "AddReplacementUpgrade",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
     "Name": "RemoveReplacementUpgrade",
     "IsReversed": true
   },
@@ -43086,6 +43221,16 @@
   },
   {
     "Category": "CVehicle",
+    "Name": "RemoveVehicleUpgrade",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
+    "Name": "AddUpgrade",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
     "Name": "UpdateTrailerLink",
     "IsReversed": true
   },
@@ -43156,6 +43301,11 @@
   },
   {
     "Category": "CVehicle",
+    "Name": "AddVehicleUpgrade",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
     "Name": "SetupUpgradesAfterLoad",
     "IsReversed": true
   },
@@ -43177,12 +43327,12 @@
   {
     "Category": "CVehicle",
     "Name": "FireFixedMachineGuns",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CVehicle",
     "Name": "DoDriveByShootings",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CVehicle",
@@ -43221,13 +43371,33 @@
   },
   {
     "Category": "CVehicle",
+    "Name": "SetCompAlphaCB",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
+    "Name": "IsValidModForVehicle",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
     "Name": "IsVehiclePointerValid",
     "IsReversed": true
   },
   {
     "Category": "CVehicle",
+    "Name": "RemoveUpgradeCB",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
+    "Name": "FindUpgradeCB",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
     "Name": "RemoveObjectsCB-Object",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CVehicle",
@@ -43237,6 +43407,11 @@
   {
     "Category": "CVehicle",
     "Name": "CopyObjectsCB",
+    "IsReversed": true
+  },
+  {
+    "Category": "CVehicle",
+    "Name": "FindReplacementUpgradeCB",
     "IsReversed": true
   },
   {
@@ -43810,6 +43985,76 @@
     "IsReversed": true
   },
   {
+    "Category": "CScriptsForBrains",
+    "Name": "Init",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "SwitchAllObjectBrainsWithThisID",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "AddNewScriptBrain",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "AddNewStreamedScriptBrainForCodeUse",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "GetIndexOfScriptBrainWithThisName",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "RequestAttractorScriptBrainWithThisName",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "MarkAttractorScriptBrainWithThisNameAsNoLongerNeeded",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "HasAttractorScriptBrainWithThisNameLoaded",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "StartNewStreamedScriptBrain",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "StartAttractorScriptBrainWithThisName",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "IsObjectWithinBrainActivationRange",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "StartOrRequestNewStreamedScriptBrain",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "StartOrRequestNewStreamedScriptBrainWithThisName",
+    "IsReversed": true
+  },
+  {
+    "Category": "CScriptsForBrains",
+    "Name": "CheckIfNewEntityNeedsScript",
+    "IsReversed": true
+  },
+  {
     "Category": "CRunningScript",
     "Name": "Init",
     "IsReversed": true
@@ -44297,7 +44542,7 @@
   {
     "Category": "CTheScripts",
     "Name": "ScriptDebugCircle2D",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTheScripts",

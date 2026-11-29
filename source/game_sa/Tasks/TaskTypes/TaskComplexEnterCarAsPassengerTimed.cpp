@@ -21,11 +21,12 @@ void CTaskComplexEnterCarAsPassengerTimed::InjectHooks() {
 }
 
 // 0x63B030
-CTaskComplexEnterCarAsPassengerTimed::CTaskComplexEnterCarAsPassengerTimed(CVehicle* vehicle, uint32 targetSeat, uint32 timeMs, bool bCarryOnAfterFallingOff) :
+CTaskComplexEnterCarAsPassengerTimed::CTaskComplexEnterCarAsPassengerTimed(CVehicle* vehicle, uint32 targetSeat, uint32 timeMs, bool bCarryOnAfterFallingOff, eMoveState moveState) :
     m_TargetCar{ vehicle },
     m_TargetSeat{ targetSeat },
     m_Time{ timeMs },
-    m_ShouldCarryOnAfterFallingOff{ bCarryOnAfterFallingOff }
+    m_ShouldCarryOnAfterFallingOff{ bCarryOnAfterFallingOff },
+    m_MoveState{ moveState }
 {   
 }
 
@@ -65,7 +66,7 @@ CTask* CTaskComplexEnterCarAsPassengerTimed::CreateFirstSubTask(CPed* ped) {
         return nullptr;
     }
 
-    m_Timer.Start(m_Time);
+    m_Timer.StartIfInterval(m_Time);
 
     const auto tEnterCar = new CTaskComplexEnterCarAsPassenger{m_TargetCar, (int32)(m_TargetSeat), m_ShouldCarryOnAfterFallingOff};
     tEnterCar->SetMoveState(m_MoveState);
@@ -81,7 +82,7 @@ CTask* CTaskComplexEnterCarAsPassengerTimed::ControlSubTask(CPed* ped) {
         if (m_pSubTask->MakeAbortable(ped)) {
             if (!ped->bInVehicle) {
                 if (   m_TargetSeat == 0 && m_TargetCar->m_nNumPassengers < m_TargetCar->m_nMaxPassengers
-                    || !m_TargetCar->GetPassengers()[CCarEnterExit::ComputePassengerIndexFromCarDoor(m_TargetCar, m_TargetSeat)]
+                    || !CCarEnterExit::GetPassengerAtCarDoor(m_TargetCar, m_TargetSeat)
                 ) {
                     return new CTaskSimpleCarSetPedInAsPassenger{m_TargetCar, (eTargetDoor)m_TargetSeat, true};
                 }

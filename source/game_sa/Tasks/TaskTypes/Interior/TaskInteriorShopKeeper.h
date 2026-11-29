@@ -23,6 +23,7 @@ public:
     CTask*    CreateFirstSubTask(CPed* ped) override;
     CTask*    ControlSubTask(CPed* ped) override;
 
+    void SetStartServeAnim() { m_bStartServeAnim = true; } // NOTSA
 
 private: // Wrappers for hooks
     // 0x675660
