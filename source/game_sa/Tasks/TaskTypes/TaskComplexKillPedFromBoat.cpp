@@ -8,49 +8,80 @@ CTaskComplexKillPedFromBoat::CTaskComplexKillPedFromBoat(CPed* targetPed) :
     m_TargetPed{ targetPed } {
 }
 
-// NOTSA
+// NOTSA (For 0x6238A0)
 CTaskComplexKillPedFromBoat::CTaskComplexKillPedFromBoat(const CTaskComplexKillPedFromBoat& o) :
     CTaskComplexKillPedFromBoat{ o.m_TargetPed } {
 }
 
 // 0x622890
 CTask* CTaskComplexKillPedFromBoat::CreateNextSubTask(CPed* ped) {
-    return new CTaskSimpleStandStill{ 0, true };
+    return CreateSubTask(TASK_SIMPLE_STAND_STILL, ped);
 }
 
 // 0x622900
 CTask* CTaskComplexKillPedFromBoat::CreateFirstSubTask(CPed* ped) {
     ped->SetStayInSamePlace(true);
-    return new CTaskSimpleStandStill{ 0, true };
+    return CreateSubTask(TASK_SIMPLE_STAND_STILL, ped);
 }
 
 // 0x622980
 CTask* CTaskComplexKillPedFromBoat::ControlSubTask(CPed* ped) {
-    const bool isCopChasingPlayer = ped->IsCop() && m_TargetPed && m_TargetPed->IsPlayer();
-    switch (const auto tt = m_pSubTask->GetTaskType()) {
-    case TASK_SIMPLE_STAND_STILL: { // 0x622AB8
-        if (isCopChasingPlayer && FindPlayerWanted()->GetWantedLevel() != eWantedLevel::WANTED_CLEAN && m_pSubTask->MakeAbortable(ped, ABORT_PRIORITY_URGENT, nullptr)) {
-            return new CTaskComplexKillPedOnFoot{ m_TargetPed };
+    // Only cops care about the player in their boat
+    const auto IsCopTargetingPlayer = [&] {
+        return ped->m_nPedType == PED_TYPE_COP && m_TargetPed && m_TargetPed->IsPlayer();
+    };
+    const auto IsPlayerWanted = [] {
+        return FindPlayerWanted()->GetWantedLevel() != eWantedLevel::WANTED_CLEAN;
+    };
+    const auto Say = [ped](eGlobalSpeechContext ctx) {
+        AudioEngine.SayPedless(AE_SPEECH_PED, ctx, ped, 0, 1.f, false, false, false);
+    };
+
+    switch (const auto subtt = m_pSubTask->GetTaskType()) {
+    case TASK_SIMPLE_STAND_STILL: { // 0x622AB8 - Waiting in the boat, go after the player as soon as they become wanted
+        if (!IsCopTargetingPlayer() || !IsPlayerWanted()) {
+            break;
         }
-        return m_pSubTask;
+        if (!m_pSubTask->MakeAbortable(ped, ABORT_PRIORITY_URGENT, nullptr)) {
+            break;
+        }
+        return CreateSubTask(TASK_COMPLEX_KILL_PED_ON_FOOT, ped);
     }
     case TASK_COMPLEX_KILL_PED_ON_FOOT: { // 0x6229BA
-        if (isCopChasingPlayer) {
-            if (const auto* const veh = m_TargetPed->GetVehicleIfInOne()) {
-                if (veh->m_vehicleAudio.m_AuSettings.VehicleAudioType == AE_BOAT) { // 0x6229F5
-                    AudioEngine.SayPedless(AE_SPEECH_PED, CTX_GLOBAL_POLICE_BOAT, ped, 0, 1.f, false, false, false);
+        if (IsCopTargetingPlayer()) {
+            if (m_TargetPed->IsInVehicle()) {
+                if (m_TargetPed->m_pVehicle->m_vehicleAudio.m_AuSettings.VehicleAudioType == AE_BOAT) {
+                    Say(CTX_GLOBAL_POLICE_BOAT);
                 }
-            } else if (m_TargetPed->physicalFlags.bSubmergedInWater) { // 0x622A13
-                AudioEngine.SayPedless(AE_SPEECH_PED, CTX_GLOBAL_POLICE_OVERBOARD, ped, 0, 1.f, false, false, false);
+            } else if (m_TargetPed->physicalFlags.bSubmergedInWater) {
+                Say(CTX_GLOBAL_POLICE_OVERBOARD);
             }
         }
-        if (isCopChasingPlayer && FindPlayerWanted()->GetWantedLevel() == eWantedLevel::WANTED_CLEAN && m_pSubTask->MakeAbortable(ped, ABORT_PRIORITY_URGENT, nullptr)) { // 0x622A37
-            return new CTaskSimpleStandStill{ 0, true };
+
+        // 0x622A37 - Player is no longer wanted, go back to waiting
+        if (!IsCopTargetingPlayer() || IsPlayerWanted()) {
+            break;
         }
-        return m_pSubTask;
+        if (!m_pSubTask->MakeAbortable(ped, ABORT_PRIORITY_URGENT, nullptr)) {
+            break;
+        }
+        return CreateSubTask(TASK_SIMPLE_STAND_STILL, ped);
     }
     default:
-        NOTSA_UNREACHABLE_CASE(tt);
+        NOTSA_UNREACHABLE_CASE(subtt);
+    }
+    return m_pSubTask;
+}
+
+// notsa
+CTask* CTaskComplexKillPedFromBoat::CreateSubTask(eTaskType taskType, CPed* ped) {
+    switch (taskType) {
+    case TASK_SIMPLE_STAND_STILL:
+        return new CTaskSimpleStandStill{ 0, true };
+    case TASK_COMPLEX_KILL_PED_ON_FOOT:
+        return new CTaskComplexKillPedOnFoot{ m_TargetPed };
+    default:
+        NOTSA_UNREACHABLE_CASE(taskType);
     }
 }
 

@@ -1,15 +1,14 @@
 #pragma once
 
 #include "TaskComplex.h"
-#include <extensions/EntityRef.hpp>
+#include "Ped.h"
 
-class CPed;
 
 class NOTSA_EXPORT_VTABLE CTaskComplexKillPedFromBoat : public CTaskComplex {
 public:
     static constexpr auto Type = eTaskType::TASK_KILL_PED_FROM_BOAT;
 
-    explicit CTaskComplexKillPedFromBoat(CPed* targetPed);
+    CTaskComplexKillPedFromBoat(CPed* targetPed);
     CTaskComplexKillPedFromBoat(const CTaskComplexKillPedFromBoat&);
     ~CTaskComplexKillPedFromBoat() override = default; // 0x622830
 
@@ -19,9 +18,13 @@ public:
     CTask*    CreateFirstSubTask(CPed* ped) override;
     CTask*    ControlSubTask(CPed* ped) override;
 
+private:
+    CTask* CreateSubTask(eTaskType taskType, CPed* ped);
+
+public:
     static void InjectHooks();
 
 private:
-    notsa::EntityRef<CPed> m_TargetPed{};
+    CPed::Ref m_TargetPed{};
 };
 VALIDATE_SIZE(CTaskComplexKillPedFromBoat, 0x10);
