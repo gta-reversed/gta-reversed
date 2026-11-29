@@ -503,21 +503,11 @@ void CEventHandler::ResetResponse() {
 
 // 0x4C3790
 void CEventHandler::Flush() {
-    delete m_PhysicalResponseTask;
-    m_PhysicalResponseTask = nullptr;
-
-    delete m_EventResponseTask;
-    m_EventResponseTask = nullptr;
-
-    delete m_AttackTask;
-    m_AttackTask = nullptr;
-
-    delete m_SayTask;
-    m_SayTask = nullptr;
-
-    delete m_PartialAnimTask;
-    m_PartialAnimTask = nullptr;
-
+    delete std::exchange(m_PhysicalResponseTask, nullptr);
+    delete std::exchange(m_EventResponseTask, nullptr);
+    delete std::exchange(m_AttackTask, nullptr);
+    delete std::exchange(m_SayTask, nullptr);
+    delete std::exchange(m_PartialAnimTask, nullptr);
     m_History.Flush();
 }
 
