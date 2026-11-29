@@ -69,7 +69,7 @@ CTask* CTaskComplexUseClosestFreeScriptedAttractor::CreateFirstSubTask(CPed* ped
     if (!fx) {
         return nullptr;
     }
-    g_InterestingEvents.Add(CInterestingEvents::INTERESTING_EVENT_3, ped);
+    g_InterestingEvents.Add(TInterestingEvent::EType::PED_USING_ATTRACTOR, ped);
     switch (m_MoveState) {
     case PEDMOVE_RUN: // 0x6395D4
         return new CTaskComplexUseEffectRunning{ fx, nullptr };

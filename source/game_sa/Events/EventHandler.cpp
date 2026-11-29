@@ -1537,7 +1537,7 @@ void CEventHandler::ComputeKnockOffBikeResponse(CEvent* e, CTask* tactive, CTask
         return;
     }
 
-    g_InterestingEvents.Add(CInterestingEvents::INTERESTING_EVENT_16, m_Ped);
+    g_InterestingEvents.Add(TInterestingEvent::EType::PED_KNOCKED_OFF_BIKE, m_Ped);
 
     if (!knockOffEvent->SetPedSafePosition(m_Ped)) { // 0x4BA765
         if (m_Ped->bInVehicle) {
