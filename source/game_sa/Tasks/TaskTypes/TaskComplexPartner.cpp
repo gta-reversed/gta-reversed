@@ -164,10 +164,14 @@ CTask * CTaskComplexPartner::CreateNextSubTask(CPed * ped) {
         if (!m_makePedAlwaysFacePartner) {
             if ((ePartnerState)GetPartnerState() >= ePartnerState::FINE_TUNING) {
                 // Make sure the ped wanders off the way it's facing after this
-                auto* const tWander =notsa::dyn_cast_if_present<CTaskComplexWander>(ped->GetTaskManager().GetTaskPrimary(TASK_PRIMARY_DEFAULT));
+                auto* const tWander = notsa::dyn_cast_if_present<CTaskComplexWander>(ped->GetTaskManager().GetTaskPrimary(TASK_PRIMARY_DEFAULT));
                 if (tWander && tWander->GetWanderType() == WANDER_TYPE_STANDARD) {
                     const auto& fwd    = ped->GetForward();
-                    auto*       wander = new CTaskComplexWanderStandard{ PEDMOVE_WALK, (uint8)CVector2D{ -fwd.x, -fwd.y }.NodeHeading(), true };
+                    auto*       wander = new CTaskComplexWanderStandard{
+                        PEDMOVE_WALK,
+                        (uint8)CVector2D{ -fwd.x, -fwd.y }.NodeHeading(),
+                        true
+                    };
                     wander->SetMinNextScanTime(CTimer::GetTimeInMS() + 100'000);
                     ped->GetTaskManager().SetTask(wander, TASK_PRIMARY_DEFAULT);
                 }
