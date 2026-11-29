@@ -3,10 +3,6 @@
 #include "Birds.h"
 #include "Clouds.h"
 
-bool& CBirds::bHasBirdBeenShot = *(bool*)0xC6A8A0;
-uint32& CBirds::uiNumberOfBirds = *(uint32*)0xC6A8A4;
-CVector& CBirds::vecBirdShotAt = *(CVector*)0xC6AA48;
-
 /*
 These spawn in a formation like this:
     4           5
@@ -14,15 +10,15 @@ These spawn in a formation like this:
           2
        6           3
 */
-float CBirds::faCreationCoorsX[6] = { 0.0f, -1.0f, 2.0f, -3.0f, 1.0f, -2.0f }; // 0x8D5250
-float CBirds::faCreationCoorsY[6] = { 0.0f, -1.0f, -2.0f, 1.0f, 1.0f, -2.0f }; // 0x8D5268
-float CBirds::faCreationCoorsZ[6] = { 0.0f, 0.5f, 1.0f, 0.7f, 2.0f, 1.2f };    // 0x8D5280
+std::array<float, 6> CBirds::faCreationCoorsX = { 0.0f, -1.0f, 2.0f, -3.0f, 1.0f, -2.0f }; // 0x8D5250
+std::array<float, 6> CBirds::faCreationCoorsY = { 0.0f, -1.0f, -2.0f, 1.0f, 1.0f, -2.0f }; // 0x8D5268
+std::array<float, 6> CBirds::faCreationCoorsZ = { 0.0f, 0.5f, 1.0f, 0.7f, 2.0f, 1.2f };    // 0x8D5280
 
-float CBirds::faRenderCoorsU[8] = { 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.5f }; // 0x8D52B8
-float CBirds::faRenderCoorsV[8] = { 0.5f, 0.5f, 0.75f, 0.75f, 1.0f, 1.0f, 1.0f, 0.5f }; // 0x8D5298
-float CBirds::faRenderPosY[8] = { 0.25f, -0.25f, 0.25f, -0.25f, 0.0f, -0.25f, -0.35f, -0.35f }; // 0x8D52D8;
+std::array<float, 8> CBirds::faRenderCoorsU = { 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.5f }; // 0x8D52B8
+std::array<float, 8> CBirds::faRenderCoorsV = { 0.5f, 0.5f, 0.75f, 0.75f, 1.0f, 1.0f, 1.0f, 0.5f }; // 0x8D5298
+std::array<float, 8> CBirds::faRenderPosY = { 0.25f, -0.25f, 0.25f, -0.25f, 0.0f, -0.25f, -0.35f, -0.35f }; // 0x8D52D8;
 
-uint32 CBirds::auRenderIndices[30] = { 0, 3, 1, 0, 2, 3, 2, 4, 5, 2, 5, 3, 0, 1, 3, 0, 3, 2, 2, 5, 4, 2, 3, 5, 0, 6, 7, 0, 7, 6 }; // 0x8D52F8
+std::array<uint32, 30> CBirds::auRenderIndices = { 0, 3, 1, 0, 2, 3, 2, 4, 5, 2, 5, 3, 0, 1, 3, 0, 3, 2, 2, 5, 4, 2, 3, 5, 0, 6, 7, 0, 7, 6 }; // 0x8D52F8
 
 void CBirds::InjectHooks() {
     RH_ScopedClass(CBirds);
@@ -75,8 +71,7 @@ void CBirds::CreateNumberOfBirds(CVector vecStartPos, CVector vecTargetPos, int3
         auto& bird = aBirds[iFreeBirdIndex];
         bird.m_vecPosn = vecStartPos;
 
-        auto vecBirdDirection = vecTargetPos - bird.m_vecPosn;
-        vecBirdDirection.Normalise();
+        const auto vecBirdDirection = (vecTargetPos - bird.m_vecPosn).Normalized();
         auto vecCheckPos = bird.m_vecPosn + (vecBirdDirection * fMaxDistance * 2.4F);
         if (bCheckObstacles && !CWorld::GetIsLineOfSightClear(bird.m_vecPosn, vecCheckPos, true, false, false, false, false, false, false))
             continue;
@@ -146,7 +141,7 @@ void CBirds::Shutdown() {
 void CBirds::Update() {
     ZoneScoped;
 
-    const auto& vecCamPos = TheCamera.GetPosition();
+    const auto& camPosn = TheCamera.GetPosition();
 
     if (!CGame::currArea
         && uiNumberOfBirds < std::size(aBirds)
@@ -181,36 +176,31 @@ void CBirds::Update() {
                 }
             }();
 
-            if (fFlightHeight > 5.0F) {
-                float fBirdSpawnZ = fFlightHeight + vecCamPos.z;
+            const float fBirdSpawnZ = fFlightHeight + camPosn.z;
+            if (fBirdSpawnZ > 5.0F) {
                 float fSpawnAngleCamRelative;
 
                 if (CGeneral::GetRandomNumber() % 2)
                     fSpawnAngleCamRelative = (float)(uint8)(CGeneral::GetRandomNumber() % 256) * 0.024531251F; // [0 : 255] mapped to [0 : 2π]
                 else {
-                    auto vecForward = TheCamera.m_mCameraMatrix.GetForward();
-                    vecForward.z = 0.0F;
-                    if (vecForward.x == 0.0F)
-                        vecForward.x = 0.01F;
-
-                    vecForward.Normalise();
+                    const auto cameraForward = TheCamera.m_mCameraMatrix.GetForward();
+                    const auto vecForward = CVector{ cameraForward.x == 0.0F ? 0.01F : cameraForward.x, cameraForward.y, 0.0F }.Normalized();
                     uint8 cRand = (uint8)(CGeneral::GetRandomNumber() % 256) - 128;
                     fSpawnAngleCamRelative = ((float)cRand) / 256.0F + std::atan2(vecForward.x, vecForward.y); // [0 : 1] + atan2(...)
                 }
 
                 auto vecBirdSpawnPos = CVector(
-                    std::sin(fSpawnAngleCamRelative) * fSpawnDistance + vecCamPos.x,
-                    std::cos(fSpawnAngleCamRelative) * fSpawnDistance + vecCamPos.y,
+                    std::sin(fSpawnAngleCamRelative) * fSpawnDistance + camPosn.x,
+                    std::cos(fSpawnAngleCamRelative) * fSpawnDistance + camPosn.y,
                     fBirdSpawnZ
                 );
 
                 float fWaterLevel;
                 if (!CWaterLevel::GetWaterLevelNoWaves(vecBirdSpawnPos, &fWaterLevel, nullptr, nullptr) || fWaterLevel + 4.0F < fBirdSpawnZ) {
-                    auto vecForward = TheCamera.m_mCameraMatrix.GetForward();
-                    vecForward.z = 0.0F;
-                    vecForward.Normalise();
+                    const auto cameraForward = TheCamera.m_mCameraMatrix.GetForward();
+                    const auto vecForward = CVector{ cameraForward.x, cameraForward.y, 0.0F }.Normalized();
 
-                    auto vecFlightTargetPos = vecCamPos + (vecForward * 8.0F);
+                    auto vecFlightTargetPos = camPosn + (vecForward * 8.0F);
                     vecFlightTargetPos.z = fBirdSpawnZ;
 
                     CreateNumberOfBirds(vecBirdSpawnPos, vecFlightTargetPos, iNumBirdsToCreate, biome, true);
@@ -221,7 +211,7 @@ void CBirds::Update() {
 
     auto iBirdIndex = CTimer::GetFrameCounter() % std::size(aBirds);
     auto& checkedBird = aBirds[iBirdIndex];
-    if (checkedBird.m_bCreated && DistanceBetweenPoints2D(vecCamPos, checkedBird.m_vecPosn) > checkedBird.m_fMaxBirdDistance)
+    if (checkedBird.m_bCreated && DistanceBetweenPoints2D(camPosn, checkedBird.m_vecPosn) > checkedBird.m_fMaxBirdDistance)
     {
         checkedBird.m_bCreated = false;
         uiNumberOfBirds--;

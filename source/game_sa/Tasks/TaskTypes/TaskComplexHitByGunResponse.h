@@ -9,7 +9,7 @@ class CEvent;
 
 class NOTSA_EXPORT_VTABLE CTaskComplexHitByGunResponse : public CTaskComplex {
 public:
-    notsa::WEnumS32<eDirection> m_HitSide{};
+    eDirectionS32 m_HitSide{};
 
 public:
     static constexpr auto Type = eTaskType::TASK_COMPLEX_HIT_BY_GUN_RESPONSE;
@@ -25,6 +25,7 @@ public:
     CTask*    CreateNextSubTask(CPed* ped) override { return nullptr; }
     CTask*    CreateFirstSubTask(CPed* ped) override;
     CTask*    ControlSubTask(CPed* ped) override { return m_pSubTask; }
+    bool      MakeAbortable(CPed* ped, eAbortPriority priority = ABORT_PRIORITY_URGENT, const CEvent* event = nullptr) override;
 
 private: // Wrappers for hooks
     // 0x631DD0

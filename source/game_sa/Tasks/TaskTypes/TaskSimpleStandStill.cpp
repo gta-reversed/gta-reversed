@@ -32,30 +32,30 @@ bool CTaskSimpleStandStill::MakeAbortable(CPed* ped, eAbortPriority priority, co
 
 // 0x62F370
 bool CTaskSimpleStandStill::ProcessPed(CPed* ped) {
-    if (!m_timer.m_bStarted && m_timer.Start(m_nTime)) {
+    if (!m_timer.m_bStarted && m_timer.StartIfInterval(m_nTime)) {
         if (!ped->bInVehicle) {
             ped->SetMoveState(PEDMOVE_STILL);
             ped->m_nSwimmingMoveState = PEDMOVE_STILL;
-            if (!ped->bIsDucking || !ped->m_pIntelligence->GetTaskDuck(false)) {
-                CAnimManager::BlendAnimation(ped->m_pRwClump, ped->m_nAnimGroup, ANIM_ID_IDLE, m_fBlendData);
+            if (!ped->bIsDucking || !ped->GetIntelligence()->GetTaskDuck(false)) {
+                CAnimManager::BlendAnimation(ped->GetRpClump(), ped->m_nAnimGroup, ANIM_ID_IDLE, m_fBlendData);
             } else {
-                CTaskSimpleDuck* pDuckTask = ped->m_pIntelligence->GetTaskDuck(false);
+                CTaskSimpleDuck* pDuckTask = ped->GetIntelligence()->GetTaskDuck(false);
                 pDuckTask->ControlDuckMove();
             }
-            if (ped->m_pPlayerData)
-                ped->m_pPlayerData->m_fMoveBlendRatio = 0.0f;
+            if (ped->GetPlayerData())
+                ped->GetPlayerData()->m_fMoveBlendRatio = 0.0f;
         }
     }
 
-    if (ped->bIsDucking && ped->m_pIntelligence->GetTaskDuck(false)) {
-        CTaskSimpleDuck* pDuckTask = ped->m_pIntelligence->GetTaskDuck(false);
+    if (ped->bIsDucking && ped->GetIntelligence()->GetTaskDuck(false)) {
+        CTaskSimpleDuck* pDuckTask = ped->GetIntelligence()->GetTaskDuck(false);
         pDuckTask->ControlDuckMove();
     } else {
         ped->SetMoveState(PEDMOVE_STILL);
     }
 
     if (m_bUseAnimIdleStance) {
-        auto pIdleAnimAssoc = RpAnimBlendClumpGetAssociation(ped->m_pRwClump, ANIM_ID_IDLE);
+        auto pIdleAnimAssoc = RpAnimBlendClumpGetAssociation(ped->GetRpClump(), ANIM_ID_IDLE);
         if (pIdleAnimAssoc && pIdleAnimAssoc->m_BlendAmount > 0.99f)
             return true;
     }

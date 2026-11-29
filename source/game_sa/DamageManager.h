@@ -8,6 +8,7 @@
 
 #include "eCarWheel.h"
 #include "eCarNodes.h"
+#include "extensions/WEnum.hpp"
 
 class CAutomobile;
 
@@ -24,13 +25,14 @@ enum eDamageState : int8 {
 // TODO: Seems like these are the damage states for doors only.
 //       Panel's seems to be different, more like: DAMSTATE_OK, DAMSTATE_DAMAGED, DAMSTATE_MISSING
 // TODO(yukani): change prefix to something else?
-enum ePanelDamageState : uint8 {
-    DAMSTATE_OK             = 0, // Closed
-    DAMSTATE_OPENED         = 1, // Open
-    DAMSTATE_DAMAGED        = 2, // Closed
-    DAMSTATE_OPENED_DAMAGED = 3, // Open
-    DAMSTATE_NOTPRESENT     = 4  // Missing
+enum ePanelDamageState : uint32 {
+    DAMSTATE_OK             = 0, // Closed, DT_DOOR_INTACT 
+    DAMSTATE_OPENED         = 1, // Open, DT_DOOR_SWINGING_FREE
+    DAMSTATE_DAMAGED        = 2, // Closed, DT_DOOR_BASHED
+    DAMSTATE_OPENED_DAMAGED = 3, // Open, DT_DOOR_BASHED_AND_SWINGING_FREE
+    DAMSTATE_NOTPRESENT     = 4  // Missing, DT_DOOR_MISSING
 };
+NOTSA_WENUM_DEFS_FOR(ePanelDamageState);
 
 // original name
 enum tComponent : uint8 {
@@ -45,6 +47,8 @@ enum tComponent : uint8 {
     COMPONENT_DOOR_RF    = 8,
     COMPONENT_DOOR_LR    = 9,
     COMPONENT_DOOR_RR    = 10,
+
+    // ----- CT_PANEL_
     COMPONENT_WING_LF    = 11,
     COMPONENT_WING_RF    = 12,
     COMPONENT_WING_LR    = 13,
@@ -52,6 +56,7 @@ enum tComponent : uint8 {
     COMPONENT_WINDSCREEN = 15,
     COMPONENT_BUMP_FRONT = 16,
     COMPONENT_BUMP_REAR  = 17,
+    // -----
 
     MAX_COMPONENTS = COMPONENT_BUMP_REAR /* cause it starts at 1, not 0 */
 };
@@ -69,13 +74,14 @@ enum tComponentGroup : uint8 {
     MAX_COMGROUPS
 };
 
-enum eCarWheelStatus : uint8  {
+enum eCarWheelStatus : uint32 {
     WHEEL_STATUS_OK = 0,
     WHEEL_STATUS_BURST,
     WHEEL_STATUS_MISSING,
     WHEEL_STATUS_3,
     WHEEL_STATUS_4
 };
+NOTSA_WENUM_DEFS_FOR(eCarWheelStatus);
 
 enum ePanels : uint8 {
     FRONT_LEFT_PANEL = 0,
@@ -100,6 +106,7 @@ enum eDoors : uint8  {
     MAX_DOORS
 };
 using eDoorStatus = ePanelDamageState;
+NOTSA_WENUM_DEFS_FOR(eDoorStatus);
 
 enum eLights : uint8 {
     LIGHT_FRONT_LEFT  = 0,
@@ -110,17 +117,18 @@ enum eLights : uint8 {
     MAX_LIGHTS
 };
 
-enum eLightsState : uint8 {
+enum eLightsState : uint32 {
     VEHICLE_LIGHT_OK      = 0x0,
     VEHICLE_LIGHT_SMASHED = 0x1,
 };
+NOTSA_WENUM_DEFS_FOR(eLightsState);
 
 class CDamageManager {
 public:
     float           m_fWheelDamageEffect;
     uint8           m_nEngineStatus; // 0 - 250
-    eCarWheelStatus m_anWheelsStatus[eCarWheel::MAX_CARWHEELS];
-    eDoorStatus     m_aDoorsStatus[eDoors::MAX_DOORS];
+    std::array<eCarWheelStatusU8, eCarWheel::MAX_CARWHEELS> m_anWheelsStatus;
+    std::array<eDoorStatusU8, eDoors::MAX_DOORS>            m_aDoorsStatus;
     union {
         /* Great job R*, really could've just used an array here... Ends up to be the same size... */
 
@@ -166,7 +174,7 @@ public:
     void ProgressEngineDamage();
     bool ProgressDoorDamage(eDoors door, CAutomobile* pAuto);
 
-    uint8 GetAeroplaneCompStatus(uint8 frame);
+    ePanelDamageState GetAeroplaneCompStatus(uint8 frame);
     void SetAeroplaneCompStatus(uint8 frame, ePanelDamageState status);
 
     uint32 GetEngineStatus();
@@ -193,7 +201,7 @@ public:
     // returns -1 if no node for this panel
     static eCarNodes GetCarNodeIndexFromPanel(ePanels panel);
     static eCarNodes GetCarNodeIndexFromDoor(eDoors door);
-    static bool GetComponentGroup(tComponent nComp, tComponentGroup& outCompGroup, uint8& outComponentRelativeIdx);
+    static bool __stdcall GetComponentGroup(tComponent nComp, tComponentGroup& outCompGroup, uint8& outComponentRelativeIdx);
 
     // NOTSA
     void SetAllWheelsState(eCarWheelStatus state);
@@ -209,11 +217,6 @@ public:
     [[nodiscard]] bool IsDoorPresent(eDoors door) const;
     [[nodiscard]] bool IsDoorDamaged(eDoors door) const;
 
-private: 
-    // Wrapper functions
-
-    // Return type has to be uint32, but we want to return `eCarWheelStatus` in our code.
-    uint32 GetWheelStatus_Hooked(eCarWheel wheel) { return (uint32)GetWheelStatus(wheel); }
 };
 
 VALIDATE_SIZE(CDamageManager, 0x18);

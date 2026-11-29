@@ -80,9 +80,9 @@ ProcObjectListItem* ProcSurfaceInfo_c::AddObject(CVector pos, CVector normal, tC
     auto modelInfo  = CModelInfo::GetModelInfo(m_ModelIndex);
     bool isBuilding = modelInfo->m_nObjectInfoIndex == -1;
     if (isBuilding) {
-        CPools::ms_pBuildingPool->SetDealWithNoMemory(true);
+        GetBuildingPool()->SetDealWithNoMemory(true);
         head->m_Obj                           = new CBuilding();
-        CPools::ms_pBuildingPool->SetDealWithNoMemory(false);
+        GetBuildingPool()->SetDealWithNoMemory(false);
         if (!head->m_Obj) {
             return nullptr;
         }
@@ -93,9 +93,9 @@ ProcObjectListItem* ProcSurfaceInfo_c::AddObject(CVector pos, CVector normal, tC
             return nullptr;
         }
 
-        CPools::ms_pObjectPool->SetDealWithNoMemory(true);
+        GetObjectPool()->SetDealWithNoMemory(true);
         head->m_Obj                         = new CObject(m_ModelIndex, false);
-        CPools::ms_pObjectPool->SetDealWithNoMemory(false);
+        GetObjectPool()->SetDealWithNoMemory(false);
         if (!head->m_Obj) {
             return nullptr;
         }
@@ -140,15 +140,15 @@ ProcObjectListItem* ProcSurfaceInfo_c::AddObject(CVector pos, CVector normal, tC
         head->m_bAllocatedMatrix = false;
     }
 
-    head->m_Obj->m_nAreaCode = static_cast<eAreaCodes>(CGame::currArea);
+    head->m_Obj->SetAreaCode(static_cast<eAreaCodes>(CGame::currArea));
     head->m_Obj->SetIsStatic(true);
     head->m_Obj->CreateRwObject();
-    head->m_Obj->UpdateRW();
+    head->m_Obj->UpdateRwMatrix();
     head->m_Obj->UpdateRwFrame();
     CWorld::Add(head->m_Obj);
     m_Objects.AddItem(head);
     if (!isBuilding && (xyScale != 1.0f && zScale != 1.0f)) {
-        auto* rwObject = head->m_Obj->m_pRwObject;
+        auto* rwObject = head->m_Obj->GetRwObject();
         if (rwObject && rwObjectGetParent(rwObject) != (void*)-16) { // I don't understand this if, there must be some missing macro
             auto* modellingMatrix = head->m_Obj->GetModellingMatrix();
 
@@ -174,12 +174,12 @@ int32 ProcSurfaceInfo_c::AddObjects(CPlantLocTri* plant) {
     auto vec1   = plant->m_V2 - plant->m_V1;
     auto vec2   = plant->m_V3 - plant->m_V2;
     auto vec3   = plant->m_V3 - plant->m_V1;
-    auto normal = vec3.Cross(vec1);
+
+    const auto [normal, normalMagnitude] = vec3.Cross(vec1).NormalizedAndMag();
 
     auto numAdded = 0;
     if (m_fUseGrid == 0.f) {
-        auto density = normal.Magnitude() * 0.5f * m_fSquaredSpacingRadius;
-        normal.Normalise(); //Originally placed inside the below loop, no need to do this repeatedly
+        auto density = normalMagnitude * 0.5f * m_fSquaredSpacingRadius;
 
         auto randSeed    = (plant->m_V1 + plant->m_V2 + plant->m_V3).ComponentwiseSum() + m_ModelIndex;
         auto oldRandSeed = rand(); // R* usage of srand and rand seems rather weird.
@@ -222,8 +222,6 @@ int32 ProcSurfaceInfo_c::AddObjects(CPlantLocTri* plant) {
     auto xEnd = float(int32((int32(maxX * step) + 1) * m_fSpacing));
     auto yCur = float(int32(int32(minY * step) * m_fSpacing));
     auto yEnd = float(int32((int32(maxY * step) + 1) * m_fSpacing));
-    normal.Normalise();
-
     for (xCur; xCur < xEnd; xCur += m_fSpacing) {
         for (yCur; yCur < yEnd; yCur += m_fSpacing) {
             float zPos;

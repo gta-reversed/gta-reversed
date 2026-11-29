@@ -22,7 +22,7 @@ public:
     void Exit();
 
     static void AddSameGroupEffectInfos(InteriorEffectInfo_t* intFxInfo, int32 a2);
-    static bool AreAnimsLoaded(int32 animBlock);
+    static bool __stdcall AreAnimsLoaded(int32 animBlock);
 
     void PruneVisibleEffects(InteriorEffectInfo_t* pInteriorEffectInfos, size_t numInfos, size_t reqdNumInfos, float maxDist);
     size_t GetVisibleEffects(InteriorEffectInfo_t* effectInfo, uint32 totalEffects);
@@ -63,7 +63,7 @@ public:
     int8 IsGroupActive(int32 group) const;
     InteriorGroup_c* GetPedsInteriorGroup(const CPed* ped);
     void SetEntryExitPtr(CEntryExit* exit);
-    bool GetBoundingBox(FurnitureEntity_c* entity, CVector(&corners)[4]);
+    bool GetBoundingBox(const CEntity& entity, CVector* pos);
     void ActivatePeds(bool enable);
 
     auto GetInteriorIds() const { return m_InteriorIds | rng::views::take(m_InteriorCount); }
@@ -94,4 +94,4 @@ private:
 };
 VALIDATE_SIZE(InteriorManager_c, 0x4758);
 
-static inline InteriorManager_c& g_interiorMan = *reinterpret_cast<InteriorManager_c*>(0xBAF670);
+static inline auto& g_interiorMan = StaticRef<InteriorManager_c>(0xBAF670);

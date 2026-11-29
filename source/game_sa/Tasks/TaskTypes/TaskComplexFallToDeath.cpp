@@ -18,21 +18,21 @@ void CTaskComplexFallToDeath::InjectHooks() {
     RH_ScopedInstall(CalcFall, 0x6796C0);
 }
 
-CTaskComplexFallToDeath* CTaskComplexFallToDeath::Constructor(int32 direction, const CVector& posn, bool a4, bool a5) { this->CTaskComplexFallToDeath::CTaskComplexFallToDeath(direction, posn, a4, a5); return this; }
+CTaskComplexFallToDeath* CTaskComplexFallToDeath::Constructor(eDirection direction, const CVector& posn, bool a4, bool a5) { this->CTaskComplexFallToDeath::CTaskComplexFallToDeath(direction, posn, a4, a5); return this; }
 
 // 0x679040
-CTaskComplexFallToDeath::CTaskComplexFallToDeath(int32 direction, const CVector& posn, bool bFallToDeathOverRailing, bool a5) : CTaskComplex() {
+CTaskComplexFallToDeath::CTaskComplexFallToDeath(eDirection direction, const CVector& posn, bool bFallToDeathOverRailing, bool a5) : CTaskComplex() {
     m_Posn                  = posn;
     m_nAnimId               = ANIM_ID_UNDEFINED;
     m_nAnimId1              = ANIM_ID_UNDEFINED;
-    m_nFallToDeathDir       = static_cast<eDirection>(direction);
+    m_nFallToDeathDir       = direction;
     m_nFlags = m_nFlags & 0xE0 | (8 * ((uint8)bFallToDeathOverRailing | (2 * (uint8)a5))); // todo: flags
 }
 
 void CTaskComplexFallToDeath::UpdateAnims(CPed* ped) {
     for (auto& animId : { m_nAnimId, m_nAnimId1 }) {
         if (animId != ANIM_ID_UNDEFINED) {
-            if (auto assoc = RpAnimBlendClumpGetAssociation(ped->m_pRwClump, animId)) {
+            if (auto assoc = RpAnimBlendClumpGetAssociation(ped->GetRpClump(), animId)) {
                 assoc->m_BlendDelta = -1000.0f;
             }
         }
@@ -98,14 +98,12 @@ CTask* CTaskComplexFallToDeath::CreateFirstSubTask(CPed* ped) {
         case eDirection::LEFT:     return ANIM_ID_KO_SPIN_L;
         case eDirection::BACKWARD: return ANIM_ID_KO_SKID_FRONT;
         case eDirection::RIGHT:    return ANIM_ID_KO_SPIN_R;
-        default:
-            NOTSA_UNREACHABLE("");
-            return ANIM_ID_UNDEFINED;
+        default:                   NOTSA_UNREACHABLE_CASE(m_nFallToDeathDir);
         }
     }();
 
     if (m_nAnimId >= ANIM_ID_WALK && m_nAnimId < ANIM_ID_ROADCROSS) {
-        CAnimManager::BlendAnimation(ped->m_pRwClump, nullptr, m_nAnimId, 1000.0f);
+        CAnimManager::BlendAnimation(ped->GetRpClump(), nullptr, m_nAnimId, 1000.0f);
     }
 
     return new CTaskSimpleInAir(false, true, false);
@@ -126,7 +124,7 @@ CTask* CTaskComplexFallToDeath::CreateNextSubTask(CPed* ped) {
     case TASK_SIMPLE_LAND: {
         if (!b0x1) {
             bool v11 = z < 0.0f ? z > -0.01f : z < 0.01f;
-            if (v11 && (!ped->m_pContactEntity || ped->m_pContactEntity->IsBuilding())) {
+            if (v11 && (!ped->m_pContactEntity || ped->m_pContactEntity->GetIsTypeBuilding())) {
                 b0x1 = true;
                 return new CTaskSimpleInAir(false, true, false);
             }
@@ -134,12 +132,12 @@ CTask* CTaskComplexFallToDeath::CreateNextSubTask(CPed* ped) {
 
         if (!b0x4) {
             if (m_nAnimId != ANIM_ID_UNDEFINED) {
-                if (auto assoc = RpAnimBlendClumpGetAssociation(ped->m_pRwClump, m_nAnimId)) {
+                if (auto assoc = RpAnimBlendClumpGetAssociation(ped->GetRpClump(), m_nAnimId)) {
                     assoc->m_BlendDelta = -1000.0f;
                 }
             }
             m_nAnimId1 = ANIM_ID_KO_SKID_FRONT;
-            CAnimManager::BlendAnimation(ped->m_pRwClump, ANIM_GROUP_DEFAULT, ANIM_ID_KO_SKID_FRONT, 8.0f);
+            CAnimManager::BlendAnimation(ped->GetRpClump(), ANIM_GROUP_DEFAULT, ANIM_ID_KO_SKID_FRONT, 8.0f);
         }
 
         ped->GetIntelligence()->ClearTasks(false, true);

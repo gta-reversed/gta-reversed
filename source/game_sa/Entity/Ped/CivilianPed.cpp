@@ -6,7 +6,7 @@ void CCivilianPed::InjectHooks() {
     RH_ScopedCategory("Entity/CivilianPed");
 
     RH_ScopedInstall(Constructor, 0x5DDB70);
-    RH_ScopedInstall(Destructor, 0x5DDC30);
+    RH_ScopedInstall(Destructor, 0x5DDBE0);
     RH_ScopedVMTInstall(ProcessControl, 0x5DDBF0);
 }
 
@@ -19,9 +19,9 @@ CCivilianPed::CCivilianPed(ePedType pedType, uint32 modelIndex) : CPed(pedType) 
 
 // 0x5DDBF0
 void CCivilianPed::ProcessControl() {
-    if (m_nCreatedBy != (PED_MISSION | PED_GAME)) {
+    if (GetCreatedBy() != (PED_MISSION | PED_GAME)) {
         CPed::ProcessControl();
-        if (!m_bWasPostponed && m_nPedState != PEDSTATE_DEAD)
+        if (!GetWasPostponed() && m_nPedState != PEDSTATE_DEAD)
             GetActiveWeapon().Update(this);
     }
 }
@@ -31,6 +31,7 @@ CCivilianPed* CCivilianPed::Constructor(ePedType pedType, uint32 modelIndex) {
     return this;
 }
 
+// 0x5DDBE0
 CCivilianPed* CCivilianPed::Destructor() {
     this->CCivilianPed::~CCivilianPed();
     return this;

@@ -186,10 +186,10 @@ const char* CAnimManager::GetAnimBlockName(AssocGroupId groupId) {
 AssocGroupId CAnimManager::GetAnimationGroupIdByName(notsa::ci_string_view name) {
     for (const auto& [i, gd] : rngv::enumerate(GetAssocGroupDefs())) {
         if (gd.GroupName == name) {
-            return (AssocGroupId)i;
+            return (AssocGroupId)(i);
         }
     }
-    return AssocGroupId::ANIM_GROUP_DEFAULT;
+    NOTSA_UNREACHABLE("Couldn't find group with name {}", name);
 }
 
 // 0x4D3A40
@@ -555,9 +555,6 @@ bool CAnimManager::IsAnimInBlock(const CAnimBlendHierarchy* h, const CAnimBlock*
 //! Usual usage would be: `StreamAnimBlock(m_animBlockName, CTaskComplexGangLeader::ShouldLoadGangAnims(), m_areAnimsReferenced)`
 void CAnimManager::StreamAnimBlock(const char* blck, bool shouldBeLoaded, bool& isLoaded) {
     if (shouldBeLoaded && !isLoaded) {
-        RemoveAnimBlockRef(GetAnimationBlockIndex(blck));
-        isLoaded = false;
-    } else if (!shouldBeLoaded && isLoaded) {
         const auto blkIdx = GetAnimationBlockIndex(blck);
         if (GetAnimBlocks()[blkIdx].IsLoaded) {
             AddAnimBlockRef(blkIdx);
@@ -565,6 +562,9 @@ void CAnimManager::StreamAnimBlock(const char* blck, bool shouldBeLoaded, bool& 
         } else {
             CStreaming::RequestModel(IFPToModelId(blkIdx), STREAMING_KEEP_IN_MEMORY);
         }
+    } else if (!shouldBeLoaded && isLoaded) {
+        RemoveAnimBlockRef(GetAnimationBlockIndex(blck));
+        isLoaded = false;
     }
 }
 

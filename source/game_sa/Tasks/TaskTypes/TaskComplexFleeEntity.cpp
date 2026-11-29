@@ -1,7 +1,7 @@
 #include "StdInc.h"
 #include "TaskComplexFleeEntity.h"
 #include "TaskComplexFleePoint.h"
-#include "IKChainManager_c.h"
+#include "Ragdoll/IKChainManager.h"
 #include "InterestingEvents.h"
 #include "EventSeenPanickedPed.h"
 
@@ -55,9 +55,10 @@ CTaskComplexFleeEntity::~CTaskComplexFleeEntity() {
 CTask* CTaskComplexFleeEntity::CreateSubTask(eTaskType taskType) {
     switch (taskType) {
     case TASK_COMPLEX_FLEE_POINT: {
-        // Below pos update code from `CreateFirstSubTask`
+        // [Code moved here from `CreateFirstSubTask`]
         m_posCheckTimer.Start(m_posCheckPeriod);
         m_pos = m_entity->GetPosition();
+        // [over]
         return new CTaskComplexFleePoint{
             m_pos,
             m_pedScream,
@@ -96,7 +97,7 @@ CTask* CTaskComplexFleeEntity::CreateFirstSubTask(CPed* ped) {
             ped,
             m_entity,
             3000,
-            m_entity->m_nStatus == STATUS_PHYSICS
+            m_entity->GetStatus() == STATUS_PHYSICS
             ? BONE_HEAD
             : BONE_UNKNOWN,
             nullptr,

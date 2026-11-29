@@ -1,5 +1,22 @@
 #include "StdInc.h"
 
+#include <extensions/CommandLine.h>
+
+#include "CoverPoint.h"
+#include "Credits.h"
+#include "IdleCam.h"
+#include "MemoryMgr.h"
+#include "SearchLight.h"
+#include "VehicleSaveStructure.h"
+#include "Conversations/ConversationForPed.h"
+#include "Conversations/PedToPlayerConversations.h"
+#include "DecisionMakers/Decision.h"
+#include "Tasks/TaskComplexUseSequence.h"
+#include "Tasks/TaskSequences.h"
+#include "Tasks/TaskTimer.h"
+#include "Tasks/TaskTypes/TaskComplexChat.h"
+#include "Entity/Ped/PlayerSkin.h"
+
 // Audio
 // -- General
 #include "AEAudioEnvironment.h"
@@ -52,7 +69,6 @@
 #include "AESoundManager.h"
 #include "AEUserRadioTrackManager.h"
 
-
 #include "Garage.h"
 #include "Garages.h"
 
@@ -72,6 +88,7 @@
 
 #include "UIRenderer.h"
 
+#include "ControllerConfigManager.h"
 #include "CarGenerator.h"
 #include "TheCarGenerators.h"
 #include "Radar.h"
@@ -117,6 +134,7 @@
 #include "EntryExitManager.h"
 #include "ObjectSaveStructure.h"
 #include "PedStats.h"
+#include "MentalState.h"
 #include "TrafficLights.h"
 #include "CurrentVehicle.h"
 #include "PlaceName.h"
@@ -136,16 +154,17 @@
 #include "InteriorManager_c.h"
 #include "Checkpoint.h"
 #include "Checkpoints.h"
-#include "IKChain_c.h"
-#include "IKChainManager_c.h"
-#include "BoneNode_c.h"
-#include "BoneNodeManager_c.h"
+#include "Ragdoll/IKChain.h"
+#include "Ragdoll/IKChainManager.h"
+#include "Ragdoll/BoneNode.h"
+#include "Ragdoll/BoneNodeManager.h"
 #include "TheScripts.h"
 #include "RunningScript.h"
 #include "Scripted2dEffects.h"
 #include "ScriptResourceManager.h"
 #include "PedAttractorManager.h"
 #include "Attractors/PedAttractorPedPlacer.h"
+#include "Attractors/PedShelterAttractor.h"
 #include "LoadingScreen.h"
 #include "Securom.h"
 #include "GridRef.h"
@@ -164,7 +183,17 @@
 #include "Pickups.h"
 #include "PedIK.h"
 #include "HandShaker.h"
+#include "CutsceneMgr.h"
+#include "FileMgr.h"
+#include "PedGroupPlacer.h"
+#include "PedStuckChecker.h"
 #include "TempColModels.h"
+#include "Conversations.h"
+#include "DecisionMakers/DecisionMakerTypesFileLoader.h"
+#include "PlayerRelationshipRecorder.h"
+#include "Remote.h"
+#include "PointLights.h"
+#include "PedSaveStructure.h"
 
 // Plant
 #include "PlantMgr.h"
@@ -173,6 +202,22 @@
 #include "GrassRenderer.h"
 #include "PPTriPlantBuffer.h"
 #include "PlantSurfPropMgr.h"
+
+// Task ped group default allocators
+#include <Tasks/Allocators/PedGroup/PedGroupDefaultTaskAllocatorFollowAnyMeans.h>
+#include <Tasks/Allocators/PedGroup/PedGroupDefaultTaskAllocatorFollowLimited.h>
+#include <Tasks/Allocators/PedGroup/PedGroupDefaultTaskAllocatorStandStill.h>
+#include <Tasks/Allocators/PedGroup/PedGroupDefaultTaskAllocatorChat.h>
+#include <Tasks/Allocators/PedGroup/PedGroupDefaultTaskAllocatorSitInLeaderCar.h>
+#include <Tasks/Allocators/PedGroup/PedGroupDefaultTaskAllocatorRandom.h>
+#include <Tasks/Allocators/PedGroup/PedGroupDefaultTaskAllocators.h>
+
+#include <Tasks/Allocators/TaskAllocatorKillThreatsBasic.h>
+#include <Tasks/Allocators/TaskAllocatorKillThreatsDriveby.h>
+#include <Tasks/Allocators/TaskAllocatorKillThreatsBasicRandomGroup.h>
+#include <Tasks/Allocators/TaskAllocatorKillOnFoot.h>
+#include <Tasks/Allocators/TaskAllocatorAttack.h>
+#include <Tasks/Allocators/TaskAllocatorPlayerCommandAttack.h>
 
 // Tasks
 #include "TaskSimpleKillPedWithCar.h"
@@ -206,26 +251,23 @@
 #include "TaskComplexWanderCop.h"
 #include "TaskComplexEnterCarAsPassengerTimed.h"
 #include "TaskSimpleWaitUntilPedIsInCar.h"
-#include "TaskComplexUseMobilePhone.h"
 #include "TaskSimpleStandStill.h"
 #include "TaskSimpleCarDrive.h"
 #include "TaskSimpleScratchHead.h"
-#include "TaskSimpleChoking.h"
 #include "TaskComplexPartnerChat.h"
 #include "TaskSimpleUseGun.h"
 #include "TaskSimpleGangDriveBy.h"
 #include "TaskComplexObserveTrafficLightsAndAchieveHeading.h"
 #include "Interior/TaskInteriorGoToInfo.h"
 #include "TaskSimpleInAir.h"
-#include "TaskComplexHitPedWithCar.h"
 #include "TaskSimplePlayerOnFoot.h"
 #include "TaskComplexStealCar.h"
 #include "TaskComplexFollowPedFootsteps.h"
 #include "Interior/TaskInteriorSitAtDesk.h"
 #include "TaskComplexFollowLeaderAnyMeans.h"
 #include "TaskSimpleFightingControl.h"
+#include "TaskSimpleFinishBrain.h"
 #include "TaskComplexGetUpAndStandStill.h"
-#include "TaskComplexGoPickUpEntity.h"
 #include "TaskSimpleDie.h"
 #include "TaskSimpleDuck.h"
 #include "TaskComplexPolicePursuit.h"
@@ -253,7 +295,6 @@
 #include "TaskSimpleFall.h"
 #include "TaskSimpleClimb.h"
 #include "TaskComplexPlayHandSignalAnim.h"
-#include "TaskComplexWaitForPed.h"
 #include "TaskComplexJump.h"
 #include "TaskComplexWanderStandard.h"
 #include "TaskComplexSunbathe.h"
@@ -263,7 +304,6 @@
 #include "TaskComplexUseGoggles.h"
 #include "TaskComplexUseEffectRunning.h"
 #include "TaskComplexUseEffectSprinting.h"
-#include "TaskComplexCrossRoadLookAndAchieveHeading.h"
 #include "TaskComplexGoToPointAndStandStill.h"
 #include "TaskSimpleAchieveHeading.h"
 #include "TaskComplexWalkAlongsidePed.h"
@@ -272,6 +312,7 @@
 #include "TaskSimpleGiveCPR.h"
 #include "TaskSimpleCarSetPedInAsPassenger.h"
 #include "TaskComplexDriveFireTruck.h"
+#include "Interior/TaskInteriorLieInBed.h"
 #include "TaskSimpleSwim.h"
 #include "TaskComplexWalkRoundObject.h"
 #include "TaskSimplePause.h"
@@ -294,7 +335,6 @@
 #include "TaskComplexSeekEntityAiming.h"
 #include "TaskSimpleCarDriveTimed.h"
 #include "TaskComplexKillPedOnFootStealth.h"
-#include "TaskComplexDriveWander.h"
 #include "TaskSimpleStealthKill.h"
 #include "TaskSimpleCarSetPedOut.h"
 #include "TaskSimpleAnim.h"
@@ -316,6 +356,7 @@
 #include "TaskComplexLeaveCarAndWander.h"
 #include "TaskComplexMedicTreatInjuredPed.h"
 #include "TaskComplexDiveFromAttachedEntityAndGetUp.h"
+#include "TaskComplexKillCriminal.h"
 #include "SeekEntity/TaskComplexSeekEntityRadiusAngleOffset.h"
 #include "SeekEntity/TaskComplexSeekEntityXYOffset.h"
 #include "SeekEntity/TaskComplexSeekEntityStandard.h"
@@ -363,6 +404,8 @@
 #include "TaskComplexDie.h"
 #include "TaskComplexEnterBoatAsDriver.h"
 #include "TaskComplexUseAttractor.h"
+#include "TaskComplexUseAttractorPartner.h"
+#include "TaskComplexAttractorPartnerWait.h"
 #include "TaskSimpleFight.h"
 #include "TaskComplexUseWaterCannon.h"
 #include "TaskComplexDriveToPoint.h"
@@ -392,7 +435,6 @@
 #include "TaskSimpleIKPointArm.h"
 #include "TaskSimpleCarSlowDragPedOut.h"
 #include "TaskSimpleWaitUntilPedIsOutCar.h"
-#include "TaskComplexAvoidEntity.h"
 #include "TaskGangHasslePed.h"
 #include "TaskGangHassleVehicle.h"
 #include "TaskGoToVehicleAndLean.h"
@@ -422,23 +464,21 @@
 #include "TaskComplexDieInCar.h"
 #include "TaskComplexFallToDeath.h"
 #include "TaskSimpleDrownInCar.h"
-#include "TaskSimpleThrowControl.h"
+#include "TaskSimpleDuckToggle.h"
 #include "TaskSimpleDieInCar.h"
 #include "TaskComplexTurnToFaceEntityOrCoord.h"
 #include "TaskComplexTrackEntity.h"
-#include "TaskSimpleTired.h"
 #include "TaskSimpleAffectSecondaryBehaviour.h"
 #include "TaskSimpleCarWaitForDoorNotToBeInUse.h"
 #include "TaskSimpleCarWaitToSlowDown.h"
 #include "TaskSimpleCarAlign.h"
 #include "TaskComplexLeaveBoat.h"
 #include "TaskSimpleCarGetOut.h"
-#include "TaskSimpleTired.h"
 #include "TaskSimpleCarOpenDoorFromOutside.h"
 #include "TaskSimpleCarJumpOut.h"
 #include "TaskSimpleCarCloseDoorFromInside.h"
 #include "TaskSimpleClearLookAt.h"
-#include "TaskSimpleCarWaitToSlowDown.h"    
+#include "TaskSimpleCarWaitToSlowDown.h"
 #include "TaskComplexFleePoint.h"
 #include "TaskSimpleWaitUntilAreaCodesMatch.h"
 #include "TaskSimplePlayerOnFire.h"
@@ -457,8 +497,38 @@
 #include "Tasks/TaskTypes/TaskComplexUseClosestFreeScriptedAttractor.h"
 #include "Tasks/TaskTypes/TaskComplexUseClosestFreeScriptedAttractorRun.h"
 #include "Tasks/TaskTypes/TaskComplexUseClosestFreeScriptedAttractorSprint.h"
+#include "Tasks/TaskTypes/TaskComplexEnterCarAsPassengerWait.h"
+#include "Tasks/TaskTypes/TaskComplexEvasiveCower.h"
+#include "Tasks/TaskTypes/TaskComplexFollowPatrolRoute.h"
+#include "Tasks/TaskTypes/TaskComplexOpenDriverDoor.h"
+#include "Tasks/TaskTypes/TaskComplexOpenPassengerDoor.h"
+#include "Tasks/TaskTypes/TaskComplexScreamInCarThenLeave.h"
+#include "Tasks/TaskTypes/TaskComplexUsePairedAttractor.h"
+#include "Tasks/TaskTypes/TaskSimpleBeKickedOnGround.h"
+#include "Tasks/TaskTypes/TaskSimpleCarForcePedOut.h"
+#include "Tasks/TaskTypes/TaskSimpleDead.h"
+#include "Tasks/TaskTypes/TaskSimpleDoHandSignal.h"
+#include "Tasks/TaskTypes/TaskSimpleEvasiveDive.h"
+#include "Tasks/TaskTypes/TaskSimpleEvasiveStep.h"
+#include "Tasks/TaskTypes/TaskSimpleOnEscalator.h"
+#include "Tasks/TaskTypes/TaskSimpleTired.h"
+#include "Tasks/TaskTypes/TaskSimpleThrowControl.h"
+#include "Tasks/TaskTypes/TaskSimpleAbseil.h"
+#include "Tasks/TaskTypes/TaskComplexUseMobilePhone.h"
+#include "Tasks/TaskTypes/TaskSimpleScratchHead.h"
+#include "Tasks/TaskTypes/TaskSimpleChoking.h"
+#include "Tasks/TaskTypes/TaskSimpleGangDriveBy.h"
+#include "Tasks/TaskTypes/TaskComplexHitPedWithCar.h"
+#include "Tasks/TaskTypes/TaskComplexGoPickUpEntity.h"
+#include "Tasks/TaskTypes/TaskComplexDragPedFromCar.h"
+#include "Tasks/TaskTypes/TaskComplexEvasiveStep.h"
+#include "Tasks/TaskTypes/TaskComplexWaitForPed.h"
+#include "Tasks/TaskTypes/TaskComplexCrossRoadLookAndAchieveHeading.h"
+#include "Tasks/TaskTypes/TaskComplexBeInCouple.h"
+#include "Tasks/TaskTypes/TaskComplexCarDriveWander.h"
 
 // Interior Tasks
+#include "Tasks/TaskTypes/Interior/TaskInteriorSitInChair.h"
 #include "Tasks/TaskTypes/Interior/TaskInteriorUseInfo.h"
 #include "TaskComplexSmartFleePoint.h"
 
@@ -487,7 +557,33 @@
 #include "EventLeaderQuitEnteringCarAsDriver.h"
 #include "EventAreaCodes.h"
 #include "EventLeaderEntryExit.h"
+#include <Events/EventInteriorUseInfo.h>
+#include <Events/EventLowAngerAtPlayer.h>
+#include <Events/EventPedEnteredMyVehicle.h>
+#include <Events/EventPotentialGetRunOver.h>
+#include <Events/EventPotentialWalkIntoBuilding.h>
+#include <Events/EventSexyPed.h>
+#include <Events/EventSignalAtPed.h>
+#include <Events/EventSoundLoud.h>
+#include <Events/EventSource.h>
+#include <Events/EventScanner.h>
+#include <Events/EventSexyVehicle.h>
+#include <Events/EventChatPartner.h>
+#include <Events/EventInWater.h>
+#include <Events/EventCreatePartnerTask.h>
+#include <Events/EventPedToChase.h>
+#include <Events/EventPedToFlee.h>
+#include <Events/EventGunAimedAt.h>
+#include <Events/EventDeath.h>
+#include <Events/EventDeadPed.h>
+#include <Events/EventDraggedOutCar.h>
+#include <Events/EventGotKnockedOverByCar.h>
+#include <Events/EventRevived.h>
 #include "Formation.h"
+#include "ProjectileInfo.h"
+#include <Events/EventSpecial.h>
+#include <Events/EventFireNearby.h>
+#include <Events/EventHealthReallyLow.h>
 
 #include "Plugins/BreakablePlugin/BreakablePlugin.h"
 
@@ -499,21 +595,40 @@
 #include <RealTimeShadowManager.h>
 
 #include "extensions/utility.hpp"
-#include "extensions/CommandLine.h"
 #include <RenderBuffer.hpp>
 
-#include "ReversibleHooks/RootHookCategory.h"
+#ifndef NOTSA_STANDALONE
+    #include "WindowedMode.hpp"
+#endif
 
 void InjectHooksMain() {
-    HookInstall(0x53E230, &Render2dStuff);   // [ImGui] This one shouldn't be reversible, it contains imgui debug menu logic, and makes game unplayable without
-    HookInstall(0x541DD0, CPad::UpdatePads); // [ImGui] Changes logic of the function and shouldn't be toggled on/off
-    HookInstall(0x459F70, CVehicleRecording::Render); // [ImGui] Debug stuff rendering
+    const auto now = std::chrono::high_resolution_clock::now();
 
+    /**
+    * We have `NOTSA_STANDALONE` macro to be able to dump all hooks without actually writing to memory,
+    * it is used by the CI to automatically update the docs.
+    * So don't do anything game related here if that macro is set.
+    **/
+
+#ifndef NOTSA_STANDALONE
+    #ifdef NOTSA_WINDOWED_MODE
+    notsa::InjectWindowedModeHooks();
+    #endif
+#endif
+
+    CDoor::InjectHooks();
+    CPatrolRoute::InjectHooks();
+    CControllerConfigManager::InjectHooks();
     CFormation::InjectHooks();
     CHandShaker::InjectHooks();
     CCutsceneMgr::InjectHooks();
     CFileMgr::InjectHooks();
     CPedGroupPlacer::InjectHooks();
+    CPedStuckChecker::InjectHooks();
+    CPlayerRelationshipRecorder::InjectHooks();
+    CRemote::InjectHooks();
+    CPedSaveStructure::InjectHooks();
+    D3DResourceSystem::InjectHooks();
     CLoadedCarGroup::InjectHooks();
     RenderBuffer::InjectHooks();
     CStaticShadow::InjectHooks();
@@ -537,7 +652,9 @@ void InjectHooksMain() {
     CMenuSystem::InjectHooks();
     CCarFXRenderer::InjectHooks();
     CPedAttractorManager::InjectHooks();
+    CPedAttractor::InjectHooks();
     CPedAttractorPedPlacer::InjectHooks();
+    CPedShelterAttractor::InjectHooks();
     BoneNode_c::InjectHooks();
     BoneNodeManager_c::InjectHooks();
     IKChainManager_c::InjectHooks();
@@ -584,6 +701,7 @@ void InjectHooksMain() {
     CGroupEventHandler::InjectHooks();
     CVehicleRecording::InjectHooks();
     CBrightLights::InjectHooks();
+    CPointLights::InjectHooks();
     CShinyTexts::InjectHooks();
     CPedTaskPair::InjectHooks();
     CDirectory::InjectHooks();
@@ -594,9 +712,14 @@ void InjectHooksMain() {
     CKeyboardState::InjectHooks();
     CMouseControllerState::InjectHooks();
     CRect::InjectHooks();
-    CVector2D::InjectHooks();
-    CQuaternion::InjectHooks();
-    CMatrix::InjectHooks();
+
+    /******* Don't hook these, performance is bad ********
+    /* CVector::InjectHooks();
+    /* CVector2D::InjectHooks();
+    /* CQuaternion::InjectHooks();
+    /* CMatrix::InjectHooks();
+    /****************************************************/
+
     CMatrixLink::InjectHooks();
     CMatrixLinkList::InjectHooks();
     CEntryInfoNode::InjectHooks();
@@ -651,7 +774,7 @@ void InjectHooksMain() {
     CBox::InjectHooks();
     CColModel::InjectHooks();
     CCollisionData::InjectHooks();
-    CQuadTreeNode::InjectHooks();
+    CQuadTreeNode<void*>::InjectHooks();
     CColStore::InjectHooks();
     CColAccel::InjectHooks();
     CTrafficLights::InjectHooks();
@@ -704,6 +827,7 @@ void InjectHooksMain() {
     CGangWars::InjectHooks();
     CPlayerPedData::InjectHooks();
     CTimeCycle::InjectHooks();
+    CColourSet::InjectHooks();
     CSkidmarks::InjectHooks();
     CMovingThings::InjectHooks();
     CRoadBlocks::InjectHooks();
@@ -721,6 +845,7 @@ void InjectHooksMain() {
     CClock::InjectHooks();
     CClouds::InjectHooks();
     CCoronas::InjectHooks();
+    CRegisteredCorona::InjectHooks();
     CCustomCarPlateMgr::InjectHooks();
     CDraw::InjectHooks();
     CEntryExitManager::InjectHooks();
@@ -747,6 +872,7 @@ void InjectHooksMain() {
     CDecisionMakerTypes::InjectHooks();
     CDecisionMakerTypesFileLoader::InjectHooks();
     CPedStats::InjectHooks();
+    CMentalState::InjectHooks();
     CCarGenerator::InjectHooks();
     CTheCarGenerators::InjectHooks();
     CCullZones::InjectHooks();
@@ -774,6 +900,7 @@ void InjectHooksMain() {
     ModelIndices::InjectHooks();
     CWaterCannons::InjectHooks();
     CWaterCannon::InjectHooks();
+    CLines::InjectHooks();
     CSprite::InjectHooks();
     CPlaneTrail::InjectHooks();
     CPlaneTrails::InjectHooks();
@@ -785,6 +912,8 @@ void InjectHooksMain() {
     CCustomBuildingRenderer::InjectHooks();
     CCustomBuildingDNPipeline::InjectHooks();
     CCustomCarEnvMapPipeline::InjectHooks();
+    CConversations::InjectHooks();
+    CProjectileInfo::InjectHooks();
 
     const auto Pools = [] {
         CPools::InjectHooks();
@@ -877,15 +1006,39 @@ void InjectHooksMain() {
     Plant();
 
     const auto Tasks = []() {
+        CTask::InjectHooks();
+
+        const auto Allocators = [] {
+            const auto PedGroup = [] {
+                CPedGroupDefaultTaskAllocatorFollowAnyMeans::InjectHooks();
+                CPedGroupDefaultTaskAllocatorFollowLimited::InjectHooks();
+                CPedGroupDefaultTaskAllocatorStandStill::InjectHooks();
+                CPedGroupDefaultTaskAllocatorChat::InjectHooks();
+                CPedGroupDefaultTaskAllocatorSitInLeaderCar::InjectHooks();
+                CPedGroupDefaultTaskAllocatorRandom::InjectHooks();
+                CPedGroupDefaultTaskAllocators::InjectHooks();
+            };
+            PedGroup();
+
+            CTaskAllocator::InjectHooks();
+            CTaskAllocatorKillThreatsBasic::InjectHooks();
+            CTaskAllocatorKillThreatsDriveby::InjectHooks();
+            CTaskAllocatorKillThreatsBasicRandomGroup::InjectHooks();
+            CTaskAllocatorKillOnFoot::InjectHooks();
+            CTaskAllocatorAttack::InjectHooks();
+            CTaskAllocatorPlayerCommandAttack::InjectHooks();
+        };
+        Allocators();
+
         const auto Interior = [] {
             CTaskInteriorBeInHouse::InjectHooks();
             CTaskInteriorBeInOffice::InjectHooks();
             CTaskInteriorBeInShop::InjectHooks();
             CTaskInteriorGoToInfo::InjectHooks();
-        // CTaskInteriorLieInBed::InjectHooks();
+            CTaskInteriorLieInBed::InjectHooks();
             CTaskInteriorShopKeeper::InjectHooks();
             CTaskInteriorSitAtDesk::InjectHooks();
-        // CTaskInteriorSitInChair::InjectHooks();
+            CTaskInteriorSitInChair::InjectHooks();
             CTaskInteriorUseInfo::InjectHooks();
         };
 
@@ -894,7 +1047,6 @@ void InjectHooksMain() {
         CTaskComplexUseClosestFreeScriptedAttractor::InjectHooks();
 
         CTaskSimpleChoking::InjectHooks();
-        CTaskComplexEvasiveDiveAndGetUp::InjectHooks();
         CTaskSimpleLeaveGroup::InjectHooks();
         CTaskComplexDiveFromAttachedEntityAndGetUp::InjectHooks();
         CTaskGangHasslePed::InjectHooks();
@@ -907,26 +1059,19 @@ void InjectHooksMain() {
         CTaskComplexDestroyCarArmed::InjectHooks();
         CTaskComplexDestroyCarMelee::InjectHooks();
         CTaskComplexDieInCar::InjectHooks();
-        // CTaskComplexDiveFromAttachedEntityAndGetUp::InjectHooks();
-        CTaskComplexDragPedFromCar__InjectHooks();
+        CTaskComplexDragPedFromCar::InjectHooks();
         CTaskComplexDrivePointRoute::InjectHooks();
-        CTaskComplexEnterCarAsDriverTimed::InjectHooks();
-        CTaskComplexEnterCarAsPassengerTimed::InjectHooks();
-        // CTaskComplexEnterCarAsPassengerWait::InjectHooks();
-        // CTaskComplexEvasiveCower::InjectHooks();
-        // CTaskComplexEvasiveDiveAndGetUp::InjectHooks();
-        // CTaskComplexEvasiveStep::InjectHooks();
-        // CTaskComplexExtinguishFireOnFoot::InjectHooks();
+        CTaskComplexEvasiveCower::InjectHooks();
+        CTaskComplexEvasiveDiveAndGetUp::InjectHooks();
+        CTaskComplexEvasiveStep::InjectHooks();
         CTaskComplexExtinguishFires::InjectHooks();
-        // CTaskComplexFallAndStayDown::InjectHooks();
         CTaskComplexFallToDeath::InjectHooks();
         CTaskComplexFleeAnyMeans::InjectHooks();
         CTaskComplexFleeEntity::InjectHooks();
         CTaskComplexFleePoint::InjectHooks();
         CTaskComplexFleeShooting::InjectHooks();
         CTaskComplexFollowLeaderAnyMeans::InjectHooks();
-        // CTaskComplexFollowNodeRouteShooting::InjectHooks();
-        // CTaskComplexFollowPatrolRoute::InjectHooks();
+        CTaskComplexFollowPatrolRoute::InjectHooks();
         CTaskComplexFollowPointRoute::InjectHooks();
         CTaskComplexGangFollower::InjectHooks();
         CTaskComplexGangJoinRespond::InjectHooks();
@@ -939,22 +1084,19 @@ void InjectHooksMain() {
         CTaskComplexGoToPointAndStandStillAndAchieveHeading::InjectHooks();
         CTaskComplexGoToPointAnyMeans::InjectHooks();
         CTaskComplexGoToPointShooting::InjectHooks();
-        // CTaskComplexGoToPointUntilCollisionAndStandStill::InjectHooks();
         CTaskComplexGotoDoorAndOpen::InjectHooks();
         CTaskComplexHitByGunResponse::InjectHooks();
         CTaskComplexHitResponse::InjectHooks();
         CTaskComplexInWater::InjectHooks();
         CTaskComplexInvestigateDeadPed::InjectHooks();
         CTaskComplexInvestigateDisturbance::InjectHooks();
-        // CTaskComplexKillAllThreats::InjectHooks();
-        // CTaskComplexKillCriminal::InjectHooks();
+        CTaskComplexKillCriminal::InjectHooks();
 
         CTaskComplexKillPedOnFootArmed::InjectHooks();
         CTaskComplexKillPedGroupOnFoot::InjectHooks();
         CTaskComplexKillPedOnFootMelee::InjectHooks();
         CTaskComplexKillPedOnFootStealth::InjectHooks();
 
-        CTaskSimpleWaitUntilLeaderAreaCodesMatch::InjectHooks();
         CTaskComplexLeaveCarAndDie::InjectHooks();
         CTaskComplexLeaveBoat::InjectHooks();
         CTaskComplexLeaveCarAndFlee::InjectHooks();
@@ -962,14 +1104,12 @@ void InjectHooksMain() {
         CTaskComplexLeaveCarAndWander::InjectHooks();
         CTaskComplexMoveBackAndJump::InjectHooks();
         CTaskComplexOnFire::InjectHooks();
-        // CTaskComplexOpenDriverDoor::InjectHooks();
-        // CTaskComplexOpenPassengerDoor::InjectHooks();
+        CTaskComplexOpenDriverDoor::InjectHooks();
+        CTaskComplexOpenPassengerDoor::InjectHooks();
         CTaskComplexPassObject::InjectHooks();
-        // CTaskComplexPresentIDToCop::InjectHooks();
-        // CTaskComplexReactToAttack::InjectHooks();
         CTaskComplexReactToGunAimedAt::InjectHooks();
         CTaskComplexRoadRage::InjectHooks();
-        // CTaskComplexScreamInCarThenLeave::InjectHooks();
+        CTaskComplexScreamInCarThenLeave::InjectHooks();
         CTaskComplexSeekCoverUntilTargetDead::InjectHooks();
 
         // CTaskComplexSeekEntity<CEntitySeekPosCalculator>::InjectHooks();
@@ -982,10 +1122,8 @@ void InjectHooksMain() {
         CTaskComplexSeekEntityStandard::InjectHooks();
         CTaskComplexSeekEntityXYOffset::InjectHooks();
         CTaskComplexSeekEntityAiming::InjectHooks();
-        //CTaskComplexSeekEntityXYOffset::InjectHooks();
         CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset>::InjectHooks();
 
-        // CTaskComplexSeekEntityAiming::InjectHooks();
         CTaskComplexSeekEntityAnyMeansXYOffset::InjectHooks();
         CTaskComplexShuffleSeats::InjectHooks();
         CTaskComplexSignalAtPed::InjectHooks();
@@ -997,15 +1135,12 @@ void InjectHooksMain() {
         CTaskComplexTrackEntity::InjectHooks();
         CTaskComplexTurnToFaceEntityOrCoord::InjectHooks();
         CTaskComplexUseAttractor::InjectHooks();
-        // CTaskComplexUseAttractorPartner::InjectHooks();
-        // CTaskComplexUseClosestFreeScriptedAttractor::InjectHooks();
-        // CTaskComplexUseClosestFreeScriptedAttractorRun::InjectHooks();
-        // CTaskComplexUseClosestFreeScriptedAttractorSprint::InjectHooks();
+        CTaskComplexUseAttractorPartner::InjectHooks();
+        CTaskComplexAttractorPartnerWait::InjectHooks();
         CTaskComplexUseEffect::InjectHooks();
         CTaskComplexUseEffectRunning::InjectHooks();
         CTaskComplexUseEffectSprinting::InjectHooks();
-        // CTaskComplexUseEntryExit::InjectHooks();
-        // CTaskComplexUsePairedAttractor::InjectHooks();
+        CTaskComplexUsePairedAttractor::InjectHooks();
         CTaskComplexUseScriptedBrain::InjectHooks();
         CTaskComplexUseScriptedAttractor::InjectHooks();
         CTaskComplexWaitAtAttractor::InjectHooks();
@@ -1019,14 +1154,13 @@ void InjectHooksMain() {
         CTaskSimpleAffectSecondaryBehaviour::InjectHooks();
         CTaskSimpleArrestPed__InjectHooks();
         CTaskSimpleBeHit::InjectHooks();
-        // CTaskSimpleBeHitWhileMoving::InjectHooks();
-        // CTaskSimpleBeKickedOnGround::InjectHooks();
+        CTaskSimpleBeKickedOnGround::InjectHooks();
         CTaskSimpleBikeJacked::InjectHooks();
         CTaskSimpleCarAlign::InjectHooks();
         CTaskSimpleCarCloseDoorFromInside::InjectHooks();
         CTaskSimpleCarCloseDoorFromOutside::InjectHooks();
         CTaskSimpleCarFallOut::InjectHooks();
-        // CTaskSimpleCarForcePedOut::InjectHooks();
+        CTaskSimpleCarForcePedOut::InjectHooks();
         CTaskSimpleCarGetOut::InjectHooks();
         CTaskSimpleCarGetIn::InjectHooks();
         CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::InjectHooks();
@@ -1039,24 +1173,19 @@ void InjectHooksMain() {
         CTaskSimpleCarSlowBeDraggedOut::InjectHooks();
         CTaskSimpleCarWaitToSlowDown::InjectHooks();
         CTaskSimpleCarWaitForDoorNotToBeInUse::InjectHooks();
-        // CTaskSimpleChat::InjectHooks();
         CTaskSimpleCower::InjectHooks();
         CTaskSimpleClearLookAt::InjectHooks();
-        // CTaskSimpleDead::InjectHooks();
-        // CTaskSimpleDetonate::InjectHooks();
-        // + CTaskSimpleDieInCar
-        // CTaskSimpleDoHandSignal::InjectHooks();
+        CTaskSimpleDead::InjectHooks();
+        CTaskSimpleDieInCar::InjectHooks();
+        CTaskSimpleDoHandSignal::InjectHooks();
         CTaskSimpleDrown::InjectHooks();
         CTaskSimpleDrownInCar::InjectHooks();
-        // CTaskSimpleDuckToggle::InjectHooks();
-        // CTaskSimpleDuckWhileShotsWhizzing::InjectHooks();
-        // CTaskSimpleEvasiveDive::InjectHooks();
-        // CTaskSimpleEvasiveStep::InjectHooks();
+        CTaskSimpleDuckToggle::InjectHooks();
+        CTaskSimpleEvasiveDive::InjectHooks();
+        CTaskSimpleEvasiveStep::InjectHooks();
         CTaskSimpleFightingControl::InjectHooks();
-        // CTaskSimpleFinishBrain::InjectHooks();
+        CTaskSimpleFinishBrain::InjectHooks();
         CTaskSimpleGunControl::InjectHooks();
-        // CTaskSimpleHailTaxi::InjectHooks();
-        // CTaskSimpleHailTaxiAndPause::InjectHooks();
         CTaskSimpleHandsUp::InjectHooks();
         CTaskSimpleHitByGunFromFront::InjectHooks();
         CTaskSimpleHitByGunFromLeft::InjectHooks();
@@ -1071,10 +1200,9 @@ void InjectHooksMain() {
         CTaskSimpleKillPedWithCar::InjectHooks();
         CTaskSimpleHurtPedWithCar::InjectHooks();
         CTaskSimpleLookAbout::InjectHooks();
-        // CTaskSimpleOnEscalator::InjectHooks();
+        CTaskSimpleOnEscalator::InjectHooks();
         CTaskSimplePickUpBike::InjectHooks();
         CTaskSimplePlayerOnFire::InjectHooks();
-        // CTaskSimpleRunAnimLoopedMiddle::InjectHooks();
         CTaskSimpleRunTimedAnim::InjectHooks();
         CTaskSimpleSay::InjectHooks();
         CTaskSimpleSetCharDecisionMaker::InjectHooks();
@@ -1086,18 +1214,13 @@ void InjectHooksMain() {
         CTaskSimpleSitIdle::InjectHooks();
         CTaskSimpleStandUp::InjectHooks();
         CTaskSimpleThrowControl::InjectHooks();
-        // CTaskSimpleTired::InjectHooks();
-        // CTaskSimpleThrowControl::InjectHooks();
         CTaskSimpleTired::InjectHooks();
-        // CTaskSimpleTriggerEvent::InjectHooks();
         CTaskSimpleUseAtm::InjectHooks();
         CTaskSimpleTurn180::InjectHooks();
         CTaskSimpleWaitForBus::InjectHooks();
-        // CTaskSimpleWaitForPizza::InjectHooks();
         CTaskSimpleWaitUntilAreaCodesMatch::InjectHooks();
-        // CTaskSimpleWaitUntilLeaderAreaCodesMatch::InjectHooks();
+        CTaskSimpleWaitUntilLeaderAreaCodesMatch::InjectHooks();
         CTaskSimpleWaitUntilPedIsInCar::InjectHooks();
-        CTaskComplexAvoidEntity::InjectHooks();
         CTaskSimpleWaitUntilPedIsOutCar::InjectHooks();
         CTaskComplexSequence::InjectHooks();
         CTaskSimpleCarSlowDragPedOut::InjectHooks();
@@ -1105,23 +1228,22 @@ void InjectHooksMain() {
         CTaskSimpleCreateCarAndGetIn::InjectHooks();
         CTaskComplexEnterAnyCarAsDriver::InjectHooks();
         CTaskComplexLeaveAnyCar::InjectHooks();
-        // CTaskSimpleAbseil::InjectHooks();
+        CTaskSimpleAbseil::InjectHooks();
         CTaskComplexWanderCop::InjectHooks();
-        // CTaskComplexUseMobilePhone::InjectHooks();
+        CTaskComplexUseMobilePhone::InjectHooks();
         CTaskSimpleStandStill::InjectHooks();
         CTaskSimpleCarDrive::InjectHooks();
-        // CTaskSimpleScratchHead::InjectHooks();
-        // CTaskSimpleChoking::InjectHooks();
+        CTaskSimpleScratchHead::InjectHooks();
         CTaskComplexPartnerChat::InjectHooks();
         CTaskSimpleUseGun::InjectHooks();
-        // CTaskSimpleGangDriveBy::InjectHooks();
+        CTaskSimpleGangDriveBy::InjectHooks();
         CTaskComplexObserveTrafficLightsAndAchieveHeading::InjectHooks();
         CTaskSimpleInAir::InjectHooks();
-        // CTaskComplexHitPedWithCar::InjectHooks();
+        CTaskComplexHitPedWithCar::InjectHooks();
         CTaskSimplePlayerOnFoot::InjectHooks();
         CTaskComplexFollowPedFootsteps::InjectHooks();
         CTaskComplexGetUpAndStandStill::InjectHooks();
-        // CTaskComplexGoPickUpEntity::InjectHooks();
+        CTaskComplexGoPickUpEntity::InjectHooks();
         CTaskSimpleDie__InjectHooks();
         CTaskSimpleDuck::InjectHooks();
         CTaskComplexPolicePursuit::InjectHooks();
@@ -1134,47 +1256,51 @@ void InjectHooksMain() {
         CTaskComplexFallAndGetUp::InjectHooks();
         CTaskComplexFollowNodeRoute::InjectHooks();
         CTaskComplexFollowLeaderInFormation::InjectHooks();
-        // CTaskSimpleTriggerLookAt::InjectHooks();
+        CTaskSimpleTriggerLookAt::InjectHooks();
         CTaskSimpleHitHead::InjectHooks();
         CTaskUtilityLineUpPedWithCar::InjectHooks();
         CTaskSimpleLand::InjectHooks();
         CTaskSimpleJetPack::InjectHooks();
-        // + CTaskSimpleSetStayInSamePlace::InjectHooks();
+        CTaskSimpleSetStayInSamePlace::InjectHooks();
         CTaskSimpleJump::InjectHooks();
         CTaskSimpleFall::InjectHooks();
         CTaskSimpleClimb::InjectHooks();
         CTaskComplexPlayHandSignalAnim::InjectHooks();
-        // CTaskComplexWaitForPed::InjectHooks();
+        CTaskComplexWaitForPed::InjectHooks();
         CTaskComplexJump::InjectHooks();
-        // CTaskComplexWanderStandard::InjectHooks();
+        CTaskComplexWanderStandard::InjectHooks();
         CTaskComplexSunbathe::InjectHooks();
         CTaskComplexEnterCar::InjectHooks();
-        // CTaskSimpleTogglePedThreatScanner::InjectHooks();
+        CTaskSimpleTogglePedThreatScanner::InjectHooks();
         CTaskComplexUseGoggles::InjectHooks();
-        // CTaskComplexCrossRoadLookAndAchieveHeading::InjectHooks();
+        CTaskComplexCrossRoadLookAndAchieveHeading::InjectHooks();
+        CTaskComplexBeInCouple::InjectHooks();
         CTaskComplexGoToPointAndStandStill::InjectHooks();
         CTaskSimpleAchieveHeading::InjectHooks();
         CTaskSimpleGiveCPR::InjectHooks();
-        // CTaskSimpleCarSetPedInAsPassenger::InjectHooks();
+        CTaskSimpleCarSetPedInAsPassenger::InjectHooks();
         CTaskComplexDriveFireTruck::InjectHooks();
         CTaskSimpleSwim::InjectHooks();
         CTaskComplexWalkRoundObject::InjectHooks();
         CTaskSimplePause::InjectHooks();
-        // CTaskComplexEnterCarAsPassenger::InjectHooks();
-        // + CTaskComplexEnterCarAsDriver::InjectHooks();
-        // CTaskSimpleNone::InjectHooks();
+        CTaskComplexEnterCarAsDriver::InjectHooks();
+        CTaskComplexEnterCarAsDriverTimed::InjectHooks();
+        CTaskComplexEnterCarAsPassenger::InjectHooks();
+        CTaskComplexEnterCarAsPassengerTimed::InjectHooks();
+        CTaskComplexEnterCarAsPassengerWait::InjectHooks();
+        CTaskSimpleNone::InjectHooks();
         CTaskComplexKillPedOnFoot::InjectHooks();
         CTaskSimpleThrowProjectile::InjectHooks();
         CTaskSimpleGoToPoint::InjectHooks();
-        // CTaskComplexWanderMedic::InjectHooks();
-        // CTaskSimpleCarDriveTimed::InjectHooks();
-        // CTaskComplexDriveWander::InjectHooks();
+        CTaskComplexWanderMedic::InjectHooks();
+        CTaskSimpleCarDriveTimed::InjectHooks();
+        CTaskComplexCarDriveWander::InjectHooks();
         CTaskSimpleStealthKill::InjectHooks();
-        // CTaskSimpleCarSetPedOut::InjectHooks();
+        CTaskSimpleCarSetPedOut::InjectHooks();
         CTaskSimpleAnim::InjectHooks();
         CTaskSimpleRunAnim::InjectHooks();
-        // CTaskComplexWanderCriminal::InjectHooks();
-        // CTaskComplexWanderProstitute::InjectHooks();
+        CTaskComplexWanderCriminal::InjectHooks();
+        CTaskComplexWanderProstitute::InjectHooks();
         CTaskComplexPartnerGreet::InjectHooks();
         CTaskComplexWalkRoundCar::InjectHooks();
         CTaskComplexMedicTreatInjuredPed::InjectHooks();
@@ -1182,17 +1308,17 @@ void InjectHooksMain() {
         CTaskComplexCarDrive::InjectHooks();
         CTaskComplexCarDriveMission::InjectHooks();
         CTaskComplexKillPedFromBoat::InjectHooks();
-        // CTaskComplexLeaveCar::InjectHooks();
+        CTaskComplexLeaveCar::InjectHooks();
         CTaskComplexTreatAccident::InjectHooks();
         CTaskComplexGoToPointAndStandStillTimed::InjectHooks();
         CTaskComplexPartnerShove::InjectHooks();
         CTaskSimpleRunNamedAnim::InjectHooks();
-        // CTaskComplexProstituteSolicit::InjectHooks();
+        CTaskComplexProstituteSolicit::InjectHooks();
         CTaskComplexStuckInAir::InjectHooks();
         CTaskSimpleHoldEntity::InjectHooks();
         CTaskSimpleGoTo::InjectHooks();
         CTaskComplexPartner::InjectHooks();
-        // CTaskSimpleCarSetPedInAsDriver::InjectHooks();
+        CTaskSimpleCarSetPedInAsDriver::InjectHooks();
         CTaskComplexWander::InjectHooks();
         CTaskSimplePutDownEntity::InjectHooks();
         CTaskComplexUseSwatRope::InjectHooks();
@@ -1205,12 +1331,12 @@ void InjectHooksMain() {
         CTaskComplexEnterBoatAsDriver::InjectHooks();
         CTaskSimpleFight::InjectHooks();
         CTaskComplexUseWaterCannon::InjectHooks();
-        // CTaskComplexDriveToPoint::InjectHooks();
+        CTaskComplexDriveToPoint::InjectHooks();
         CTaskSimpleSlideToCoord::InjectHooks();
-        // CTaskComplexPartnerDeal::InjectHooks();
+        CTaskComplexPartnerDeal::InjectHooks();
         CTaskSimplePickUpEntity::InjectHooks();
         CTaskComplexBeInGroup::InjectHooks();
-        // CTaskComplexBeCop::InjectHooks();
+        CTaskComplexBeCop::InjectHooks();
         CTaskComplexAvoidOtherPedWhileWandering::InjectHooks();
         CTaskComplexArrestPed::InjectHooks();
 
@@ -1232,7 +1358,7 @@ void InjectHooksMain() {
         CEventLeanOnVehicle::InjectHooks();
         CEventSeenCop::InjectHooks();
         CEventOnFire::InjectHooks();
-        // + CEventRevived::InjectHooks();
+        CEventRevived::InjectHooks();
         CEventHandlerHistory::InjectHooks();
         CEventEditableResponse::InjectHooks();
         CEventDamage::InjectHooks();
@@ -1240,16 +1366,16 @@ void InjectHooksMain() {
         CEventScriptedAttractor::InjectHooks();
         CEventGunShot::InjectHooks();
         CEventGunShotWhizzedBy::InjectHooks();
-        // + CEventGunAimedAt::InjectHooks();
-        // + CEventDeath::InjectHooks();
-        // + CEventDeadPed::InjectHooks();
-        // + CEventDraggedOutCar::InjectHooks();
-        // + CEventGotKnockedOverByCar::InjectHooks();
+        CEventGunAimedAt::InjectHooks();
+        CEventDeath::InjectHooks();
+        CEventDeadPed::InjectHooks();
+        CEventDraggedOutCar::InjectHooks();
+        CEventGotKnockedOverByCar::InjectHooks();
         CEventKnockOffBike::InjectHooks();
         CEventScriptCommand::InjectHooks();
         CEventSoundQuiet::InjectHooks();
-        // + CEventPedToChase::InjectHooks();
-        // + CEventPedToFlee::InjectHooks();
+        CEventPedToChase::InjectHooks();
+        CEventPedToFlee::InjectHooks();
         CEventPotentialWalkIntoVehicle::InjectHooks();
         CEventPotentialWalkIntoObject::InjectHooks();
         CEventPotentialWalkIntoFire::InjectHooks();
@@ -1268,8 +1394,8 @@ void InjectHooksMain() {
         CEventVehicleCollision::InjectHooks();
         CEventVehicleDamageCollision::InjectHooks();
         CEventHitByWaterCannon::InjectHooks();
-        // + CEventInWater::InjectHooks();
-        // + CEventCreatePartnerTask::InjectHooks();
+        CEventInWater::InjectHooks();
+        CEventCreatePartnerTask::InjectHooks();
         CEventInAir::InjectHooks();
         CEventStuckInAir::InjectHooks();
         CEventAcquaintancePed::InjectHooks();
@@ -1278,10 +1404,11 @@ void InjectHooksMain() {
         CEventLeaderQuitEnteringCarAsDriver::InjectHooks();
         CEventAreaCodes::InjectHooks();
         CEventLeaderEntryExit::InjectHooks();
-        // + CEventSpecial::InjectHooks();
-        // + CEventFireNearby::InjectHooks();
-        // + CEventGroupEvent::InjectHooks();
+        CEventSpecial::InjectHooks();
+        CEventFireNearby::InjectHooks();
+        CEventGroupEvent::InjectHooks();
         CEventGroup::InjectHooks();
+        CEventHealthReallyLow::InjectHooks();
         CEventGlobalGroup::InjectHooks();
         CEventPlayerCommandToGroup::InjectHooks();
         CEventPlayerCommandToGroupAttack::InjectHooks();
@@ -1290,22 +1417,22 @@ void InjectHooksMain() {
         CEventNewGangMember::InjectHooks();
         CEventEscalator::InjectHooks();
         CEventDanger::InjectHooks();
-        // + CEventSexyVehicle::InjectHooks();
-        // + CEventChatPartner::InjectHooks();
+        CEventSexyVehicle::InjectHooks();
+        CEventChatPartner::InjectHooks();
         CEventCopCarBeingStolen::InjectHooks();
         CEventHandler::InjectHooks();
         CEventAcquaintancePedHate::InjectHooks();
         CEventAcquaintancePedHateBadlyLit::InjectHooks();
-        // + CEventInteriorUseInfo
-        // + CEventLowAngerAtPlayer
-        // + CEventPedEnteredMyVehicle
-        // + CEventPotentialGetRunOver
-        // + CEventPotentialWalkIntoBuilding::InjectHooks();
-        // + CEventSexyPed
-        // + CEventSignalAtPed
-        // + CEventSoundLoud
-        // - CEventSource::InjectHooks();
-        // - CEventScanner::InjectHooks();
+        CEventInteriorUseInfo::InjectHooks();
+        CEventLowAngerAtPlayer::InjectHooks();
+        CEventPedEnteredMyVehicle::InjectHooks();
+        CEventPotentialGetRunOver::InjectHooks();
+        //CEventPotentialWalkIntoBuilding::InjectHooks(); // Doesn't exist on PC?
+        CEventSexyPed::InjectHooks();
+        //CEventSignalAtPed::InjectHooks(); // Doesn't exist on PC?
+        //CEventSoundLoud::InjectHooks(); // Doesn't exist on PC?
+        CEventSource::InjectHooks();
+        CEventScanner::InjectHooks();
     };
 
     const auto Fx = []() {
@@ -1384,10 +1511,27 @@ void InjectHooksMain() {
     Vehicle();
     Interior();
     Scripts();
-}
 
-void InjectHooksMain(HMODULE hThisDLL) {
-    ReversibleHooks::OnInjectionBegin(hThisDLL);
-    InjectHooksMain();
-    ReversibleHooks::OnInjectionEnd();
+    CCoverPoint::InjectHooks();
+    CCredits::InjectHooks();
+    CIdleCam::InjectHooks();
+    CMemoryMgr::InjectHooks();
+    CSearchLight::InjectHooks();
+    CVehicleSaveStructure::InjectHooks();
+    CConversationForPed::InjectHooks();
+    CPedToPlayerConversations::InjectHooks();
+    CDecision::InjectHooks();
+    CTaskComplexUseSequence::InjectHooks();
+    CTaskSequences::InjectHooks();
+    CTaskTimer::InjectHooks();
+    CTaskComplexChat::InjectHooks();
+    CPlayerSkin::InjectHooks();
+
+    NOTSA_LOG_INFO("InjectedHooksMain(): Finished in {} ms", std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::high_resolution_clock::now() - now).count());
+
+    CommandLine::PostHooksInjected();
+
+#if _DEBUG
+    CCurves::TestCurves();
+#endif
 }

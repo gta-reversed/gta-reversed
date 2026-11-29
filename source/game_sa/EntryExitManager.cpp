@@ -2,6 +2,11 @@
 
 #include "EntryExitManager.h"
 
+using EntryExitTreeNode = CQuadTreeNode<CEntryExit*>;
+auto& mp_QuadTree       = StaticRef<EntryExitTreeNode*>(0x96A7D0);
+
+auto& mp_poolEntryExits = StaticRef<CEntryExitsPool*>(0x96A7D8);
+
 void CEntryExitManager::InjectHooks() {
     RH_ScopedClass(CEntryExitManager);
     RH_ScopedCategoryGlobal();
@@ -16,7 +21,7 @@ void CEntryExitManager::InjectHooks() {
     RH_ScopedInstall(FindNearestDoor, 0x43F630);
     RH_ScopedInstall(FindNearestEntryExit, 0x43F4B0);
     RH_ScopedInstall(EnableBurglaryHouses, 0x43F180);
-    RH_ScopedInstall(GetPositionRelativeToOutsideWorld, 0x43F150, {.locked = true});
+    RH_ScopedInstall(GetPositionRelativeToOutsideWorld, 0x43F150, {.Locked = true});
     RH_ScopedInstall(PostEntryExitsCreation, 0x43F0A0);
     RH_ScopedInstall(LinkEntryExit, 0x43F050);
     RH_ScopedInstall(GetEntryExitIndex, 0x43EFD0);
@@ -30,7 +35,7 @@ void CEntryExitManager::InjectHooks() {
 void CEntryExitManager::Init() {
     ZoneScoped;
 
-    mp_QuadTree = new CQuadTreeNode(WORLD_BOUNDS, 4);
+    mp_QuadTree = new EntryExitTreeNode(WORLD_BOUNDS, 4);
 
     ms_exitEnterState = 0;
     ms_bDisabled = false;
@@ -88,24 +93,20 @@ void CEntryExitManager::Update() {
       || CEntryExitManager::ms_bDisabled;
 
     if (!bDontShowMarkers && ms_exitEnterState == 0) { // Moved `bDontShowMarkers` here from inner loop
-        CPtrListSingleLink<void*> matches{};
+        EntryExitTreeNode::ListType matches{};
+        mp_QuadTree->GetAllMatching(
+            CRect{ TheCamera.GetPosition() + TheCamera.m_mCameraMatrix.GetForward() * 30.f, 30.f },
+            matches
+        );
 
-        auto x = TheCamera.m_mCameraMatrix.GetForward().x * 30.0f + TheCamera.GetPosition().x;
-        auto y = TheCamera.m_mCameraMatrix.GetForward().y * 30.0f + TheCamera.GetPosition().y;
-        CRect rect(x - 30.0f, y - 30.0f, x + 30.0f, y + 30.0f);
-        mp_QuadTree->GetAllMatching(rect, matches);
-
-        for (CPtrListSingleLink<void*>::NodeType* it = matches.m_node, *next{}; it; it = next) {
-            next = it->Next;
-
-            auto* enex = static_cast<CEntryExit*>(it->Item);
+        for (auto* const enex : matches) {
             if (enex->bEnableAccess) {
-                if (   enex->m_pLink && enex->m_nArea == CGame::currArea  // Has link and link is in current area
-                    || !enex->m_pLink && enex->m_nArea != CGame::currArea // Has no link, and is not in current area
+                if (enex->m_Link && enex->m_Area == CGame::currArea     // Has link and link is in current area
+                    || !enex->m_Link && enex->m_Area != CGame::currArea // Has no link, and is not in current area
                 ) {
                     // !bDontShowMarkers check moved before the loop, as doing all this would be useless if bDontShowMarkers was false
                     if (const auto enexCenter = enex->GetPosition();  TheCamera.IsSphereVisible(enexCenter, 1.f)) {
-                        if (!CClock::GetIsTimeInRange(enex->m_nTimeOn, enex->m_nTimeOff)) {
+                        if (!CClock::GetIsTimeInRange(enex->m_TimeOn, enex->m_TimeOff)) {
                             continue;
                         }
 
@@ -129,14 +130,12 @@ void CEntryExitManager::Update() {
     } else {
         const auto& playerPos = FindPlayerEntity()->GetPosition();
         const auto pos = CVector2D{ playerPos.x, playerPos.y }; // todo: refactor
-        CPtrListSingleLink<void*> matches{};
+
+        EntryExitTreeNode::ListType matches{};
         mp_QuadTree->GetAllMatching(pos, matches);
 
         bool wasAnyMarkerInArea{};
-        for (CPtrListSingleLink<void*>::NodeType* it = matches.m_node, *next{}; it; it = next) {
-            next = it->Next;
-
-            auto* enex = static_cast<CEntryExit*>(it->Item);
+        for (auto* const enex : matches) {
             if (enex->bEnableAccess && enex->IsInArea(playerPos)) {
                 wasAnyMarkerInArea = true;
                 if (!bDontShowMarkers && enex->TransitionStarted(player)) {
@@ -160,7 +159,7 @@ void CEntryExitManager::AddEntryExitToStack(CEntryExit* enex) {
     
     if (ms_entryExitStackPosn > 0 && ms_entryExitStack[ms_entryExitStackPosn - 1] == enex) {
         ms_entryExitStackPosn--;
-    } else if (enex->m_nArea != AREA_CODE_NORMAL_WORLD) {
+    } else if (enex->m_Area != AREA_CODE_NORMAL_WORLD) {
         ms_entryExitStack[ms_entryExitStackPosn++] = enex;
     } else {
         ms_entryExitStackPosn = 0;
@@ -168,7 +167,7 @@ void CEntryExitManager::AddEntryExitToStack(CEntryExit* enex) {
 }
 
 /*!
-* @address 0x43FA00
+* @addr 0x43FA00
 * @brief Add a new entry exit
 *
 * @param timeOn If flag `BURGLARY_ACCESS` is not set it's going to define the value of enex->timeOn
@@ -183,7 +182,7 @@ int32 CEntryExitManager::AddOne(
     float entranceRangeX, float entranceRangeY, float entranceRangeZ /*unused*/,
     float exitX, float exitY, float exitZ,
     float exitAngle,
-    int32 area,
+    eAreaCodes area,
     CEntryExit::eFlags flags,
     int32 skyColor,
     int32 timeOn, int32 timeOff,
@@ -261,15 +260,12 @@ CObject* CEntryExitManager::FindNearestDoor(CEntryExit const& exit, float radius
 
 // 0x43F4B0
 int32 CEntryExitManager::FindNearestEntryExit(const CVector2D& position, float range, int32 ignoreArea) {
-    CPtrListSingleLink<void*> enexInRange{};
-    mp_QuadTree->GetAllMatching(CRect{ position, range }, enexInRange);
+    EntryExitTreeNode::ListType matches;
+    mp_QuadTree->GetAllMatching(CRect{ position, range }, matches);
 
     float closestDist2D{ 2.f * range };
     CEntryExit* closest{};
-    for (CPtrListSingleLink<void*>::NodeType* it = enexInRange.m_node, *next{}; it; it = next) {
-        next = it->Next;
-
-        auto* enex = static_cast<CEntryExit*>(it->Item);
+    for (auto* const enex : matches) {
         if (enex->GetLinkedOrThis()->GetArea() == ignoreArea) {
             continue;
         }
@@ -304,7 +300,7 @@ void CEntryExitManager::GetPositionRelativeToOutsideWorld(CVector& pos) {
 // 0x43F0A0
 void CEntryExitManager::PostEntryExitsCreation() {
     for (auto& enex : mp_poolEntryExits->GetAllValid()) {
-        if (enex.bCreateLinkedPair && !enex.m_pLink) {
+        if (enex.bCreateLinkedPair && !enex.m_Link) {
             LinkEntryExit(&enex);
         }
     }
@@ -316,19 +312,19 @@ void CEntryExitManager::LinkEntryExit(CEntryExit* enex) {
         return;
     }
 
-    const auto linkedEnExIdx{ GetEntryExitIndex(enex->m_szName, 0, CEntryExit::eFlags::CREATE_LINKED_PAIR) };
+    const auto linkedEnExIdx{ GetEntryExitIndex(enex->m_Name, 0, CEntryExit::eFlags::CREATE_LINKED_PAIR) };
     if (linkedEnExIdx == -1) {
         return;
     }
 
     if (const auto linkedEnEx{ mp_poolEntryExits->GetAt(linkedEnExIdx) }) {
-        enex->m_pLink = linkedEnEx;
-        if (linkedEnEx->m_pLink) {
-            linkedEnEx->m_pLink = enex;
+        enex->m_Link = linkedEnEx;
+        if (linkedEnEx->m_Link) {
+            linkedEnEx->m_Link = enex;
         }
         // ?????
-        linkedEnEx->m_nTimeOn = 0;
-        linkedEnEx->m_nTimeOff = 24;
+        linkedEnEx->m_TimeOn  = 0;
+        linkedEnEx->m_TimeOff = 24;
     }
 }
 
@@ -336,9 +332,9 @@ void CEntryExitManager::LinkEntryExit(CEntryExit* enex) {
 int32 CEntryExitManager::GetEntryExitIndex(const char* name, uint16 enabledFlags, uint16 disabledFlags) {
     for (auto&& [i, enex] : mp_poolEntryExits->GetAllValidWithIndex()) {
         // Remember: cast to `uint8` == mask by 0xFF
-        if ((uint8)(enex.m_nFlags & enabledFlags) == (uint8)enabledFlags
-            && (uint8)(enex.m_nFlags & disabledFlags) == 0) {
-            if (!_strnicmp(enex.m_szName, name, std::size(enex.m_szName))) {
+        if ((uint8)(enex.m_Flags & enabledFlags) == (uint8)enabledFlags
+            && (uint8)(enex.m_Flags & disabledFlags) == 0) {
+            if (!_strnicmp(enex.m_Name, name, std::size(enex.m_Name))) {
                 return i;
             }
         }
@@ -349,7 +345,7 @@ int32 CEntryExitManager::GetEntryExitIndex(const char* name, uint16 enabledFlags
 // 0x43ED80
 void CEntryExitManager::ResetAreaCodeForVisibleObjects() {
     while (ms_numVisibleEntities) {
-        ms_visibleEntityList[--ms_numVisibleEntities]->m_nAreaCode = (eAreaCodes)ms_oldAreaCode;
+        ms_visibleEntityList[--ms_numVisibleEntities]->SetAreaCode((eAreaCodes)ms_oldAreaCode);
     }
 }
 
@@ -363,9 +359,9 @@ void CEntryExitManager::SetAreaCodeForVisibleObjects() {
     const auto playerPed{ FindPlayerPed() };
 
     for (auto&& entity : std::span{ objsInFrustum, (size_t)numObjsInFrustum }) {
-        if (entity->m_nAreaCode == CGame::currArea && entity != playerPed) {
+        if (entity->GetAreaCode() == CGame::currArea && entity != playerPed) {
             ms_visibleEntityList[ms_numVisibleEntities++] = entity;
-            entity->m_nAreaCode = AREA_CODE_13;
+            entity->SetAreaCode(AREA_CODE_13);
 
             if (ms_numVisibleEntities >= 32) {
                 break;
@@ -379,7 +375,7 @@ void CEntryExitManager::SetAreaCodeForVisibleObjects() {
 // NOTSA (Code somewhat based on 0x43FC00)
 void CEntryExitManager::AddEnExToWorld(CEntryExit* enex) {
     // Calculate rotated corner positions (We ain't gonna use a matrix for this like they did, too complicated)
-    const auto& r  = enex->m_recEntrance;
+    const auto& r  = enex->m_EntranceRect;
     const auto  rc = r.GetCenter();
     CVector2D corners[]{
         { r.right, r.top },
@@ -388,7 +384,7 @@ void CEntryExitManager::AddEnExToWorld(CEntryExit* enex) {
 
     // Rotate it around the center
     for (auto& corner : corners) {
-        corner = rc + (corner - rc).RotatedBy(enex->m_fEntranceAngleRad); // NOTE: If doesn't work properly, negate (-angle) the angle
+        corner = rc + (corner - rc).RotatedBy(enex->m_EntranceAngleRad); // NOTE: If doesn't work properly, negate (-angle) the angle
     }
 
     const auto GetMinMaxAxis = [&](size_t axis) {
@@ -426,16 +422,17 @@ bool CEntryExitManager::Load() {
         const auto linkedIdx = CGenericGameStorage::LoadDataFromWorkBuffer<int16>();
 
         if (auto enex = mp_poolEntryExits->GetAt(enexIdx)) {
-            enex->m_nFlags = flags;
+            enex->m_Flags = flags;
             if (linkedIdx == -1) {
-                enex->m_pLink = nullptr;
+                enex->m_Link = nullptr;
             } else if (const auto linked = mp_poolEntryExits->GetAt(linkedIdx)) {
-                enex->m_pLink = linked;
+                enex->m_Link = linked;
             } else {
-                enex->m_pLink = nullptr;
+                enex->m_Link = nullptr;
             }
         } else {
-            NOTSA_UNREACHABLE(); // NOTSA - Probably corrupted save file or something.
+            // 2dfx entry-exits are re-created by streaming after the load, the original skips their records too
+            NOTSA_LOG_WARN("No entry-exit in slot {}, skipping its record", enexIdx);
         }
 
         CGenericGameStorage::LoadDataFromWorkBuffer(enexIdx);
@@ -449,25 +446,33 @@ bool CEntryExitManager::Save() {
     // Save entry exit stack
     CGenericGameStorage::SaveDataToWorkBuffer(ms_entryExitStackPosn);
     for (auto&& enex : std::span{ ms_entryExitStack, ms_entryExitStackPosn}) {
-        CGenericGameStorage::SaveDataToWorkBuffer((uint16)mp_poolEntryExits->GetIndex(enex));
+        CGenericGameStorage::SaveDataToWorkBuffer<uint16>(mp_poolEntryExits->GetIndex(enex));
     }
 
     // Save entry exits
     for (auto&& [i, enex] : mp_poolEntryExits->GetAllValidWithIndex()) {
         int16 data = -1;
-        if (enex.m_pLink) {
+        if (enex.m_Link) {
             // Make sure the link reference is valid
-            auto linkIndex = mp_poolEntryExits->GetIndex(enex.m_pLink);
-            if (mp_poolEntryExits->IsIndexInBounds(linkIndex)) {
+            auto linkIndex = mp_poolEntryExits->GetIndex(enex.m_Link);
+            if (mp_poolEntryExits->IsIndexInBounds(linkIndex) && !mp_poolEntryExits->IsFreeSlotAtIndex(linkIndex)) {
                 data = linkIndex;
             }
         }
-        CGenericGameStorage::SaveDataToWorkBuffer(i); // Enex idx in pool
-        CGenericGameStorage::SaveDataToWorkBuffer(enex.m_nFlags);
+        CGenericGameStorage::SaveDataToWorkBuffer<int16>(i); // Enex idx in pool
+        CGenericGameStorage::SaveDataToWorkBuffer(enex.m_Flags);
         CGenericGameStorage::SaveDataToWorkBuffer(data); // Linked enex idx in pool
     }
 
     // Mark the end of ENEX table
     CGenericGameStorage::SaveDataToWorkBuffer((int16)-1);
     return true;
+}
+
+CEntryExit* CEntryExitManager::GetInSlot(int32 slot) {
+    return mp_poolEntryExits->GetAt(slot);
+}
+
+CEntryExitsPool* CEntryExitManager::GetPool() {
+    return mp_poolEntryExits;
 }

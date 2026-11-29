@@ -7,13 +7,14 @@
 #pragma once
 
 #include <cstdlib> // RAND_MAX
+#include <extensions/utility.hpp>
 
 //! If you see this value USE THE INTEGER VERSION of `GetRandomNumberInRange`
-//! It's very important to do that, because the int version is exclusive
-//constexpr float RAND_MAX_INT_RECIPROCAL = 1.0f / static_cast<float>(RAND_MAX + 1); // 1.0 / 32768.0 == 1.0 / (RAND_MAX + 1) = 0.0000305175781
+//! It's very important to do that, because the int version will is exclusive
+constexpr float RAND_MAX_EXCLUSIVE_RECIPROCAL = 1.0f / static_cast<float>(RAND_MAX + 1); // 1.0 / 32768.0 == 1.0 / (RAND_MAX + 1) = 0.0000305175781
 
 //! If you see this value, USE THE FLOAT VERSION of `GetRandomNumberInRange`
-constexpr float RAND_MAX_FLOAT_RECIPROCAL = 1.0f / static_cast<float>(RAND_MAX);   // 1.0 / 32767.0 == 1.0 / RAND_MAX       = 0.0000305185094
+constexpr float RAND_MAX_INCLUSIVE_RECIPROCAL = 1.0f / static_cast<float>(RAND_MAX);   // 1.0 / 32767.0 == 1.0 / RAND_MAX       = 0.0000305185094
 
 //#define BETTER_RNG
 
@@ -105,19 +106,27 @@ namespace CGeneral { // More like `Math` (Or `Meth`, given how bad the code is, 
         return std::uniform_real_distribution<float>{min, max}(randomEngine);
 #else
         assert(max >= min); // Check is not empty range (We must use `>=` because the `int` version relies on it)
-        return lerp<T>(min, max, static_cast<float>(GetRandomNumber()) * RAND_MAX_FLOAT_RECIPROCAL);
+        return lerp<T>(min, max, static_cast<float>(GetRandomNumber()) * RAND_MAX_INCLUSIVE_RECIPROCAL);
 #endif
     }
 
     /**
-     * @addr 0x407180
      * @param min Minimum value
-     * @param max Maximum value. Must be greater than min.
-     * @return A pseudo-random number between min and max, exclusive [min, max).
+     * @param max Maximum value. Must be greater than min (or at least equal to `min` if `inclusive` is `true`).
+     * @return A pseudo-random number between min and max - by default exclusive ( eg.: [min, max) ) 
      */
     template<std::integral T>
-    inline T GetRandomNumberInRange(T min, T max) {
-        return static_cast<T>(GetRandomNumberInRange<float>(static_cast<float>(min), static_cast<float>(max) - 1.f)); // substraction in floating point because integer might underflow (if unsigned)
+    inline T GetRandomNumberInRange(T min, T max, bool inclusive = false) {
+        if (inclusive) {
+            assert(max >= min && "Range can't be empty");
+        } else {
+            assert(max > min && "Range can't be empty");
+        }
+        return static_cast<T>(lerp<T>(
+            min,
+            max,
+            static_cast<float>(GetRandomNumber()) * (inclusive ? RAND_MAX_INCLUSIVE_RECIPROCAL : RAND_MAX_EXCLUSIVE_RECIPROCAL)
+        ));
     }
 
     /**
@@ -159,4 +168,44 @@ namespace CGeneral { // More like `Math` (Or `Meth`, given how bad the code is, 
     * @brief Set the random seed
     */
     static void SetRandomSeed(uint32 s) { srand(s); }
+
+    template<typename T = float>
+    struct PiecewisePair {
+        float x;
+        T     y;
+    };
+
+    /*
+    * @brief Do piecewise calculation - Input range should be sorted by `x` in lower -> higher order
+    */
+    template<typename T = float, notsa::range_of<PiecewisePair<T>> R = std::initializer_list<PiecewisePair<T>>>
+    constexpr static T GetPiecewiseLinear(R&& r, float x) {
+        assert(!rng::empty(r));
+
+        // Not necessary to check tbh
+        if (std::size(r) == 1) {
+            return std::begin(r)->y;
+        }
+
+        // Out of range in the beginning?
+        if (const auto b = std::begin(r); x <= b->x) {
+            return b->y;
+        }
+
+        // Out of range on the end?
+        if (const auto l = std::prev(std::end(r)); x >= l->x) {
+            return l->y;
+        }
+
+        // Find high point
+        const auto hi = rng::find_if(r | rng::views::drop(1), [x](auto&& p) { // Drop 0th element, because we need `prev` to be valid
+            return p.x >= x;
+        });
+
+        // Find low point
+        const auto lo = std::prev(hi);
+
+        // Calculate `y` between these 2 points according to `x`
+        return lerp(lo->y, hi->y, invLerp(lo->x, hi->x, x));
+    }
 };

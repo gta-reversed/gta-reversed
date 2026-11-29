@@ -373,7 +373,7 @@ bool CTaskComplexFollowNodeRoute::MakeAbortable(CPed* ped, eAbortPriority priori
                 case TASK_SIMPLE_GO_TO_POINT:
                 case TASK_SIMPLE_GO_TO_POINT_FINE: {
                     const auto tGoToSubTask = static_cast<CTaskSimpleGoTo*>(m_pSubTask);
-                    if (CPedGeometryAnalyser::IsEntityBlockingTarget(vehicle, tGoToSubTask->GetTargetPt(), tGoToSubTask->GetTargetPtRadius())) {
+                    if (CPedGeometryAnalyser::IsEntityBlockingTarget(*vehicle, tGoToSubTask->GetTargetPt(), tGoToSubTask->GetTargetPtRadius())) {
                         tGoToSubTask->SetTargetPtRadius((ped->GetPosition() - vehicle->GetPosition()).Magnitude2D());
                     }
                 }
@@ -439,9 +439,7 @@ CTask* CTaskComplexFollowNodeRoute::CreateNextSubTask(CPed* ped) {
 
 // 0x671800
 CTask* CTaskComplexFollowNodeRoute::CreateFirstSubTask(CPed* ped) {
-    if (m_TimeToFinishMs >= 0) {
-        m_FinishedTimer.Start(m_TimeToFinishMs);
-    }
+    m_FinishedTimer.StartIfInterval(m_TimeToFinishMs);
 
     if (m_bUseBlending) {
         m_SpeedDecreaseDist = m_SpeedIncreaseDist = 0.0;

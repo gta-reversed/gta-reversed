@@ -47,14 +47,7 @@ CTask* CTaskComplexKillPedGroupOnFoot::CreateSubTask(eTaskType taskType, CPed* p
     case TASK_FINISHED:
         return nullptr;
     case TASK_COMPLEX_KILL_PED_ON_FOOT: {
-        return new CTaskComplexKillPedOnFoot{
-            m_currPedToKill,
-            -1,
-            0,
-            0,
-            0,
-            true
-        };
+        return new CTaskComplexKillPedOnFoot{ m_currPedToKill };
     }
     case TASK_NONE:
         return new CTaskSimpleNone{};
@@ -71,7 +64,7 @@ CPed* CTaskComplexKillPedGroupOnFoot::ComputeNearestLivingGroupPed(CPed& ped, bo
         if (!flag) {
             if (const auto grp = ped.GetGroup()) {
                 if (const auto leader = grp->GetMembership().GetLeader()) {
-                    return leader->m_pTargetedObject && leader->m_pTargetedObject->IsPed()
+                    return leader->m_pTargetedObject && leader->m_pTargetedObject->GetIsTypePed()
                         ? leader->m_pTargetedObject->AsPed()
                         : ComputeNearestLivingGroupPed(ped, true);
                 }
@@ -89,7 +82,7 @@ CPed* CTaskComplexKillPedGroupOnFoot::ComputeNearestLivingGroupPed(CPed& ped, bo
         }
         if (mem.IsPlayer()) {
             if (const auto wanted = mem.AsPlayer()->GetWanted()) {
-                if (wanted->m_nCopsInPursuit && ped.m_nPedType != PED_TYPE_COP && ped.IsCreatedBy(PED_GAME)) {
+                if (wanted->m_NumCopsInPursuit && ped.m_nPedType != PED_TYPE_COP && ped.IsCreatedBy(PED_GAME)) {
                     return false;
                 }
             }
