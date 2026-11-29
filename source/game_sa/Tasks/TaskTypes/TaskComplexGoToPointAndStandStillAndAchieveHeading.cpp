@@ -9,7 +9,7 @@ void CTaskComplexGoToPointAndStandStillAndAchieveHeading::InjectHooks() {
     RH_ScopedVirtualClass(CTaskComplexGoToPointAndStandStillAndAchieveHeading, 0x86FE58, 11);
     RH_ScopedCategory("Tasks/TaskTypes");
 
-    RH_ScopedConstructorInstall(0x668CD0, "1", {}, int32, const CVector&, float, float, float, float);
+    RH_ScopedConstructorInstall(0x668CD0, "1", {}, eMoveState, const CVector&, float, float, float, float);
     RH_ScopedDestructorInstall(0x668D40);
 
     RH_ScopedInstall(CreateSubTask, 0x668D50);
