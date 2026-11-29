@@ -97,7 +97,7 @@ void CTaskComplexSmartFleePoint::SetFleePosition(const CVector& fleePos, float s
 bool CTaskComplexSmartFleePoint::MakeAbortable(CPed* ped, eAbortPriority priority, CEvent const* event) {
     if (priority == ABORT_PRIORITY_LEISURE) {
         m_fleeTimeMs = -1;
-        m_timer.SetOutOfTime();
+        m_timer.SetAsOutOfTime();
     }
     return m_pSubTask->MakeAbortable(ped, priority, event);
 }
