@@ -20,7 +20,7 @@
 // 0x63C340
 CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle* vehicle, CTaskUtilityLineUpPedWithCar* utilityTask, bool updateCurrentVehicle) :
     m_Vehicle{ vehicle },
-    m_TaskUtilityLineUpPedWithCar{ utilityTask ? new CTaskUtilityLineUpPedWithCar{ CVector{}, 0, utilityTask->GetDoorOpenPosType(), utilityTask->GetTargetDoor() } : nullptr },
+    m_TaskUtilityLineUpPedWithCar{ utilityTask ? new CTaskUtilityLineUpPedWithCar(CVector{}, 0, utilityTask->GetDoorOpenPosType(), utilityTask->GetTargetDoor()) : nullptr },
     m_UpdateCurrentVehicle{ updateCurrentVehicle } {
 }
 

@@ -44,7 +44,6 @@ bool CTaskSimpleCarSetTempAction::ProcessPed(CPed* ped) {
 
     if (!m_Vehicle) {
         m_Vehicle = ped->m_pVehicle;
-        CEntity::SafeRegisterRef(m_Vehicle);
     }
 
     if (CTaskSimpleCarDrive::ProcessPed(ped)) {
