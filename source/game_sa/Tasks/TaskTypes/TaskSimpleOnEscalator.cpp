@@ -15,7 +15,16 @@ CTaskSimpleOnEscalator::CTaskSimpleOnEscalator(const CTaskSimpleOnEscalator&) :
 
 // 0x62F520
 bool CTaskSimpleOnEscalator::ProcessPed(CPed* ped) {
-    return plugin::CallMethodAndReturn<bool, 0x62F520, CTaskSimpleOnEscalator*, CPed*>(this, ped);
+    CTaskSimpleStandStill::ProcessPed(ped);
+
+    auto* const step = ped->m_pContactEntity;
+    if (!step || (step->GetModelIndex() != ModelIndices::MI_ESCALATORSTEP && step->GetModelIndex() != ModelIndices::MI_ESCALATORSTEP8)) {
+        return true;
+    }
+
+    // NOTE: The original uses `LimitRadianAngle(GetRadianAngleBetweenPoints(x, y, 0, 0))`, which gives `-PI` (not `0`) for a step that isn't moving
+    ped->m_fAimingRotation = step->AsPhysical()->GetMoveSpeed().Heading();
+    return false;
 }
 
 void CTaskSimpleOnEscalator::InjectHooks() {
@@ -27,5 +36,5 @@ void CTaskSimpleOnEscalator::InjectHooks() {
 
     RH_ScopedVMTInstall(Clone, 0x4B86C0);
     RH_ScopedVMTInstall(GetTaskType, 0x4B8720);
-    RH_ScopedVMTInstall(ProcessPed, 0x62F520, { .Reversed = false });
+    RH_ScopedVMTInstall(ProcessPed, 0x62F520);
 }
