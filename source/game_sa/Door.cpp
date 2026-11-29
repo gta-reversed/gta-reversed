@@ -56,19 +56,24 @@ bool CDoor::Process(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const CVecto
 
     // 0x6F41B2
     // Rotate the direction around the door's axis by the current angle
-    // NOTE: OG has no Y axis case, `torque` ends up being `sin(m_angle)` there by accident
-    assert(m_Axis != DOOR_AXIS_Y); // Test
-
     const auto sinAngle = std::sin(m_Angle);
-    const auto cosAngle = std::cos(m_Angle);
-    const auto a        = (m_Axis + 1) % 3;
-    const auto b        = (m_Axis + 2) % 3;
-    const auto newA     = cosAngle * dirn[a] - sinAngle * dirn[b];
-    const auto newB     = sinAngle * dirn[a] + cosAngle * dirn[b];
-    dirn[a]             = newA;
-    dirn[b]             = newB;
+    float      torque{};
+    if (m_Axis == DOOR_AXIS_X || m_Axis == DOOR_AXIS_Z) {
+        const auto cosAngle = std::cos(m_Angle);
+        const auto a        = (m_Axis + 1) % 3;
+        const auto b        = (m_Axis + 2) % 3;
+        const auto newA     = cosAngle * dirn[a] - sinAngle * dirn[b];
+        const auto newB     = sinAngle * dirn[a] + cosAngle * dirn[b];
+        dirn[a]             = newA;
+        dirn[b]             = newB;
+        torque              = accel.Cross(dirn)[m_Axis];
+    } else {
+        // NOTE: OG do not process Y for cars (e.g. gullwing doors)
+        // only case is Marquis and its usage is very specific
+        assert(vehicle->IsBoat());
+        torque = sinAngle;
+    }
 
-    const auto torque   = accel.Cross(dirn)[m_Axis];
     // Cutscene or airborne chassis parts use reduced rates
     const auto useReducedChassisRates = TheCamera.m_bWideScreenOn || (vehicle->IsAutomobile() && !vehicle->AsAutomobile()->m_nNumContactWheels);
 
@@ -138,23 +143,25 @@ bool CDoor::Process(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const CVecto
 bool CDoor::ProcessImpact(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const CVector& oldTurnSpeed, Const CVector& offset) {
     constexpr auto POP_OPEN_DOOR_ACCEL_LIMIT = 0.1f; // 0x8D3968
 
-    const auto accel = vehicle->GetSpeed(offset) - (oldTurnSpeed.Cross(offset) + oldMoveSpeed);  // vel/oldVel
+    const auto oldVelocity = oldTurnSpeed.Cross(offset) + oldMoveSpeed;
+    const auto accel       = vehicle->GetSpeed(offset) - oldVelocity;
 
     auto dirn = CVector{};
     switch (doorFlags.Direction) {
-    case DOOR_AXIS_X:     dirn = vehicle->GetRight(); break;
-    case DOOR_AXIS_Y:     dirn = vehicle->GetForward(); break;
-    case DOOR_AXIS_Z:     dirn = vehicle->GetUp(); break;
-    case DOOR_AXIS_NEG_X: dirn = -vehicle->GetRight(); break;
+    case DOOR_AXIS_X:     dirn = vehicle->GetRight();    break;
+    case DOOR_AXIS_Y:     dirn = vehicle->GetForward();  break;
+    case DOOR_AXIS_Z:     dirn = vehicle->GetUp();       break;
+    case DOOR_AXIS_NEG_X: dirn = -vehicle->GetRight();   break;
     case DOOR_AXIS_NEG_Y: dirn = -vehicle->GetForward(); break;
-    case DOOR_AXIS_NEG_Z: dirn = -vehicle->GetUp(); break;
-    default:              NOTSA_UNREACHABLE(); break;
+    case DOOR_AXIS_NEG_Z: dirn = -vehicle->GetUp();      break;
+    default:              NOTSA_UNREACHABLE();           break;
     }
 
-    // Angular velocity along the desired axis; NOTE: OG has no Y axis case
-    assert(m_Axis != DOOR_AXIS_Y); // Test
+    // NOTE: OG only computes the cross product for the X and Z axes, for Y axis its oldVelocity.y
+    const auto torque = (m_Axis == DOOR_AXIS_X || m_Axis == DOOR_AXIS_Z)
+        ? accel.Cross(dirn)[m_Axis]
+        : oldVelocity.y;
 
-    const auto torque = accel.Cross(dirn)[m_Axis];
     const auto limit = CGeneral::GetRandomNumberInRange(0.75f, 1.5f) * POP_OPEN_DOOR_ACCEL_LIMIT;
 
     // Is there enough acceleration to pop the door open?
