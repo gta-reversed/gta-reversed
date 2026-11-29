@@ -44,7 +44,7 @@ bool CDoor::Process(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const CVecto
     accel     = vehicle->GetMatrix().InverseTransformVector(accel);
 
     auto dirn = CVector{};
-    switch (doorFlags.Axis) {
+    switch (doorFlags.DirAxis) {
     case DOOR_AXIS_X:     dirn.x = 1.0f; break;
     case DOOR_AXIS_Y:     dirn.y = 1.0f; break;
     case DOOR_AXIS_Z:     dirn.z = 1.0f; break;
@@ -147,7 +147,7 @@ bool CDoor::ProcessImpact(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const 
     const auto accel       = vehicle->GetSpeed(offset) - oldVelocity;
 
     auto dirn = CVector{};
-    switch (doorFlags.Axis) {
+    switch (doorFlags.DirAxis) {
     case DOOR_AXIS_X:     dirn = vehicle->GetRight();    break;
     case DOOR_AXIS_Y:     dirn = vehicle->GetForward();  break;
     case DOOR_AXIS_Z:     dirn = vehicle->GetUp();       break;
