@@ -40,6 +40,11 @@
     "IsReversed": true
   },
   {
+    "Category": "CPatrolRoute",
+    "Name": "Reverse",
+    "IsReversed": true
+  },
+  {
     "Category": "CControllerConfigManager",
     "Name": "Constructor",
     "IsReversed": true
@@ -25901,8 +25906,13 @@
   },
   {
     "Category": "CTaskComplexFollowPatrolRoute",
+    "Name": "GetNextSubTaskType",
+    "IsReversed": true
+  },
+  {
+    "Category": "CTaskComplexFollowPatrolRoute",
     "Name": "CreateSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowPatrolRoute",
@@ -25917,17 +25927,17 @@
   {
     "Category": "CTaskComplexFollowPatrolRoute",
     "Name": "MakeAbortable",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowPatrolRoute",
     "Name": "CreateNextSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowPatrolRoute",
     "Name": "CreateFirstSubTask",
-    "IsReversed": false
+    "IsReversed": true
   },
   {
     "Category": "CTaskComplexFollowPatrolRoute",

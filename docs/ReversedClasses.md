@@ -1,22 +1,22 @@
 # Reimplementation progress (*): 94%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 29, 2026 at 11:41:51 UTC
-(Triggered by commit [3bf85fc0](https://github.com/gta-reversed/gta-reversed/commit/3bf85fc0067a4bf6bda46b091f6031a8c44c2ddc))
+Last update was at Nov 29, 2026 at 12:23:22 UTC
+(Triggered by commit [c6207bd2](https://github.com/gta-reversed/gta-reversed/commit/c6207bd2c71af0c0c851bbd21ae2fdf145258649))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8381 out of 8944 functions done in 797 categories)
+## Stats (8387 out of 8946 functions done in 797 categories)
 
-#### Completely reversed categories (708/797) [89%]
+#### Completely reversed categories (709/797) [89%]
 
 <details>
 <summary>See list of categories</summary>
 - CDoor (6)<br />
-- CPatrolRoute (2)<br />
+- CPatrolRoute (3)<br />
 - CControllerConfigManager (58)<br />
 - CFormation (9)<br />
 - CHandShaker (3)<br />
@@ -386,6 +386,7 @@ Last update was at Nov 29, 2026 at 11:41:51 UTC
 - CTaskComplexFleePoint (11)<br />
 - CTaskComplexFleeShooting (8)<br />
 - CTaskComplexFollowLeaderAnyMeans (8)<br />
+- CTaskComplexFollowPatrolRoute (10)<br />
 - CTaskComplexFollowPointRoute (13)<br />
 - CTaskComplexGangJoinRespond (7)<br />
 - CTaskComplexGangLeader (13)<br />
@@ -726,7 +727,7 @@ Last update was at Nov 29, 2026 at 11:41:51 UTC
 
 </details>
 
-#### Partially reversed categories (81/797) [10%]
+#### Partially reversed categories (80/797) [10%]
 
 <details>
 <summary>See list of categories</summary>
@@ -770,7 +771,6 @@ Last update was at Nov 29, 2026 at 11:41:51 UTC
 - CEventScanner (1/4) [25%]<br />
 - CTaskAllocatorKillThreatsBasic (5/6) [83%]<br />
 - CTaskGangHassleVehicle (4/8) [50%]<br />
-- CTaskComplexFollowPatrolRoute (5/9) [56%]<br />
 - CTaskComplexKillCriminal (9/11) [82%]<br />
 - CTaskComplexKillPedOnFootArmed (9/11) [82%]<br />
 - CTaskComplexLeaveCarAndWander (4/8) [50%]<br />
