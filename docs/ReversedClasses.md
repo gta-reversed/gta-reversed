@@ -1,17 +1,17 @@
 # Reimplementation progress (*): 94%
 This file is updated automatically every time the `hooks.json` file is updated (which happens every time there are changes to hooks made by a commit), and shows the current progress of reversed categories in the project.
 
-Last update was at Nov 29, 2026 at 14:17:01 UTC
-(Triggered by commit [af4ad48e](https://github.com/gta-reversed/gta-reversed/commit/af4ad48eae27a82fd03a08f7a84d81b6182c5699))
+Last update was at Nov 29, 2026 at 22:36:17 UTC
+(Triggered by commit [a6a49c29](https://github.com/gta-reversed/gta-reversed/commit/a6a49c293d42e2b264ee9f02d56cfc6893a39b4c))
 
 ## (*) Disclaimers
 **The progress** is based on the number of functions we have documented and reimplemented, so it might not completely reflect the actual progress, it's meant to be a rough estimate.
 
 **The percentages and the number of categories** shown here may not be completely accurate, because not all categories and functions are documented yet.
 
-## Stats (8393 out of 8947 functions done in 797 categories)
+## Stats (8398 out of 8949 functions done in 797 categories)
 
-#### Completely reversed categories (713/797) [89%]
+#### Completely reversed categories (715/797) [90%]
 
 <details>
 <summary>See list of categories</summary>
@@ -186,6 +186,7 @@ Last update was at Nov 29, 2026 at 14:17:01 UTC
 - CPlaneTrail (3)<br />
 - CPlaneTrails (4)<br />
 - CPickup (12)<br />
+- CPickups (37)<br />
 - CPedIK (9)<br />
 - CCustomBuildingPipeline (7)<br />
 - Securom (2)<br />
@@ -531,6 +532,7 @@ Last update was at Nov 29, 2026 at 14:17:01 UTC
 - CTaskComplexUseMobilePhone (10)<br />
 - CTaskSimpleStandStill (3)<br />
 - CTaskSimpleScratchHead (4)<br />
+- CTaskSimpleUseGun (21)<br />
 - CTaskComplexObserveTrafficLightsAndAchieveHeading (5)<br />
 - CTaskSimpleInAir (4)<br />
 - CTaskSimplePlayerOnFoot (12)<br />
@@ -731,7 +733,7 @@ Last update was at Nov 29, 2026 at 14:17:01 UTC
 
 </details>
 
-#### Partially reversed categories (77/797) [10%]
+#### Partially reversed categories (75/797) [9%]
 
 <details>
 <summary>See list of categories</summary>
@@ -759,7 +761,6 @@ Last update was at Nov 29, 2026 at 14:17:01 UTC
 - CPlayerInfo (26/29) [90%]<br />
 - CPathFind (54/62) [87%]<br />
 - CRadar (63/65) [97%]<br />
-- CPickups (35/37) [95%]<br />
 - CCustomBuildingRenderer (3/7) [43%]<br />
 - CProjectileInfo (2/12) [17%]<br />
 - CPools (16/19) [84%]<br />
@@ -781,7 +782,6 @@ Last update was at Nov 29, 2026 at 14:17:01 UTC
 - CTaskSimpleDead (5/6) [83%]<br />
 - CTaskSimpleCarDrive (7/13) [54%]<br />
 - CTaskComplexPartnerChat (4/6) [67%]<br />
-- CTaskSimpleUseGun (18/19) [95%]<br />
 - CTaskSimpleGangDriveBy (11/13) [85%]<br />
 - CTaskComplexHitPedWithCar (6/10) [60%]<br />
 - CTaskSimpleJetPack (13/14) [93%]<br />
