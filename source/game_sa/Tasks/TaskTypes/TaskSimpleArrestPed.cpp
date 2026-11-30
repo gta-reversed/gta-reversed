@@ -6,17 +6,16 @@ void CTaskSimpleArrestPed__InjectHooks() {
     RH_ScopedVirtualClass(CTaskSimpleArrestPed, 0x870984, 9);
     RH_ScopedCategory("Tasks/TaskTypes");
 
+    RH_ScopedConstructorInstall(0x68B620, "1", {}, CPed*);
+    RH_ScopedDestructorInstall(0x68B690);
     RH_ScopedVMTInstall(MakeAbortable, 0x68B740);
     RH_ScopedVMTInstall(ProcessPed, 0x68B8A0);
     RH_ScopedInstall(StartAnim, 0x68B7E0);
 }
 
 // 0x68B620
-CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed* ped) {
-    m_Ped = ped;
-    m_bFinished = false;
-    m_Assoc = nullptr;
-    CEntity::SafeRegisterRef(m_Ped);
+CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed* ped) :
+    m_Ped{ ped } {
 }
 
 // 0x68B690
@@ -24,8 +23,6 @@ CTaskSimpleArrestPed::~CTaskSimpleArrestPed() {
     if (m_Assoc) {
         m_Assoc->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, nullptr);
     }
-
-    CEntity::SafeCleanUpRef(m_Ped);
 
     if (m_Assoc && m_Ped && !m_Ped->IsPlayer()) {
         if (m_Ped->bInVehicle && m_Ped->m_nPedState == PEDSTATE_ARRESTED) {
@@ -65,7 +62,7 @@ bool CTaskSimpleArrestPed::MakeAbortable(CPed* ped, eAbortPriority priority, con
 
 // 0x0
 bool CTaskSimpleArrestPed::ProcessPed(CPed* ped) {
-    if (m_bFinished)
+    if (m_IsFinished)
         return false;
 
     if (m_Assoc) {
@@ -118,6 +115,6 @@ void CTaskSimpleArrestPed::StartAnim(CPed* ped) {
 // 0x68B7D0
 void CTaskSimpleArrestPed::FinishAnimArrestPedCB(CAnimBlendAssociation* assoc, void* data) {
     auto task = static_cast<CTaskSimpleArrestPed*>(data);
-    task->m_bFinished = true;
+    task->m_IsFinished = true;
     task->m_Assoc = nullptr;
 }
