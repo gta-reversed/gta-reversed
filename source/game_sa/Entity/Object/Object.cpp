@@ -811,7 +811,7 @@ void CObject::Init() {
 
         auto* ami = mi->AsAtomicModelInfoPtr();
         if (ami && ami->SwaysInWind() && !physicalFlags.bDisableCollisionForce) {
-            auto& bbox = mi->GetColModel()->GetBoundingBox();
+            auto& bbox          = mi->GetColModel()->GetBoundingBox();
             m_vecCentreOfMass.z = bbox.m_vecMin.z + bbox.GetHeight() * 0.2F;
         }
     }
