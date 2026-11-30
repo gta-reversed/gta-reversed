@@ -137,13 +137,13 @@ CEntity* CPlayerInfo::FindObjectToSteal(CPed* ped) {
     constexpr auto MAX_DIST_SQ    = 4.5f;
     constexpr auto BEHIND_PENALTY = 10.f;
 
-    const auto&   fwd   = ped->GetForward();
-    const CVector point = ped->GetPosition() + fwd * (SCAN_RADIUS * 0.5f);
+    const auto&   fwd             = ped->GetForward();
+    const CVector point           = ped->GetPosition() + fwd * (SCAN_RADIUS * 0.5f);
 
-    const int32 startSectorX = std::max(CWorld::GetSectorX(point.x - SCAN_RADIUS), 0);
-    const int32 startSectorY = std::max(CWorld::GetSectorY(point.y - SCAN_RADIUS), 0);
-    const int32 endSectorX   = std::min(CWorld::GetSectorX(point.x + SCAN_RADIUS), MAX_SECTORS_X - 1);
-    const int32 endSectorY   = std::min(CWorld::GetSectorY(point.y + SCAN_RADIUS), MAX_SECTORS_Y - 1);
+    const int32 startSectorX      = std::max(CWorld::GetSectorX(point.x - SCAN_RADIUS), 0);
+    const int32 startSectorY      = std::max(CWorld::GetSectorY(point.y - SCAN_RADIUS), 0);
+    const int32 endSectorX        = std::min(CWorld::GetSectorX(point.x + SCAN_RADIUS), MAX_SECTORS_X - 1);
+    const int32 endSectorY        = std::min(CWorld::GetSectorY(point.y + SCAN_RADIUS), MAX_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
 
@@ -245,7 +245,7 @@ void CPlayerInfo::FindClosestCarSectorList(CPtrListDoubleLink<CVehicle*>& ptrLis
         CVector vehPos = veh->GetPosition();
         vehPos.z += 1.f - veh->GetHeightAboveRoad();
 
-        const auto& pedPos = ped->GetPosition();
+        const auto& pedPos        = ped->GetPosition();
         const auto  IsOnSameLevel = [&] {
             auto heightDiff = pedPos.z - vehPos.z;
             if (veh->GetModelIndex() == MODEL_AT400) {
