@@ -55,9 +55,9 @@ void CWeapon::InjectHooks() {
     RH_ScopedInstall(LaserScopeDot, 0x73A8D0);
     RH_ScopedInstall(FireM16_1stPerson, 0x741C00);
     RH_ScopedInstall(Fire, 0x742300);
-    RH_ScopedGlobalInstall(DoTankDoomAiming, 0x73D1E0, { .Reversed = false });
+    RH_ScopedGlobalInstall(DoTankDoomAiming, 0x73D1E0);
     RH_ScopedGlobalInstall(DoDriveByAutoAiming, 0x73D720, { .Reversed = false });
-    RH_ScopedGlobalInstall(FindNearestTargetEntityWithScreenCoors, 0x73E240, { .Reversed = false });
+    RH_ScopedGlobalInstall(FindNearestTargetEntityWithScreenCoors, 0x73E240);
     RH_ScopedGlobalInstall(EvaluateTargetForHeatSeekingMissile, 0x73E560);
     RH_ScopedGlobalInstall(CheckForShootingVehicleOccupant, 0x73F480, { .Reversed = false });
     RH_ScopedGlobalInstall(PickTargetForHeatSeekingMissile, 0x73F910);
@@ -961,13 +961,13 @@ void CWeapon::FireInstantHitFromCar2(CVector startPoint, CVector endPoint, CVehi
 // 0x73CDC0
 void CWeapon::DoDoomAiming(CEntity* owner, CVector* start, CVector* end) {
     int16 inRangeCount{};
-    std::array<CEntity*, 16> objInRange{};
+    std::array<CEntity*, 15> objInRange{};
     CWorld::FindObjectsInRange(*start, (*start - *end).Magnitude(), true, &inRangeCount, (int16)objInRange.size(), objInRange.data(), false, true, true, false, false);
 
     CEntity* closestEntity{};
     float    closestDist{ 10'000 };
     for (auto entity : std::span{ objInRange.begin(), (size_t)inRangeCount }) {
-        if (entity == owner || owner->AsPed()->CanSeeEntity(entity, PI / 8.f)) { // todo: add check owner->GetIsTypePed() NOTSA
+        if (entity == owner || !owner->AsPed()->CanSeeEntity(entity, PI / 8.f)) { // todo: add check owner->GetIsTypePed() NOTSA
             continue;
         }
 
@@ -1010,7 +1010,57 @@ void CWeapon::DoDoomAiming(CEntity* owner, CVector* start, CVector* end) {
 
 // 0x73D1E0
 void CWeapon::DoTankDoomAiming(CEntity* vehicle, CEntity* owner, CVector* startPoint, CVector* endPoint) {
-    plugin::Call<0x73D1E0, CEntity*, CEntity*, CVector*, CVector*>(vehicle, owner, startPoint, endPoint);
+    const auto shotDir    = *endPoint - *startPoint;
+    const auto shotLength = shotDir.Magnitude();
+
+    int16                    inRangeCount{};
+    std::array<CEntity*, 15> objInRange{};
+    CWorld::FindObjectsInRange(*startPoint, shotLength, true, &inRangeCount, (int16)objInRange.size(), objInRange.data(), false, true, false, false, false);
+
+    const auto Flatten = [](const CVector& v) {
+        return CVector{ v.x, v.y, 0.f };
+    };
+
+    const auto shotSlope = shotDir.z / shotLength;
+    CEntity*   closestEntity{};
+    float      closestDist{ 10'000.f };
+    for (auto* const entity : std::span{ objInRange.begin(), (size_t)inRangeCount }) {
+        if (entity == vehicle || entity == owner) {
+            continue;
+        }
+
+        switch (entity->GetStatus()) {
+        case STATUS_TRAIN_MOVING:
+        case STATUS_TRAIN_NOT_MOVING:
+            continue;
+        }
+        if (entity->GetIsTypeVehicle() && entity->AsVehicle()->physicalFlags.bRenderScorched) {
+            continue;
+        }
+
+        const auto dist2D     = (vehicle->GetPosition2D() - entity->GetPosition2D()).Magnitude();
+        const auto heightDiff = std::abs(vehicle->GetPosition().z - (dist2D * shotSlope + entity->GetPosition().z));
+        if (heightDiff * 3.f >= dist2D) {
+            continue;
+        }
+
+        const auto distToShot = CCollision::DistToLine(Flatten(*startPoint), Flatten(*endPoint), Flatten(entity->GetPosition()));
+        if (distToShot >= entity->GetModelInfo()->GetColModel()->GetBoundRadius() * 3.f) {
+            continue;
+        }
+
+        if (const auto dist = std::hypot(dist2D, heightDiff); dist < closestDist) {
+            closestEntity = entity;
+            closestDist   = dist;
+        }
+    }
+
+    if (closestDist < 9000.f) {
+        const auto& targetPos = closestEntity->GetPosition();
+        const auto  t         = shotDir.Magnitude2D() / (targetPos - *startPoint).Magnitude2D();
+
+        endPoint->z           = startPoint->z + (targetPos.z + 0.3f - startPoint->z) * t;
+    }
 }
 
 // 0x73D720
@@ -1157,6 +1207,7 @@ CEntity* CWeapon::FindNearestTargetEntityWithScreenCoors(float screenX, float sc
         }
     };
 
+    // NOTE: The original iterates both pools backwards (only matters for entities at the exact same screen distance)
     for (auto& ped : GetPedPool()->GetAllValid()) {
         if (ped.IsStateDead() || ped.bInVehicle) {
             continue;
