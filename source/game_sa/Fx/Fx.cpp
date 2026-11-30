@@ -41,12 +41,12 @@ void Fx_c::InjectHooks() {
     // RH_ScopedInstall(AddPunchImpact, 0x49F670);
     // RH_ScopedInstall(AddDebris, 0x49F750);
     // RH_ScopedInstall(AddGlass, 0x49F970);
-    // RH_ScopedInstall(AddWheelSpray, 0x49FB30);
+    RH_ScopedInstall(AddWheelSpray, 0x49FB30);
     // RH_ScopedInstall(AddWheelGrass, 0x49FF20);
     // RH_ScopedInstall(AddWheelGravel, 0x4A0170);
     // RH_ScopedInstall(AddWheelMud, 0x4A03C0);
-    // RH_ScopedInstall(AddWheelSand, 0x4A0610);
-    // RH_ScopedInstall(AddWheelDust, 0x4A09C0);
+    RH_ScopedInstall(AddWheelSand, 0x4A0610);
+    RH_ScopedInstall(AddWheelDust, 0x4A09C0);
     // RH_ScopedInstall(TriggerWaterHydrant, 0x4A0D70);
     // RH_ScopedInstall(TriggerGunshot, 0x4A0DE0);
     // RH_ScopedInstall(TriggerTankFire, 0x4A0FA0);
@@ -269,8 +269,41 @@ void Fx_c::AddGlass(const CVector& pos, const RwRGBA& color, float scale, int32 
 }
 
 // 0x49FB30
-void Fx_c::AddWheelSpray(CVehicle* vehicle, CVector pos, bool bWheelsSpinning, bool bInWater, float lightMult) {
-    ((void(__thiscall*)(Fx_c*, CVehicle*, CVector, uint8, uint8, float))0x49FB30)(this, vehicle, pos, bWheelsSpinning, bInWater, lightMult);
+void Fx_c::AddWheelSpray(CVehicle* vehicle, CVector pos, bool isWheelsSpinning, bool isInWater, float lightMult) {
+    const float distSq = (TheCamera.GetPosition() - pos).SquaredMagnitude();
+    if (distSq > sq(25.0f)) {
+        return;
+    }
+    const auto frame = CTimer::GetFrameCounter() + vehicle->GetModelIndex();
+    if (distSq > sq(20.0f)) {
+        if (frame % 4) {
+            return;
+        }
+    } else if (distSq > sq(8.0f) || !FindPlayerVehicle()) {
+        if (frame % 2) {
+            return;
+        }
+    }
+
+    const float speed = vehicle->GetMoveSpeed().Magnitude();
+    if (speed <= 0.01f && !isWheelsSpinning) {
+        return;
+    }
+
+    const float speedMult = isWheelsSpinning ? 1.0f : std::min(speed * 2.0f, 1.0f);
+    FxPrtMult_c prt{ 1.0f, 1.0f, 1.0f, 0.05f, 0.0f, 1.0f, 0.0f };
+    prt.m_Color.alpha       = (speedMult + 1.0f) * (isInWater ? 0.2f : 0.15f);
+    prt.m_fSize             = (speedMult + 1.0f) * 0.2f;
+    prt.m_fLife             = 0.08f;
+
+    const float   velSpread = (speedMult + 1.0f) * 10.0f;
+    const CVector velBase   = vehicle->GetMoveSpeed() * CGeneral::GetRandomNumberInRange(30.0f - velSpread, 30.0f + velSpread);
+    const CVector step      = vehicle->GetMoveSpeed() * CTimer::GetTimeStep();
+    const auto    count     = std::max(1, (int32)(step.Magnitude()));
+    for (auto i = 0; i < count; i++) {
+        const CVector vel = velBase + CVector{ 0.0f, 0.0f, CGeneral::GetRandomNumberInRange(1.0f, 2.0f) * speedMult };
+        m_BoatSplash->AddParticle(pos - step * ((float)i / (float)count) + CVector{ 0.0f, 0.0f, 0.25f }, vel, 0.0f, prt, -1.0f, lightMult, 0.6f, false);
+    }
 }
 
 // 0x49FF20
@@ -288,14 +321,53 @@ void Fx_c::AddWheelMud(CVehicle* vehicle, CVector pos, bool bWheelsSpinning, flo
     ((void(__thiscall*)(Fx_c*, CVehicle*, CVector, uint8, float))0x4A03C0)(this, vehicle, pos, bWheelsSpinning, lightMult);
 }
 
+// NOTSA - `AddWheelSand` and `AddWheelDust` only differ in the colour and the life of the particles
+static void AddWheelSandOrDust(Fx_c& fx, CVehicle* vehicle, CVector pos, bool isWheelsSpinning, float lightMult, FxPrtMult_c prt, float lifePerSpeed) {
+    const float distSq = (TheCamera.GetPosition() - pos).SquaredMagnitude();
+    if (distSq > sq(25.0f)) {
+        return;
+    }
+    const auto frame              = CTimer::GetFrameCounter() + vehicle->GetModelIndex();
+    const bool isCloseToPlayerVeh = distSq <= sq(8.0f) && FindPlayerVehicle();
+    if (fx.GetFxQuality() >= FX_QUALITY_MEDIUM) {
+        if (frame % 2 || (!isCloseToPlayerVeh && frame % 4)) {
+            return;
+        }
+    } else if (fx.GetFxQuality() == FX_QUALITY_LOW) {
+        if (frame % 4 || (!isCloseToPlayerVeh && frame % 8)) {
+            return;
+        }
+    }
+
+    const float speedMult    = isWheelsSpinning ? 1.0f : std::min(vehicle->GetMoveSpeed().Magnitude() * 2.0f, 1.0f);
+    const bool  isBMX        = vehicle->IsSubBMX();
+    const bool  isBikeOrQuad = vehicle->IsSubBike() || vehicle->IsSubQuad();
+    const float sizeMult     = isBMX ? 0.25f : (isBikeOrQuad ? 0.5f : 0.7f);
+    prt.m_fLife              = speedMult * lifePerSpeed + 0.1f;
+    prt.m_fSize              = (speedMult * 0.9f + 0.1f) * sizeMult;
+
+    const float   gas        = std::abs(vehicle->m_GasPedal);
+    const CVector step       = vehicle->GetMoveSpeed() * CTimer::GetTimeStep();
+    const auto    count      = std::max(1, (int32)(step.Magnitude() * (isBMX || isBikeOrQuad ? 2.0f : 1.5f)));
+    for (auto i = 0; i < count; i++) {
+        // NOTE: The x and y ranges can be negative, so they're not done with `GetRandomNumberInRange(0, max)` (it asserts `max >= min`)
+        const CVector vel{
+            CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * gas * vehicle->GetMoveSpeed().x * -40.0f,
+            CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * gas * vehicle->GetMoveSpeed().y * -40.0f,
+            CGeneral::GetRandomNumberInRange(0.2f, speedMult + 0.8f)
+        };
+        fx.m_Sand->AddParticle(pos - step * (1.0f - (float)i / (float)count), vel, 0.0f, prt, -1.0f, lightMult, 0.7f, false);
+    }
+}
+
 // 0x4A0610
-void Fx_c::AddWheelSand(CVehicle* vehicle, CVector pos, bool bWheelsSpinning, float lightMult) {
-    ((void(__thiscall*)(Fx_c*, CVehicle*, CVector, uint8, float))0x4A0610)(this, vehicle, pos, bWheelsSpinning, lightMult);
+void Fx_c::AddWheelSand(CVehicle* vehicle, CVector pos, bool isWheelsSpinning, float lightMult) {
+    AddWheelSandOrDust(*this, vehicle, pos, isWheelsSpinning, lightMult, { 0.81f, 0.67f, 0.57f, 0.5f, 1.0f, 0.0f, 0.0f }, 0.1f);
 }
 
 // 0x4A09C0
-void Fx_c::AddWheelDust(CVehicle* vehicle, CVector pos, bool bWheelsSpinning, float lightMult) {
-    ((void(__thiscall*)(Fx_c*, CVehicle*, CVector, uint8, float))0x4A09C0)(this, vehicle, pos, bWheelsSpinning, lightMult);
+void Fx_c::AddWheelDust(CVehicle* vehicle, CVector pos, bool isWheelsSpinning, float lightMult) {
+    AddWheelSandOrDust(*this, vehicle, pos, isWheelsSpinning, lightMult, { 0.51f, 0.44f, 0.31f, 0.5f, 1.0f, 0.0f, 0.0f }, 0.05f);
 }
 
 // 0x4A0D70

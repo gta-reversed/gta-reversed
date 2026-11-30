@@ -98,12 +98,12 @@ public:
     void AddPunchImpact(const CVector& posn, const CVector& velocity, int32 arg2);
     void AddDebris(const CVector& posn, const RwRGBA& color, float scale, int32 amount);
     void AddGlass(const CVector& posn, const RwRGBA& color, float scale, int32 amount);
-    void AddWheelSpray(CVehicle* vehicle, CVector pos, bool bWheelsSpinning, bool bInWater, float lightMult);
+    void AddWheelSpray(CVehicle* vehicle, CVector pos, bool isWheelsSpinning, bool isInWater, float lightMult);
     void AddWheelGrass(CVehicle* vehicle, CVector pos, bool bWheelsSpinning, float lightMult);
     void AddWheelGravel(CVehicle* vehicle, CVector pos, bool bWheelsSpinning, float lightMult);
     void AddWheelMud(CVehicle* vehicle, CVector pos, bool bWheelsSpinning, float lightMult);
-    void AddWheelSand(CVehicle* vehicle, CVector pos, bool bWheelsSpinning, float lightMult);
-    void AddWheelDust(CVehicle* vehicle, CVector pos, bool bWheelsSpinning, float lightMult);
+    void AddWheelSand(CVehicle* vehicle, CVector pos, bool isWheelsSpinning, float lightMult);
+    void AddWheelDust(CVehicle* vehicle, CVector pos, bool isWheelsSpinning, float lightMult);
     void TriggerWaterHydrant(const CVector& posn);
     void TriggerGunshot(CEntity* entity, const CVector& origin, const CVector& target, bool doGunflash);
     void TriggerTankFire(const CVector& origin, const CVector& target);
