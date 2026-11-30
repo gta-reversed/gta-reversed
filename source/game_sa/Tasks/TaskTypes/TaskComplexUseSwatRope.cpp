@@ -120,18 +120,22 @@ CTask* CTaskComplexUseSwatRope::ControlSubTask(CPed* ped) {
     eTaskType subTaskType = m_pSubTask->GetTaskType();
 
     if (subTaskType == TASK_SIMPLE_PAUSE || subTaskType == TASK_SIMPLE_ABSEIL) {
-        CVector groundCoord = ped->GetPosition();
-        CPedPlacement::FindZCoorForPed(groundCoord);
-        if (ped->GetPosition().z - 2.0F < groundCoord.z && m_pSubTask->MakeAbortable(ped))
-            return CreateSubTask(TASK_NONE, ped);
+        const auto groundCoord = CPedPlacement::FindZCoorForPed(ped->GetPosition()).first;
+        if (ped->GetPosition().z - 2.0F >= groundCoord.z) { // 0x65A56B
+            m_fCoorAlongRope += CTimer::GetTimeStep() * 0.003F;
+            CVector posn;
+            if (CRopes::FindCoorsAlongRope(m_nRopeId, m_fCoorAlongRope, &posn, nullptr)) {
+                ped->SetPosn(posn);
+                ped->m_fAimingRotation = ped->m_fCurrentRotation - CTimer::GetTimeStep() * 0.05F;
+                ped->m_vecMoveSpeed.z = -0.03f;
+                ped->Say(CTX_GLOBAL_ROPE);
+                return m_pSubTask;
+            }
+        }
 
-        m_fCoorAlongRope += CTimer::GetTimeStep() * 0.003F;
-        CVector posn;
-        if (CRopes::FindCoorsAlongRope(m_nRopeId, m_fCoorAlongRope, &posn, nullptr)) {
-            ped->SetPosn(posn);
-            ped->m_fAimingRotation = ped->m_fCurrentRotation - CTimer::GetTimeStep() * 0.05F;
-            ped->m_vecMoveSpeed.z = -0.03f;
-            ped->Say(CTX_GLOBAL_ROPE);
+        // 0x65A5F4 - Close to the ground, or the rope is gone
+        if (m_pSubTask->MakeAbortable(ped)) {
+            return CreateSubTask(TASK_NONE, ped);
         }
     }
 
