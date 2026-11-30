@@ -5,6 +5,7 @@
 void CTaskSimpleAnim::InjectHooks() {
     RH_ScopedVirtualClass(CTaskSimpleAnim, 0x86D504, 9);
     RH_ScopedCategory("Tasks/TaskTypes");
+    RH_ScopedDestructorInstall(0x61A6F0);
     RH_ScopedVMTInstall(MakeAbortable, 0x61A790);
 }
 
