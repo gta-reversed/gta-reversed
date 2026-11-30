@@ -23,7 +23,7 @@ enum eClimbHeights : int8 {
     CLIMB_FINISHED_V
 };
 
-class NOTSA_EXPORT_VTABLE CTaskSimpleClimb final : public CTaskSimple {
+class NOTSA_EXPORT_VTABLE CTaskSimpleClimb : public CTaskSimple {
 public:
     constexpr static float ms_fMinForStretchGrab = +1.40f; // 0x8D2F34
 
