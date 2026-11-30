@@ -160,9 +160,9 @@ bool CDoor::ProcessImpact(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const 
 
     // NOTE: OG only computes the cross product for the X and Z axes, for Y axis its oldVelocity.y
     // useless here but lets keep for now
-    const auto torque = (m_Axis == DOOR_AXIS_X || m_Axis == DOOR_AXIS_Z)
-        ? accel.Cross(dirn)[m_Axis]
-        : oldVelocity.y;
+    const auto torque = (m_Axis == DOOR_AXIS_Y)
+        ? oldVelocity.y
+        : accel.Cross(dirn)[m_Axis];
 
     const auto limit = CGeneral::GetRandomNumberInRange(0.75f, 1.5f) * POP_OPEN_DOOR_ACCEL_LIMIT;
     // Is there enough acceleration to pop the door open?
