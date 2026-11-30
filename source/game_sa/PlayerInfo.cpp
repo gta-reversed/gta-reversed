@@ -12,12 +12,12 @@ void CPlayerInfo::InjectHooks() {
     RH_ScopedClass(CPlayerInfo);
     RH_ScopedCategoryGlobal();
 
-    RH_ScopedInstall(Constructor, 0x571920, { .State = HS::RedirectToGTA, .Locked = true }); // hooking ctor will produce bugs with weapons, you will never give weapon through cheat or something
+    RH_ScopedConstructorInstall(0x571920, "1", {});
     RH_ScopedInstall(CancelPlayerEnteringCars, 0x56E860);
-    RH_ScopedInstall(FindObjectToSteal, 0x56DBD0, { .Reversed = false });
+    RH_ScopedInstall(FindObjectToSteal, 0x56DBD0);
     RH_ScopedInstall(EvaluateCarPosition, 0x56DAD0);
     RH_ScopedInstall(Process, 0x56F8D0, { .Reversed = false });
-    RH_ScopedInstall(FindClosestCarSectorList, 0x56F4E0, { .Reversed = false });
+    RH_ScopedInstall(FindClosestCarSectorList, 0x56F4E0);
     RH_ScopedInstall(Clear, 0x56F330);
     RH_ScopedInstall(StreamParachuteWeapon, 0x56EB30);
     RH_ScopedInstall(AddHealth, 0x56EAB0);
@@ -116,24 +116,6 @@ void CPlayerCrossHair::Render(int32 playerId) {
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, RWRSTATE(TRUE));
 }
 
-// 0x571920
-CPlayerInfo::CPlayerInfo() {
-    plugin::CallMethod<0x571920, CPlayerInfo*>(this); // see hook
-    return;
-
-    m_PlayerData = CPlayerPedData();
-
-    m_pSkinTexture = nullptr;
-    m_bParachuteReferenced = false;
-    m_nRequireParachuteTimer = 0;
-}
-
-// 0x571920
-CPlayerInfo* CPlayerInfo::Constructor() {
-    this->CPlayerInfo::CPlayerInfo();
-    return this;
-}
-
 CVector* CPlayerInfo::GetSpeed_Hook(CVector* out) {
     *out = GetSpeed();
     return out;
@@ -151,7 +133,40 @@ void CPlayerInfo::CancelPlayerEnteringCars(CVehicle* vehicle) {
 
 // 0x56DBD0
 CEntity* CPlayerInfo::FindObjectToSteal(CPed* ped) {
-    return plugin::CallAndReturn<CEntity*, 0x56DBD0, CPed*>(ped);
+    constexpr auto SCAN_RADIUS    = 3.f;
+    constexpr auto MAX_DIST_SQ    = 4.5f;
+    constexpr auto BEHIND_PENALTY = 10.f;
+
+    const auto&   fwd   = ped->GetForward();
+    const CVector point = ped->GetPosition() + fwd * (SCAN_RADIUS * 0.5f);
+
+    const int32 startSectorX = std::max(CWorld::GetSectorX(point.x - SCAN_RADIUS), 0);
+    const int32 startSectorY = std::max(CWorld::GetSectorY(point.y - SCAN_RADIUS), 0);
+    const int32 endSectorX   = std::min(CWorld::GetSectorX(point.x + SCAN_RADIUS), MAX_SECTORS_X - 1);
+    const int32 endSectorY   = std::min(CWorld::GetSectorY(point.y + SCAN_RADIUS), MAX_SECTORS_Y - 1);
+
+    CWorld::AdvanceCurrentScanCode();
+
+    CEntity* object{};
+    for (int32 sectorY = startSectorY; sectorY <= endSectorY; ++sectorY) {
+        for (int32 sectorX = startSectorX; sectorX <= endSectorX; ++sectorX) {
+            for (auto* const obj : CWorld::GetRepeatSector(sectorX, sectorY).Objects) {
+                if (!obj->objectFlags.bIsLiftable || obj->IsScanCodeCurrent()) {
+                    continue;
+                }
+                const CVector pointToObj = obj->GetPosition() - point;
+                if (pointToObj.SquaredMagnitude() >= MAX_DIST_SQ) {
+                    continue;
+                }
+                const auto fwdDist = pointToObj.Dot(fwd);
+                const auto score   = (fwdDist < 0.f ? BEHIND_PENALTY - fwdDist : fwdDist) + std::abs(pointToObj.Dot(ped->GetRight())) * 3.f;
+                if (score < 1000.f) { // NOTE: The original compares with this constant, not with the best score so far - the last object in range wins
+                    object = obj;
+                }
+            }
+        }
+    }
+    return object;
 }
 
 // 0x56DAD0
@@ -212,7 +227,68 @@ void CPlayerInfo::Process(uint32 playerIndex) {
 
 // 0x56F4E0
 void CPlayerInfo::FindClosestCarSectorList(CPtrListDoubleLink<CVehicle*>& ptrList, CPed* ped, float minX, float minY, float maxX, float maxY, float* outVehDist, CVehicle** outVehicle) {
-    plugin::CallMethod<0x56F4E0, CPlayerInfo*, CPtrListDoubleLink<CVehicle*>&, CPed*, float, float, float, float, float*, CVehicle**>(this, ptrList, ped, minX, minY, maxX, maxY, outVehDist, outVehicle);
+    // NOTE: `minX`, `minY`, `maxX` and `maxY` are unused
+    for (auto* const veh : ptrList) {
+        if (veh->IsScanCodeCurrent() || !veh->GetUsesCollision() || !veh->GetIsTypeVehicle()) {
+            continue;
+        }
+        veh->SetCurrentScanCode();
+
+        if (veh->GetStatus() == STATUS_WRECKED || veh->GetStatus() == STATUS_TRAIN_MOVING) {
+            continue;
+        }
+        if (veh->GetMatrix().GetUp().z <= 0.3f && !veh->IsBike()) {
+            continue;
+        }
+
+        // NOTE: The original calls `GetBoundCentre` here, but overwrites the result with the position right after
+        CVector vehPos = veh->GetPosition();
+        vehPos.z += 1.f - veh->GetHeightAboveRoad();
+
+        const auto& pedPos = ped->GetPosition();
+        const auto  IsOnSameLevel = [&] {
+            auto heightDiff = pedPos.z - vehPos.z;
+            if (veh->GetModelIndex() == MODEL_AT400) {
+                CVector doorPos;
+                int32   doorId = 0;
+                if (CCarEnterExit::GetNearestCarDoor(ped, veh, doorPos, doorId)) {
+                    heightDiff = std::abs(pedPos.z - doorPos.z);
+                    if (heightDiff < 1.f) {
+                        return true;
+                    }
+                }
+            }
+            if (std::abs(heightDiff) < 2.f) {
+                return true;
+            }
+            if (!veh->IsBoat()) {
+                return false;
+            }
+            return (vehPos.z < pedPos.z && pedPos.z - 4.f < vehPos.z) || ped->m_pContactEntity == veh;
+        };
+        if (!IsOnSameLevel() || !veh->vehicleFlags.bConsideredByPlayer) {
+            continue;
+        }
+
+        CVector doorPos;
+        int32   doorId = 0;
+        if (!CCarEnterExit::GetNearestCarDoor(ped, veh, doorPos, doorId)) {
+            continue;
+        }
+
+        auto dist = CVector2D{ pedPos - veh->GetPosition() }.Magnitude();
+        if (dist > 10.f) {
+            if (!CPedGeometryAnalyser::LiesInsideBoundingBox(*ped, pedPos, *veh)) {
+                continue;
+            }
+            dist = 10.f;
+        }
+
+        if (CCranes::IsThisCarBeingCarriedByAnyCrane(veh)) {
+            continue;
+        }
+        EvaluateCarPosition(veh, ped, dist, outVehDist, outVehicle);
+    }
 }
 
 // 0x56F330
