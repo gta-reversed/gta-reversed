@@ -173,7 +173,7 @@ void CPed::InjectHooks() {
 
     RH_ScopedVMTInstall(SetModelIndex, 0x5E4880);
     RH_ScopedVMTInstall(DeleteRwObject, 0x5DEBF0);
-    //RH_ScopedVirtualInstall(ProcessControl, 0x5E8CD0, { .Reversed = false });
+    RH_ScopedVMTInstall(ProcessControl, 0x5E8CD0);
     RH_ScopedVMTInstall(Teleport, 0x5E4110);
     //RH_ScopedVirtualInstall(SpecialEntityPreCollisionStuff, 0x5E3C30, { .Reversed = false });
     //RH_ScopedVirtualInstall(SpecialEntityCalcCollisionSteps, 0x5E3E90, { .Reversed = false });
@@ -3703,7 +3703,289 @@ void CPed::DeleteRwObject()
 */
 void CPed::ProcessControl()
 {
-    plugin::CallMethod<0x5E8CD0, CPed*>(this);
+    constexpr float pedHeight             = 1.5f;
+    constexpr float shadowBaseSize        = 0.15f;
+    constexpr float shadowScaleFactor     = 0.0015f;
+    constexpr float shadowDimensionFactor = 0.007f;
+
+    static auto& s_aTempSphereColPts      = StaticRef<std::array<CColPoint, 32>>(0xC092A8);
+
+    // 0x5E93AC
+    // NOTSA
+    const auto RandomSB0To127 = []() -> int8 {
+        return CGeneral::GetRandomNumberInRange(0, 128);
+    };
+
+    // 0x5E93CF
+    // 0x5E93F2
+    // NOTSA
+    const auto RandomDimensionOffset = [&]() -> float {
+        return (RandomSB0To127() - 64) * shadowDimensionFactor;
+    };
+
+    // 0x5E9007
+    // 0x5E9054
+    // NOTSA
+    const auto ProcessGunFlashAlpha = [](int16& alpha, const int16& progress) -> void {
+        if (alpha > 0) {
+            const int32 timeStepInMsS32 = static_cast<int32>(CTimer::GetTimeStepInMS());
+            const int32 step            = timeStepInMsS32 * progress;
+            alpha                       = alpha > step
+                ? alpha - step
+                : 0;
+        }
+    };
+
+    // 0x5E8CD6
+    GetAE().Service();
+
+    if (IsPlayer()) {
+        auto& activeWeap = GetActiveWeapon();
+        if (activeWeap.m_Type == WEAPON_MOLOTOV) {
+            if ((physicalFlags.bSubmergedInWater && GetIntelligence()->GetTaskSwim()) || !GetIsVisible() || bDontRender || !m_pWeaponObject) {
+                // 0x5E8DCD
+                if (activeWeap.m_FxSystem) {
+                    g_fxMan.DestroyFxSystem(activeWeap.m_FxSystem);
+                    activeWeap.m_FxSystem = nullptr;
+                }
+            } else if (!activeWeap.m_FxSystem) {
+                // 0x5E8D59
+                activeWeap.m_FxSystem = g_fxMan.CreateFxSystem("molotov_flame", CVector{ 0.f, 0.f, 0.f }, GetBoneMatrix(eBoneTag::BONE_R_HAND));
+
+                if (activeWeap.m_FxSystem) {
+                    // 0x5E8DB2
+                    activeWeap.m_FxSystem->SetLocalParticles(true);
+                    activeWeap.m_FxSystem->CopyParentMatrix();
+                    activeWeap.m_FxSystem->Play();
+                }
+            }
+        }
+    }
+
+    // 0x5E8DE6
+    if (bUsedForReplay) {
+        return;
+    }
+
+    // 0x5E8DF6
+    if (bPartOfAttackWave) {
+        if (!CGame::CanSeeOutSideFromCurrArea() || FindPlayerCoors(-1).z > 950.f) {
+            return;
+        }
+    }
+
+    // 0x5E8E31
+    if (!((CTimer::GetFrameCounter() + m_nRandomSeed) % 32)) {
+        PruneReferences();
+    }
+
+    // 0x5E8E49
+    int32 clumpAlpha = CVisibilityPlugins::GetClumpAlpha(GetRpClump());
+    clumpAlpha       = std::clamp(bFadeOut ? clumpAlpha - 8 : clumpAlpha + 16, 0, 255);
+    CVisibilityPlugins::SetClumpAlpha(GetRpClump(), clumpAlpha);
+
+    // 0x5E8E89
+    if (bKnockedOffBike) {
+        if (bIsStanding || bIsDrowning) {
+            if (!bHeadStuckInCollision) {
+                if (!m_standingOnEntity) {
+                    if (field_588 == 99'999.99f) {
+                        if (m_vecMoveSpeed.SquaredMagnitude() < 0.01f) {
+                            // 0x5E8EEB
+                            if (m_pVehicle) {
+                                if (!CCollision::ProcessColModels(GetMatrix(), *GetColModel(), m_pVehicle->GetMatrix(), *m_pVehicle->GetColModel(), s_aTempSphereColPts, nullptr, nullptr, false)) {
+                                    bKnockedOffBike           = false;
+                                    m_pEntityIgnoredCollision = nullptr;
+                                }
+                            } else {
+                                bKnockedOffBike = false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // 0x5E8F54
+    if (bHeadStuckInCollision) {
+        if (bCheckColAboveHead) {
+            // 0x5E8F7C
+            bHeadStuckInCollision = GetPosition().z + pedHeight < field_588
+                ? false
+                : bHeadStuckInCollision;
+        }
+    }
+
+    // 0x5E8FC4
+    bWasStanding                    = false;
+    bFiringWeapon                   = false;
+    bIsDrowning                     = false;
+    physicalFlags.bSubmergedInWater = false;
+    bDonePositionOutOfCollision     = false;
+    bPushOtherPeds                  = false;
+    bCheckColAboveHead              = false;
+    bTestForShotInVehicle           = false;
+    bPedHitWallLastFrame            = false;
+    field_588                       = 99'999.99f;
+
+    // 0x5E9007
+    ProcessGunFlashAlpha(m_nWeaponGunflashAlphaMP1, m_nWeaponGunFlashAlphaProgMP1);
+
+    // 0x5E9054
+    ProcessGunFlashAlpha(m_nWeaponGunflashAlphaMP2, m_nWeaponGunFlashAlphaProgMP2);
+
+    // 0x5E90AB
+    if (!bIsStanding) {
+        bHeadStuckInCollision = false;
+    }
+
+    // 0x5E90C3
+    if (GetCreatedBy() == PED_MISSION) {
+        if (CPlayerPed* playerPed = FindPlayerPed()) {
+            if (playerPed != this) {
+                if (playerPed->GetPlayerGroup().GetMembership().IsMember(this)) {
+                    // 0x5E9103
+                    bCheckColAboveHead = false;
+                }
+            }
+        }
+    }
+
+    // 0x5E910D
+    ProcessBuoyancy();
+
+    // 0x05E9114
+    if (GetPlayerData()) {
+        if (!physicalFlags.bSubmergedInWater || GetPlayerData()->m_nWaterCoverPerc < 51) {
+            // 0x5E9140
+            GetPlayerData()->m_nWetness = GetPlayerData()->m_nWetness > 0
+                ? GetPlayerData()->m_nWetness - 1
+                : GetPlayerData()->m_nWetness;
+        } else if (GetPlayerData()->m_nWetness < 100) {
+            // 0x5E9131
+            GetPlayerData()->m_nWetness++;
+        }
+    }
+
+    // 0x5E9152
+    if (bIsStanding) {
+        if (!CWorld::bForceProcessControl) {
+            if (m_standingOnEntity) {
+                if (m_standingOnEntity->GetIsInSafePosition() || (m_standingOnEntity->GetIsTypeVehicle() && m_standingOnEntity->AsVehicle()->IsSubTrain())) {
+                    m_bWasPostponed = true;
+                    return;
+                }
+            }
+        }
+    }
+
+    // 0x5E919E
+    m_pIntelligence->ProcessFirst();
+
+    // 0x5E91A9
+    if (!bIsStanding) {
+        if (m_vecMoveSpeed.z > 0.25f) {
+            if (GetPlayerData()) {
+                // 0x5E91CE
+                m_vecMoveSpeed.z = 0.25f;
+            } else {
+                // 0x5E91D7
+                m_vecMoveSpeed *= std::pow(0.95f, CTimer::GetTimeStep());
+            }
+        }
+    }
+
+    // 0x5E920D
+    if (!bIsStanding || IsPlayer() || !m_vecMoveSpeed.IsZero() || !m_vecAnimMovingShiftLocal.IsZero() || !notsa::contains({ PEDMOVE_STILL, PEDMOVE_NONE }, m_nMoveState) || bIsInTheAir || m_standingOnEntity || m_nPedState == PEDSTATE_JUMP) {
+        // 0x5E92AF
+        CPhysical::ProcessControl();
+    } else {
+        // 0x5E92B8
+        SkipPhysics();
+    }
+
+    // 0x5E92BF
+    RequestDelayedWeapon();
+    PlayFootSteps();
+
+    // 0x5E92CD
+    bTestForBlockedPositions = false;
+    bFallenDown              = false;
+
+    // 0x5E92D7
+    m_pIntelligence->Process();
+
+    // 0x5E92E2
+    if (!IsStateDead()) {
+        CalculateNewVelocity();
+    }
+
+    // 0x5E92F2
+    UpdatePosition();
+    SetMoveAnim();
+
+    // 0x5E9317
+    bRightArmBlocked       = false;
+    bMidriffBlockedForJump = false;
+    bDuckRightArmBlocked   = false;
+    bLeftArmBlocked        = false;
+
+    // 0x5E9306
+    if (bPedIsBleeding || field_72F) {
+        if (CLocalisation::Blood()) {
+            if (!IsInVehicle()) {
+                // 0x5E9350
+                field_72F -= field_72F != 0;
+
+                // 0x5E9358
+                if (!(CTimer::GetFrameCounter() % 4)) {
+                    if (DistanceBetweenPointsSquared(GetPosition(), TheCamera.GetPosition()) < 2'500.f) {
+                        // 0x5E93AC
+                        const float shadowSize = RandomSB0To127() * shadowScaleFactor + shadowBaseSize;
+
+                        CVector shadowOffset   = {
+                            RandomDimensionOffset(),
+                            RandomDimensionOffset(),
+                            1.f
+                        };
+
+                        CVector shadowPosn = GetPosition() + shadowOffset;
+
+                        CShadows::AddPermanentShadow(eShadowType::SHADOW_DEFAULT, gpBloodPoolTex, &shadowPosn, shadowSize, 0.f, 0.f, -shadowSize, 255, 200, 0, 0, 4.f, CGeneral::GetRandomNumberInRange(0, 4'096) + 2'000, 1.f);
+                    }
+                }
+            }
+        }
+    }
+
+    // 0x5E9473
+    if (bInVehicle && !m_pVehicle) {
+        bInVehicle = false;
+    } else {
+        CPopulation::UpdatePedCount(this, bInVehicle);
+    }
+
+    // 0x5E94A3
+    if (!((m_nRandomSeed + CTimer::GetFrameCounter()) % 16'384)) {
+        if (bDruggedUp) {
+            Say(CTX_GLOBAL_DRUGGED_CHAT);
+        }
+    }
+
+    // 0x5E94DA
+    if (GetActiveWeapon().m_Type == WEAPON_CHAINSAW) {
+        if (!bInVehicle) {
+            if (GetPedState() != PEDSTATE_ATTACK) {
+                if (!GetIntelligence()->GetTaskSwim()) {
+                    GetWeaponAE().AddAudioEvent(AE_WEAPON_CHAINSAW_IDLE);
+                }
+            }
+        }
+    }
+
+    // 0x5E951E
+    GetWeaponAE().Service();
 }
 
 /*!
