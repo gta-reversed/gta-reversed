@@ -79,14 +79,12 @@ auto CTaskSimpleCarCloseDoorFromOutside::ComputeAnimID_Helper() -> std::tuple<As
 void CTaskSimpleCarCloseDoorFromOutside::StartAnim(CPed const* ped) {
     const auto& pedPos = ped->GetPosition();
 
-    auto pedAdjustedPos{ pedPos };
-    CPedPlacement::FindZCoorForPed(pedAdjustedPos);
+    const auto pedAdjustedPos = CPedPlacement::FindZCoorForPed(pedPos).first;
 
-    if (pedPos.z - 1.f >= pedAdjustedPos.z) {
+    if (pedPos.z - 1.f > pedAdjustedPos.z) { // 0x64B0D9
         m_animHasFinished = true;
         return;
     }
-
 
     m_veh->m_nFakePhysics = false;
     m_veh->m_vecMoveSpeed += CVector{ 0.001f, 0.001f, 0.001f };
