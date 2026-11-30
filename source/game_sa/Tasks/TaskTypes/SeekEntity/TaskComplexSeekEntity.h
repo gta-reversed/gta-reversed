@@ -393,7 +393,7 @@ public:
         auto  pedToBoatDir = pedToBoat.Normalized();
 
         const auto newPedPos = CPedPlacement::FindZCoorForPed(boatPos - (pedToBoat - pedToBoatDir * 0.25f)).first; // Omitting `if` check here: the position is unchanged when no ground is found
-    
+
         ped->AttachPedToEntity(
             commonBoat,
             Invert(commonBoat->GetMatrix()).TransformVector(newPedPos - boatPos),

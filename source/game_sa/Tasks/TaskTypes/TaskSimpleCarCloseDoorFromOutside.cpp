@@ -86,7 +86,6 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim(CPed const* ped) {
         return;
     }
 
-
     m_veh->m_nFakePhysics = false;
     m_veh->m_vecMoveSpeed += CVector{ 0.001f, 0.001f, 0.001f };
     m_veh->m_vecTurnSpeed += CVector{ 0.001f, 0.001f, 0.001f };
