@@ -11,6 +11,7 @@ void CTaskSimpleInAir::InjectHooks()
     RH_ScopedCategory("Tasks/TaskTypes");
 
     RH_ScopedInstall(Constructor, 0x678CD0);
+    RH_ScopedDestructorInstall(0x678D50);
     RH_ScopedInstall(DeleteAnimCB, 0x678E60);
     RH_ScopedVMTInstall(ProcessPed, 0x680600);
     RH_ScopedVMTInstall(MakeAbortable, 0x678DC0);
