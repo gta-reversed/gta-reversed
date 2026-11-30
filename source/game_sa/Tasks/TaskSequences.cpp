@@ -6,6 +6,7 @@ void CTaskSequences::InjectHooks() {
 
     RH_ScopedInstall(Init, 0x632D90);
     RH_ScopedInstall(CleanUpForShutdown, 0x632DD0);
+    RH_ScopedInstall(GetAvailableSlot, 0x632E00);
 }
 
 // 0x632D90
@@ -24,7 +25,14 @@ void CTaskSequences::CleanUpForShutdown() {
 }
 
 // 0x632E00
-int32 CTaskSequences::GetAvailableSlot(uint8 slot) {
-    assert(false);
+int32 CTaskSequences::GetAvailableSlot(uint8 isMissionScript) {
+    const auto [first, last] = isMissionScript
+        ? std::pair{ NUM_SEQUENCES / 2, NUM_SEQUENCES }
+        : std::pair{ 0, NUM_SEQUENCES / 2 };
+    for (auto i = first; i < last; i++) {
+        if (!ms_bIsOpened[i] && !ms_taskSequence[i].IsActive()) {
+            return i;
+        }
+    }
     return -1;
 }
