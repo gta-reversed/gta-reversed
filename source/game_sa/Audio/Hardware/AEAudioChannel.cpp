@@ -33,6 +33,8 @@ void CAEAudioChannel::InjectHooks() {
     RH_ScopedVirtualClass(CAEAudioChannel, 0x85F03C, 9);
     RH_ScopedCategory("Audio/Hardware");
 
+    RH_ScopedConstructorInstall(0x4D7890, "1", {}, IDirectSound*, uint16, uint32, uint16);
+    RH_ScopedDestructorInstall(0x4D7910);
     RH_ScopedInstall(SetPosition, 0x4D7950);
     RH_ScopedInstall(UpdateStatus, 0x4D7BD0);
     RH_ScopedInstall(Lost, 0x4D7A10);
