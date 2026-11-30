@@ -19,6 +19,7 @@
 #include "InterestingEvents.h"
 #include "VehicleRecording.h"
 #include "EventDanger.h"
+#include "TrafficLights.h"
 
 #include <Tasks/TaskTypes/TaskSimpleGangDriveBy.h>
 
@@ -33,6 +34,9 @@ auto& aAutomobileColPoints = StaticRef<std::array<CColPoint, MAX_NUM_SUSP_LINES>
 
 static constexpr CVector PACKER_COL_PIVOT = CVector(0.0f, 0.0f, 2.0f);
 static constexpr float CAR_BALANCE_MULT = 0.08f;
+
+static constexpr float COMBINE_MIDDLE_WHEEL_SIZE = 1.7f;  // 0x8D31D4
+static constexpr float COMBINE_MIDDLE_WHEEL_RISE = 0.45f; // 0x8D31D0
 
 static constexpr CVector TANK_SHOT_DOOM_POS(0.0f, -1.394f, 2.296f);
 static constexpr CVector TANK_SHOT_DOOM_DEFAULT_TARGET(0.0f, 2.95f, 2.97f);
@@ -104,6 +108,10 @@ void CAutomobile::InjectHooks()
     RH_ScopedInstall(TowTruckControl, 0x6A40F0);
     RH_ScopedInstall(ProcessCarOnFireAndExplode, 0x6A7090);
     RH_ScopedInstall(DoHeliDustEffect, 0x6B0690);
+    RH_ScopedInstall(UpdateWheelMatrix, 0x6AA290);
+    RH_ScopedInstall(HasCarStoppedBecauseOfLight, 0x44D520);
+    RH_ScopedInstall(HideAllComps, 0x6A2510);
+    RH_ScopedInstall(ShowAllComps, 0x6A2520);
 
     RH_ScopedVMTInstall(Fix, 0x6A3440);
     RH_ScopedVMTInstall(DoBurstAndSoftGroundRatios, 0x6A47F0);
@@ -5543,7 +5551,151 @@ CObject* CAutomobile::RemoveBonnetInPedCollision() {
 
 // 0x6AA290
 void CAutomobile::UpdateWheelMatrix(int32 nodeIndex, int32 flags) {
-    ((void(__thiscall*)(CAutomobile*, int32, int32))0x6AA290)(this, nodeIndex, flags); // TODO: Reverse
+    auto* const frame = m_aCarNodes[nodeIndex];
+    if (!frame) {
+        return;
+    }
+
+    eCarWheel wheel;
+    switch (nodeIndex) {
+    case CAR_WHEEL_RF:
+        wheel = CAR_WHEEL_FRONT_RIGHT;
+        break;
+    case CAR_WHEEL_RM:
+    case CAR_WHEEL_RB:
+        wheel = CAR_WHEEL_REAR_RIGHT;
+        break;
+    case CAR_WHEEL_LF:
+        wheel = CAR_WHEEL_FRONT_LEFT;
+        break;
+    case CAR_WHEEL_LM:
+    case CAR_WHEEL_LB:
+        wheel = CAR_WHEEL_REAR_LEFT;
+        break;
+    default:
+        return;
+    }
+    const bool  isFront = wheel == CAR_WHEEL_FRONT_LEFT || wheel == CAR_WHEEL_FRONT_RIGHT;
+    const float side    = wheel == CAR_WHEEL_FRONT_RIGHT || wheel == CAR_WHEEL_REAR_RIGHT ? 1.f : -1.f;
+
+    // 0x6AA300
+    const float straightAngle = side < 0.f ? PI : 0.f;
+    float       wheelAngle    = [&] {
+        const auto steerAngle = [&]() -> std::optional<float> {
+            if (handlingFlags.bSteerRearwheels) {
+                return isFront ? std::nullopt : std::optional{ -m_fSteerAngle };
+            }
+            if (isFront) {
+                return m_fSteerAngle;
+            }
+            if (handlingFlags.bHbRearwheelSteer) {
+                return m_f2ndSteerAngle;
+            }
+            return std::nullopt;
+        }();
+        if (!steerAngle || *steerAngle == 0.f || (flags & WHEEL_MATRIX_NO_STEERING)) {
+            return straightAngle;
+        }
+        const bool isInnerWheel = isFront == (side > 0.f)
+            ? *steerAngle > 0.f
+            : *steerAngle < 0.f;
+        return (isInnerWheel ? *steerAngle * 0.6f : *steerAngle) + straightAngle;
+    }();
+
+    CMatrix     mat{ RwFrameGetMatrix(frame) };
+    CVector     pos{ mat.GetPosition().x, mat.GetPosition().y, m_wheelPosition[wheel] };
+    auto* const mi = GetVehicleModelInfo();
+
+    // 0x6AA4BD
+    float wheelSize, widthMult;
+    if (mi->m_nWheelModelIndex == -1) {
+        wheelSize = isFront ? m_fWheelScale : mi->GetWheelSize(false) / mi->GetWheelSize(true) * m_fWheelScale;
+        widthMult = mi->GetWheelSize(true) / (m_fWheelScale * 0.7f);
+    } else {
+        wheelSize = mi->GetWheelSize(isFront);
+        widthMult = 1.f;
+    }
+
+    // 0x6AA515
+    if (m_nModelIndex == MODEL_COMBINE && (nodeIndex == CAR_WHEEL_LM || nodeIndex == CAR_WHEEL_RM)) {
+        wheelSize = COMBINE_MIDDLE_WHEEL_SIZE / mi->GetWheelSize(true);
+        pos.z += (COMBINE_MIDDLE_WHEEL_SIZE - mi->GetWheelSize(false)) * COMBINE_MIDDLE_WHEEL_RISE;
+        wheelAngle = (wheelAngle - straightAngle) * 0.5f + straightAngle;
+    } else if (m_nModelIndex == MODEL_STUNT && nodeIndex == CAR_WHEEL_LF) {
+        wheelAngle = 0.f;
+    }
+
+    // 0x6AA5A8
+    if (IsSubMonsterTruck() || IsSubQuad()) {
+        widthMult = 1.f;
+    } else if (isFront) {
+        if (handlingFlags.bWheelFNarrow2) {
+            widthMult *= 0.65f;
+        } else if (handlingFlags.bWheelFNarrow) {
+            widthMult *= 0.8f;
+        } else if (handlingFlags.bWheelFWide) {
+            widthMult *= 1.1f;
+        } else if (handlingFlags.bWheelFWide2) {
+            widthMult *= 1.25f;
+        }
+    } else {
+        if (handlingFlags.bWheelRNarrow2) {
+            widthMult *= 0.65f;
+        } else if (handlingFlags.bWheelRNarrow) {
+            widthMult *= 0.8f;
+        } else if (handlingFlags.bWheelRWide) {
+            widthMult *= 1.1f;
+        } else if (handlingFlags.bWheelRWide2) {
+            widthMult *= 1.25f;
+        }
+    }
+    if (m_nModelIndex == MODEL_KART) {
+        widthMult *= 3.f;
+    }
+    mat.SetScale(widthMult * wheelSize, wheelSize, wheelSize);
+
+    // 0x6AA675
+    if (IsSubHeli()) {
+        mat.Rotate({ 0.f, 0.f, wheelAngle });
+    } else {
+        const float rotation = side * m_wheelRotation[wheel];
+        mat.Rotate({ rotation, 0.f, m_damageManager.GetWheelStatus(wheel) == WHEEL_STATUS_BURST ? std::sin(rotation) * 0.3f + wheelAngle : wheelAngle });
+    }
+
+    const auto* const handling = m_pHandlingData;
+    if (autoFlags.bIsMonsterTruck || handlingFlags.bHydraulicInst || (isFront ? handling->m_bAxleFSolid : handling->m_bAxleRSolid)) { // 0x6AAA8F
+        const auto otherSideWheel = (eCarWheel)(wheel > CAR_WHEEL_REAR_LEFT ? wheel - 2 : wheel + 2);
+        mat.RotateY(std::atan2((m_wheelPosition[otherSideWheel] - m_wheelPosition[wheel]) * side, 2.f * std::abs(pos.y)));
+    } else if ((CCheat::IsActive(CHEAT_CARS_ON_WATER) || m_nModelIndex == MODEL_VORTEX) && m_fWheelsSuspensionCompressionPrev[wheel] < 1.f && !vehicleFlags.bIsDrowning) { // 0x6AA75E
+        if (!(flags & WHEEL_MATRIX_NO_HOVER_TILT)) {
+            mat.RotateY(side * -HALF_PI);
+        }
+        if (!(flags & WHEEL_MATRIX_NO_HOVER_PARTICLES)) {
+            const FxPrtMult_c prtMult{ 1.f, 1.f, 1.f, 0.2f, 0.5f, 0.f, 0.05f };
+            const auto&       colPoint = m_wheelColPoint[wheel];
+            CVector           velocity = m_vecMoveSpeed * 0.5f + GetRight() * side;
+            if (g_surfaceInfos.IsWater(colPoint.m_nSurfaceTypeB)) {
+                if (CTimer::GetFrameCounter() % 2 == 0) {
+                    velocity.z += 2.f;
+                    g_fx.m_WaterSplash->AddParticle(colPoint.m_vecPoint, velocity, 0.f, prtMult);
+                } else {
+                    g_fx.m_SmokeHuge->AddParticle(colPoint.m_vecPoint, velocity, 0.f, prtMult);
+                }
+            } else if (g_surfaceInfos.IsSand(colPoint.m_nSurfaceTypeB)) {
+                g_fx.m_Sand->AddParticle(colPoint.m_vecPoint, velocity, 0.f, FxPrtMult_c{ 0.81f, 0.67f, 0.57f, 0.35f, 0.5f, 0.f, 0.05f });
+            }
+        }
+    } else if (!(flags & WHEEL_MATRIX_NO_SUSPENSION_TILT)) { // 0x6AA904
+        if (!(isFront ? handling->m_bAxleFNotlit : handling->m_bAxleRNotlit)) {
+            // NOTE: The original uses the front height above road for the rear wheels too
+            const float tilt  = (pos.z + m_fFrontHeightAboveRoad - mi->GetWheelSize(isFront) * 0.5f) * -side;
+            const float angle = std::asin(std::clamp(tilt, -1.f, 1.f));
+            mat.RotateY((isFront ? handling->m_bAxleFReverse : handling->m_bAxleRReverse) ? -angle : angle);
+        }
+    }
+
+    mat.GetPosition() += pos;
+    mat.UpdateRW();
 }
 
 // 0x6ADEF0
@@ -6416,7 +6568,36 @@ void CAutomobile::FireTruckControl(CFire* fire) {
 
 // 0x44D520
 bool CAutomobile::HasCarStoppedBecauseOfLight() {
-    return ((bool(__thiscall*)(CAutomobile*))0x44D520)(this); // TODO: Reverse
+    if (!notsa::contains({ STATUS_SIMPLE, STATUS_PHYSICS }, GetStatus())) {
+        return false;
+    }
+
+    const auto& ap = m_autoPilot;
+    if (!ThePaths.IsAreaNodesAvailable(ap.m_currentAddress) || !ThePaths.IsAreaNodesAvailable(ap.m_startingRouteNode)) {
+        return false;
+    }
+
+    // Is the link from `from` to `to` controlled by a traffic light?
+    const auto IsLinkWithTrafficLight = [](CNodeAddress from, CNodeAddress to) {
+        const auto* const node = ThePaths.GetPathNode(from);
+        for (auto i = 0u; i < node->m_nNumLinks; i++) {
+            const auto linkIdx = node->m_wBaseLinkId + i;
+            if (ThePaths.m_pNodeLinks[from.m_wAreaId][linkIdx] != to) {
+                continue;
+            }
+            const auto naviLink = ThePaths.GetNaviLink(from.m_wAreaId, linkIdx);
+            if (ThePaths.IsAreaLoaded(naviLink.m_wAreaId) && ThePaths.GetCarPathLink(naviLink).m_nTrafficLightState != DIR_DISABLED) {
+                return true;
+            }
+        }
+        return false;
+    };
+    if (IsLinkWithTrafficLight(ap.m_currentAddress, ap.m_startingRouteNode)) {
+        return true;
+    }
+    return ap.m_endingRouteNode.IsAreaValid()
+        && ThePaths.IsAreaNodesAvailable(ap.m_endingRouteNode)
+        && IsLinkWithTrafficLight(ap.m_endingRouteNode, ap.m_currentAddress);
 }
 
 /*!

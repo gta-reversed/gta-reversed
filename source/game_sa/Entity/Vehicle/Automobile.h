@@ -35,6 +35,14 @@ enum eExtraHandlingFlags : uint32 {
     EXTRA_HANDLING_TAXI_BOOST           = 0x10
 };
 
+//! Flags of `CAutomobile::UpdateWheelMatrix` (names are guesses from what they skip)
+enum eWheelMatrixFlags : int32 {
+    WHEEL_MATRIX_NO_SUSPENSION_TILT = 0x1,
+    WHEEL_MATRIX_NO_STEERING        = 0x2,
+    WHEEL_MATRIX_NO_HOVER_TILT      = 0x4,
+    WHEEL_MATRIX_NO_HOVER_PARTICLES = 0x8
+};
+
 class FxSystem_c;
 
 class NOTSA_EXPORT_VTABLE CAutomobile : public CVehicle {
