@@ -49,6 +49,9 @@ VALIDATE_SIZE(CPointRoute, 0x64);
 
 class CPedGeometryAnalyser {
 public:
+    static inline auto& ms_fPedNominalRadius = StaticRef<float>(0x8D22B0);
+
+public:
     /*! @brief Register hooks for all analyser methods. */
     static void InjectHooks();
 
@@ -473,7 +476,4 @@ private:
     * @param [out] outPlaneDs Plane dot constants. (Order same as the `eDirection` enum)
     */
     static void ComputeEntityBoundingBoxSegmentPlanesUncachedAll(float zPos, CEntity& entity, std::array<CVector, 4>& outSegPlaneNormals, std::array<float, 4>& outPlaneDs);
-
-public:
-    static inline auto& ms_fPedNominalRadius = StaticRef<float>(0x8D22B0); // Also changed temporarily by `CTaskComplexWalkRoundCar::ComputeRouteRoundBigCar`
 };
