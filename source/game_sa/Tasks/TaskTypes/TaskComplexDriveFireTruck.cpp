@@ -12,6 +12,7 @@ void CTaskComplexDriveFireTruck::InjectHooks() {
     RH_ScopedVirtualClass(CTaskComplexDriveFireTruck, 0x86F570, 11);
     RH_ScopedCategory("Tasks/TaskTypes");
     RH_ScopedInstall(Constructor, 0x659310);
+    RH_ScopedDestructorInstall(0x6593A0);
     RH_ScopedInstall(CreateSubTask, 0x65A240);
     RH_ScopedVMTInstall(Clone, 0x659BC0);
     RH_ScopedVMTInstall(CreateFirstSubTask, 0x65B140);
