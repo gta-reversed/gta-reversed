@@ -739,7 +739,7 @@ void CBoat::PreRender() {
 
             m_BoatDoor.Process(this, m_OldMoveSpeed, m_OldTurnSpeed, vecTransformed);
             CVector vecAxis;
-            vecAxis[m_BoatDoor.GetAxes()] = m_BoatDoor.m_angle;
+            vecAxis[m_BoatDoor.GetAxes()] = m_BoatDoor.m_Angle;
 
             tempMat.SetRotate(vecAxis.x, vecAxis.y, vecAxis.z);
             tempMat.GetPosition() += posCopy;

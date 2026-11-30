@@ -89,16 +89,16 @@ void VehicleInfoDebugModule::RenderWindow() {
 
                 auto& door = automobile->m_doors[i];
                 ImGui::TableNextColumn();
-                ImGui::Text("%.2f", door.m_angle);
+                ImGui::Text("%.2f", door.m_Angle);
 
                 ImGui::TableNextColumn();
-                ImGui::Text("%.2f", door.m_openAngle);
+                ImGui::Text("%.2f", door.m_OpenAngle);
 
                 ImGui::TableNextColumn();
-                ImGui::Text("%.2f", door.m_closedAngle);
+                ImGui::Text("%.2f", door.m_ClosedAngle);
 
                 ImGui::TableNextColumn();
-                ImGui::Text("%.2f", door.m_prevAngle);
+                ImGui::Text("%.2f", door.m_PrevAngle);
             }
 
             ImGui::EndTable();
