@@ -185,26 +185,26 @@ void CHeli::SwitchPoliceHelis(bool enable) {
 
 // 0x6C58E0
 void CHeli::SearchLightCone(
-    int32 coronaIndex,
-    CVector origin,
-    CVector target,
-    float targetRadius,
-    float power,
-    uint8 clipIfColliding,
-    uint8 drawShadow,
+    int32    coronaIndex,
+    CVector  origin,
+    CVector  target,
+    float    targetRadius,
+    float    power,
+    uint8    clipIfColliding,
+    uint8    drawShadow,
     CVector& outTargetPos,
     CVector& outShadowFront,
     CVector& outShadowSide,
-    bool a11,
-    float baseRadius,
-    float a13,
-    float a14,
-    float a15
+    bool     a11,
+    float    baseRadius,
+    float    a13,
+    float    a14,
+    float    a15
 ) {
     // NOTE: `clipIfColliding`, `a11`, `a13`, `a14` and `a15` are unused.
     constexpr auto NUM_CONE_SEGMENTS = 40;
 
-    const CVector dir = (target - origin).Normalized();
+    const CVector dir                = (target - origin).Normalized();
     target += dir * 3.f;
 
     CColPoint colPoint{};
@@ -214,8 +214,8 @@ void CHeli::SearchLightCone(
     }
     const CVector farCenter = origin + dir * 100.f;
 
-    const CVector toCam = (TheCamera.GetPosition() - origin).Normalized();
-    const auto lookingAt = std::pow(std::max(toCam.Dot(dir), 0.f), 6.f);
+    const CVector toCam     = (TheCamera.GetPosition() - origin).Normalized();
+    const auto    lookingAt = std::pow(std::max(toCam.Dot(dir), 0.f), 6.f);
     CCoronas::RegisterCorona(
         coronaIndex,
         nullptr,
@@ -241,20 +241,20 @@ void CHeli::SearchLightCone(
     );
 
     std::array<float, NUM_CONE_SEGMENTS + 1> segmentCamDotSq{};
-    float   maxCamDotSq{};
-    CVector shadowFrontPos{}, shadowSidePos{};
+    float                                    maxCamDotSq{};
+    CVector                                  shadowFrontPos{}, shadowSidePos{};
     uiTempBufferIndicesStored  = 0;
     uiTempBufferVerticesStored = 0;
     for (auto i = 0; i <= NUM_CONE_SEGMENTS; i++) {
-        const CVector right = dir.Cross({ 0.f, 0.f, 1.f }).Normalized();
-        const CVector up = right.Cross(dir).Normalized();
-        const auto angle = (float)i * (TWO_PI / NUM_CONE_SEGMENTS);
+        const CVector right      = dir.Cross({ 0.f, 0.f, 1.f }).Normalized();
+        const CVector up         = right.Cross(dir).Normalized();
+        const auto    angle      = (float)i * (TWO_PI / NUM_CONE_SEGMENTS);
         const CVector alongRight = right * std::sin(angle);
-        const CVector alongUp = up * std::cos(angle);
+        const CVector alongUp    = up * std::cos(angle);
 
-        const CVector nearPos = origin + alongRight * baseRadius + alongUp * baseRadius;
-        const CVector farPos = farCenter + alongRight * targetRadius + alongUp * targetRadius;
-        CVector endPos = nearPos + (farPos - nearPos) * ((nearPos.z - target.z) / (nearPos.z - farPos.z)); // At the target's height
+        const CVector nearPos    = origin + alongRight * baseRadius + alongUp * baseRadius;
+        const CVector farPos     = farCenter + alongRight * targetRadius + alongUp * targetRadius;
+        CVector       endPos     = nearPos + (farPos - nearPos) * ((nearPos.z - target.z) / (nearPos.z - farPos.z)); // At the target's height
         if (i == 20) {
             shadowFrontPos = endPos;
         } else if (i == 30) {
@@ -308,7 +308,7 @@ void CHeli::SearchLightCone(
         return;
     }
     const CVector2D front = CVector2D{ outShadowFront } * 1.2f;
-    const CVector2D side = CVector2D{ outShadowSide } * 1.2f;
+    const CVector2D side  = CVector2D{ outShadowSide } * 1.2f;
     if (front.SquaredMagnitude() >= sq(100.f) || side.SquaredMagnitude() >= sq(100.f)) {
         return;
     }
