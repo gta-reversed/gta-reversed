@@ -23,6 +23,14 @@ void CObject::InjectHooks()
     RH_ScopedVirtualClass(CObject, 0x866F60, 23);
     RH_ScopedCategory("Entity/Object");
 
+    RH_ScopedConstructorInstall(0x5A1D10, "0", {});
+    RH_ScopedConstructorInstall(0x5A1D70, "1", {}, int32, bool);
+    RH_ScopedConstructorInstall(0x5A1DF0, "2", {}, CDummyObject*);
+    RH_ScopedDestructorInstall(0x59F660);
+    RH_ScopedOverloadedInstall(operator new, "anon", 0x5A1EE0, void* (*)(size_t));
+    RH_ScopedOverloadedInstall(operator new, "poolIndexed", 0x5A1EF0, void* (*)(size_t, int32));
+    RH_ScopedOverloadedInstall(operator delete, "anon", 0x5A1F20, void (*)(void*));
+
     RH_ScopedVMTInstall(SetIsStatic, 0x5A0760);
     RH_ScopedVMTInstall(CreateRwObject, 0x59F110);
     RH_ScopedVMTInstall(ProcessControl, 0x5A2130);
@@ -790,7 +798,7 @@ void CObject::Init() {
     SetIsStatic(true);
 
     m_nObjectFlags &= 0xFC000000 | 0x40000;
-    // objectFlags.bCanBeAttachedToMagnet = true;
+    objectFlags.bCanBeAttachedToMagnet = true;
     if (m_nModelIndex == 0xFFFF) {
         objectFlags.bHasNoModel = false;
     } else {
@@ -799,12 +807,12 @@ void CObject::Init() {
         if (mi->GetColModel()->m_bHasCollisionVolumes) {
             CColStore::AddRef(mi->GetColModel()->m_nColSlot);
             objectFlags.bHasNoModel = true;
+        }
 
-            auto* ami = mi->AsAtomicModelInfoPtr();
-            if (ami && ami->SwaysInWind() && !physicalFlags.bDisableCollisionForce) {
-                auto& bbox = mi->GetColModel()->GetBoundingBox();
-                m_vecCentreOfMass.z = bbox.m_vecMin.z + bbox.GetHeight() * 0.2F;
-            }
+        auto* ami = mi->AsAtomicModelInfoPtr();
+        if (ami && ami->SwaysInWind() && !physicalFlags.bDisableCollisionForce) {
+            auto& bbox = mi->GetColModel()->GetBoundingBox();
+            m_vecCentreOfMass.z = bbox.m_vecMin.z + bbox.GetHeight() * 0.2F;
         }
     }
 
