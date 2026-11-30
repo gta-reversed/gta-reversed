@@ -21,21 +21,37 @@ void CTaskComplexGoToPointAndStandStillAndAchieveHeading::InjectHooks() {
 }
 
 // 0x668CD0
-CTaskComplexGoToPointAndStandStillAndAchieveHeading::CTaskComplexGoToPointAndStandStillAndAchieveHeading(eMoveState moveState, const CVector& targetPos, float angle, float radius, float changeRateMult, float maxHeading) :
-    CTaskComplex{},
-    m_MoveState{moveState},
-    m_TargetPos{targetPos},
-    m_Radius{radius},
-    m_Angle{angle},
-    m_ChangeRateMult{changeRateMult},
-    m_MaxHeading{maxHeading},
-    m_HasNewTarget{true}
-{
+CTaskComplexGoToPointAndStandStillAndAchieveHeading::CTaskComplexGoToPointAndStandStillAndAchieveHeading(
+    eMoveState     moveState,
+    const CVector& targetPos,
+    float          desirdHeading,
+    float          targetRadius,
+    float          changeRateMult,
+    float          headingTolerance
+) :
+    m_MoveState{ moveState },
+    m_TargetPos{ targetPos },
+    m_TargetRadius{ targetRadius },
+    m_DesiredHeading{ desirdHeading },
+    m_HeadingChangeRateMult{ changeRateMult },
+    m_HeadingTolerance{ headingTolerance } {
+}
+
+// 0x66CFD0
+CTaskComplexGoToPointAndStandStillAndAchieveHeading::CTaskComplexGoToPointAndStandStillAndAchieveHeading(const CTaskComplexGoToPointAndStandStillAndAchieveHeading& o) :
+    CTaskComplexGoToPointAndStandStillAndAchieveHeading{
+        o.m_MoveState,
+        o.m_TargetPos,
+        o.m_DesiredHeading,
+        o.m_TargetRadius,
+        o.m_HeadingChangeRateMult,
+        o.m_HeadingTolerance
+    } {
 }
 
 // 0x66DFD0
 CTask* CTaskComplexGoToPointAndStandStillAndAchieveHeading::CreateNextSubTask(CPed* ped) {
-    switch (m_pSubTask->GetTaskType()) {
+    switch (const auto subtt = m_pSubTask->GetTaskType()) {
     case TASK_SIMPLE_GO_TO_POINT:
         return CreateSubTask(TASK_SIMPLE_STAND_STILL);
     case TASK_SIMPLE_ACHIEVE_HEADING:
@@ -43,7 +59,7 @@ CTask* CTaskComplexGoToPointAndStandStillAndAchieveHeading::CreateNextSubTask(CP
     case TASK_SIMPLE_STAND_STILL:
         return CreateSubTask(TASK_SIMPLE_ACHIEVE_HEADING);
     default:
-        return nullptr;
+        NOTSA_UNREACHABLE_CASE(subtt);
     }
 }
 
@@ -51,13 +67,13 @@ CTask* CTaskComplexGoToPointAndStandStillAndAchieveHeading::CreateNextSubTask(CP
 CTask* CTaskComplexGoToPointAndStandStillAndAchieveHeading::CreateSubTask(eTaskType taskType) {
     switch (taskType) {
     case TASK_SIMPLE_ACHIEVE_HEADING:
-        return new CTaskSimpleAchieveHeading(m_Angle, m_ChangeRateMult, m_MaxHeading);
+        return new CTaskSimpleAchieveHeading{ m_DesiredHeading, m_HeadingChangeRateMult, m_HeadingTolerance };
     case TASK_SIMPLE_STAND_STILL:
         return new CTaskSimpleStandStill{};
     case TASK_SIMPLE_GO_TO_POINT:
-        return new CTaskSimpleGoToPoint(m_MoveState, m_TargetPos, m_Radius, false, false);
+        return new CTaskSimpleGoToPoint{ m_MoveState, m_TargetPos, m_TargetRadius, false, false };
     default:
-        return nullptr;
+        NOTSA_UNREACHABLE_CASE(taskType);
     }
 }
 
