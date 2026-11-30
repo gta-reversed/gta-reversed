@@ -35,6 +35,9 @@ auto& aAutomobileColPoints = StaticRef<std::array<CColPoint, MAX_NUM_SUSP_LINES>
 static constexpr CVector PACKER_COL_PIVOT = CVector(0.0f, 0.0f, 2.0f);
 static constexpr float CAR_BALANCE_MULT = 0.08f;
 
+static constexpr float COMBINE_MIDDLE_WHEEL_SIZE = 1.7f;  // 0x8D31D4
+static constexpr float COMBINE_MIDDLE_WHEEL_RISE = 0.45f; // 0x8D31D0
+
 static constexpr CVector TANK_SHOT_DOOM_POS(0.0f, -1.394f, 2.296f);
 static constexpr CVector TANK_SHOT_DOOM_DEFAULT_TARGET(0.0f, 2.95f, 2.97f);
 static constexpr CVector TANK_SHOT_DOOM_DISTANCE_TO_DEFAULT_TARGET = TANK_SHOT_DOOM_DEFAULT_TARGET - TANK_SHOT_DOOM_POS;
@@ -5615,9 +5618,6 @@ void CAutomobile::UpdateWheelMatrix(int32 nodeIndex, int32 flags) {
 
     // 0x6AA515
     if (m_nModelIndex == MODEL_COMBINE && (nodeIndex == CAR_WHEEL_LM || nodeIndex == CAR_WHEEL_RM)) {
-        constexpr float COMBINE_MIDDLE_WHEEL_SIZE = 1.7f;  // 0x8D31D4
-        constexpr float COMBINE_MIDDLE_WHEEL_RISE = 0.45f; // 0x8D31D0
-
         wheelSize = COMBINE_MIDDLE_WHEEL_SIZE / mi->GetWheelSize(true);
         pos.z += (COMBINE_MIDDLE_WHEEL_SIZE - mi->GetWheelSize(false)) * COMBINE_MIDDLE_WHEEL_RISE;
         wheelAngle = (wheelAngle - straightAngle) * 0.5f + straightAngle;
