@@ -995,12 +995,13 @@ void CCarEnterExit::SetAnimOffsetForEnterOrExitVehicle() {
 bool CCarEnterExit::SetPedInCarDirect(CPed* ped, CVehicle* vehicle, int32 doorId, bool bAsDriver) {
     if (bAsDriver) {
         // Warp ped into vehicle
-        CTaskSimpleCarSetPedInAsDriver task{ vehicle };
-        task.m_bWarpingInToCar = true;
-        task.ProcessPed(ped);
+        CTaskSimpleCarSetPedInAsDriver{ vehicle, true }.ProcessPed(ped);
 
         // And make them drive
-        ped->GetTaskManager().SetTask(new CTaskComplexCarDriveWander{ vehicle, vehicle->m_autoPilot.m_nCarDrivingStyle, (float)vehicle->m_autoPilot.m_nCruiseSpeed }, TASK_PRIMARY_PRIMARY);
+        ped->GetTaskManager().SetTask(
+            new CTaskComplexCarDriveWander{ vehicle, vehicle->m_autoPilot.m_nCarDrivingStyle, (float)vehicle->m_autoPilot.m_nCruiseSpeed },
+            TASK_PRIMARY_PRIMARY
+        );
 
         return true;
     }

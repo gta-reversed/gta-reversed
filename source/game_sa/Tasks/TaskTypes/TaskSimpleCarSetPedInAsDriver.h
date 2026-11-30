@@ -10,12 +10,13 @@
 #include "Vehicle.h"
 #include "TaskUtilityLineUpPedWithCar.h"
 
+
 class NOTSA_EXPORT_VTABLE CTaskSimpleCarSetPedInAsDriver : public CTaskSimple {
 public:
     static constexpr auto Type = TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER;
 
-    CTaskSimpleCarSetPedInAsDriver(CVehicle* targetVehicle, CTaskUtilityLineUpPedWithCar* utility = nullptr);
-    CTaskSimpleCarSetPedInAsDriver(CVehicle* targetVehicle, bool warpingInToCar, CTaskUtilityLineUpPedWithCar* utility = nullptr);
+    CTaskSimpleCarSetPedInAsDriver(CVehicle* targetVehicle, CTaskUtilityLineUpPedWithCar* lineUpUtility = nullptr);
+    CTaskSimpleCarSetPedInAsDriver(CVehicle* targetVehicle, bool warpingInToCar, CTaskUtilityLineUpPedWithCar* lineUpUtility = nullptr);
     CTaskSimpleCarSetPedInAsDriver(const CTaskSimpleCarSetPedInAsDriver&);
     ~CTaskSimpleCarSetPedInAsDriver() override = default;
 
@@ -28,12 +29,12 @@ public:
     static void InjectHooks();
 
 public:
-    bool                          m_bIsFinished{};
-    CAnimBlendAssociation*        m_pAnim{};
-    CVehicle::Ref                 m_pTargetVehicle{};
-    CTaskUtilityLineUpPedWithCar* m_pUtility{};
-    bool                          m_bWarpingInToCar{};
-    uint8                         m_nDoorFlagsToClear{};
-    uint8                         m_nNumGettingInToClear{};
+    bool                          m_IsFinished{};
+    CAnimBlendAssociation*        m_Anim{};
+    CVehicle::Ref                 m_TargetVehicle{};
+    CTaskUtilityLineUpPedWithCar* m_LineUpUtility{};
+    bool                          m_IsWarpingInToCar{};
+    uint8                         m_DoorFlagsToClear{};
+    uint8                         m_NumGettingInToClear{};
 };
 VALIDATE_SIZE(CTaskSimpleCarSetPedInAsDriver, 0x1C);

@@ -542,6 +542,7 @@ public:
 
     CAcquaintance& GetAcquaintance() { return m_acquaintance; }
     CVehicle* GetVehicleIfInOne() const { return bInVehicle ? m_pVehicle : nullptr; }
+    void           SetVehicle(CVehicle* v);
 
     uint8 GetCreatedBy() const { return m_nCreatedBy; }
     void SetCreatedBy(ePedCreatedBy v) { m_nCreatedBy = v; }
