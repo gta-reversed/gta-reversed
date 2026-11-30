@@ -12,27 +12,19 @@ typedef CPool<class COctTree> COctTreePool;
 
 class NOTSA_EXPORT_VTABLE COctTree {
 public:
-    uint32 m_nLevel;
-    bool   m_bLastStep;       // no children
-    int16  m_aChildrens[8];   // pool slot IDs,  -1 - empty
-    uint32 m_nRedComponent;
-    uint32 m_nGreenComponent;
-    uint32 m_nBlueComponent;
-
-public:
     static inline auto& ms_bFailed = StaticRef<bool>(0xBC12DC);
     static inline auto& ms_level = StaticRef<uint32>(0xBC12E0);
-    static inline auto& ms_octTreePool = StaticRef<COctTreePool>(0xBC12E4);
+    static inline auto& ms_OctTreePool = StaticRef<COctTreePool>(0xBC12E4);
 
 public:
-    COctTree();
+    COctTree() = default; // 0x5A6DB0
     ~COctTree();
 
-    static void* operator new(size_t size);
+    static void* operator new(size_t size) noexcept;
     static void  operator delete(void* data);
 
     virtual bool InsertTree(uint8 red, uint8 green, uint8 blue);
-    virtual void FillPalette(uint8* colors);
+    virtual void FillPalette(uint8* palette);
 
     static void InitPool(void* data, int32 dataSize);
     static void ShutdownPool();
@@ -41,6 +33,17 @@ public:
     void        ReduceTree();
     void        RemoveChildren();
     void        empty();
+
+    static void InjectHooks();
+
+    // NOTE: Public, `COctTreeBase::Reduce` writes `m_bLastStep` through a `COctTree*`
+public:
+    uint32               m_NumColors{};                                //!< Number of colours inserted into this node. `FillPalette` replaces it with the node's palette index
+    bool                 m_bLastStep{};                                //!< Leaf node (no children)
+    std::array<int16, 8> m_Children{ -1, -1, -1, -1, -1, -1, -1, -1 }; //!< Pool slot indices, -1 = no child
+    uint32               m_RedSum{};
+    uint32               m_GreenSum{};
+    uint32               m_BlueSum{};
 };
 VALIDATE_SIZE(COctTree, 0x28);
 
