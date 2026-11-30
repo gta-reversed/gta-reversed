@@ -35,8 +35,8 @@ CTaskComplexPlayHandSignalAnim::CTaskComplexPlayHandSignalAnim(const CTaskComple
 // 0x61BDF0
 CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim() {
     enum {
-        RIGHT,
         LEFT,
+        RIGHT,
     };
     enum {
         NONFAT,
@@ -48,9 +48,12 @@ CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim() {
         { MODEL_SHANDR, MODEL_FHANDR }  // right
     };
 
-    // Remove hand model refs
-    for (const auto i : { LEFT, RIGHT }) {
-        CModelInfo::GetModelInfo(handModels[i][m_UseFatHands ? FAT : NONFAT])->RemoveRef();
+    // Remove hand model refs (only the ones `ControlSubTask` took)
+    if (m_IsLeftHandLoaded) { // 0x61BE16
+        CModelInfo::GetModelInfo(handModels[LEFT][m_UseFatHands ? FAT : NONFAT])->RemoveRef();
+    }
+    if (m_IsRightHandLoaded) { // 0x61BE3A
+        CModelInfo::GetModelInfo(handModels[RIGHT][m_UseFatHands ? FAT : NONFAT])->RemoveRef();
     }
 
     // Deal with anim
