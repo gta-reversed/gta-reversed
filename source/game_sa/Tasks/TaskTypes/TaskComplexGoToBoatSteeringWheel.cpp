@@ -8,8 +8,11 @@ void CTaskComplexGoToBoatSteeringWheel::InjectHooks() {
     RH_ScopedVirtualClass(CTaskComplexGoToBoatSteeringWheel, 0x86f018, 11);
     RH_ScopedCategory("Tasks/TaskTypes");
 
-    RH_ScopedInstall(Constructor, 0x649090);
-    RH_ScopedInstall(Destructor, 0x649100);
+    RH_ScopedConstructorInstall(0x649090, "1", {}, CVehicle*);
+    RH_ScopedDestructorInstall(0x649100);
+
+    RH_ScopedInstall(CreateSubTask, 0x64CDA0);
+    RH_ScopedInstall(ComputeTargetPos, 0x649160);
 
     RH_ScopedVMTInstall(Clone, 0x64A350);
     RH_ScopedVMTInstall(CreateNextSubTask, 0x64E350);
@@ -19,14 +22,8 @@ void CTaskComplexGoToBoatSteeringWheel::InjectHooks() {
 
 // 0x649090
 CTaskComplexGoToBoatSteeringWheel::CTaskComplexGoToBoatSteeringWheel(CVehicle* vehicle) :
-    m_Vehicle{vehicle}
+    m_Vehicle{ vehicle }
 {
-    CEntity::SafeRegisterRef(m_Vehicle);
-}
-
-// 0x649100
-CTaskComplexGoToBoatSteeringWheel::~CTaskComplexGoToBoatSteeringWheel() {
-    CEntity::SafeCleanUpRef(m_Vehicle);
 }
 
 // 0x64E350
@@ -35,7 +32,7 @@ CTask* CTaskComplexGoToBoatSteeringWheel::CreateNextSubTask(CPed* ped) {
     case TASK_SIMPLE_STAND_STILL:
         return CreateSubTask(TASK_FINISHED);
     case TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
-        m_bAchievedPoint = true;
+        m_HasAchievedPoint = true;
         return CreateSubTask(TASK_FINISHED);
     default:
         NOTSA_UNREACHABLE();
