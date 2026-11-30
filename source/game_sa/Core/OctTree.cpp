@@ -43,9 +43,9 @@ bool COctTree::InsertTree(uint8 red, uint8 green, uint8 blue) {
     );
     ++ms_level;
 
-    m_RedSum   += red;
+    m_RedSum += red;
     m_GreenSum += green;
-    m_BlueSum  += blue;
+    m_BlueSum += blue;
     m_NumColors++;
 
     if (ms_level == m_Children.size() || m_bLastStep) {
@@ -87,12 +87,12 @@ bool COctTree::InsertTree(uint8 red, uint8 green, uint8 blue) {
 // 0x5A70F0
 void COctTree::FillPalette(uint8* palette) {
     if (m_bLastStep) {
-        auto* const colors = reinterpret_cast<RwRGBA*>(palette);
-        colors[ms_level].red   = m_RedSum   / m_NumColors;
+        auto* const colors     = reinterpret_cast<RwRGBA*>(palette);
+        colors[ms_level].red   = m_RedSum / m_NumColors;
         colors[ms_level].green = m_GreenSum / m_NumColors;
-        colors[ms_level].blue  = m_BlueSum  / m_NumColors;
+        colors[ms_level].blue  = m_BlueSum / m_NumColors;
         colors[ms_level].alpha = 128;
-        m_NumColors = ms_level++;
+        m_NumColors            = ms_level++;
         return;
     }
 
@@ -113,7 +113,7 @@ uint32 COctTree::FindNearestColour(uint8 red, uint8 green, uint8 blue) {
     do {
         auto child = ((red >> 5) & 4) + ((green >> 6) & 2) + (blue >> 7); // todo: magic
         auto treeIndex = treeElement->m_Children[child];
-        treeElement = ms_OctTreePool.GetAt(treeIndex);
+        treeElement    = ms_OctTreePool.GetAt(treeIndex);
         // useless permutation
         red   *= 2;
         green *= 2;
@@ -180,9 +180,9 @@ void COctTree::RemoveChildren() {
 // 0x5A6FC0
 void COctTree::empty() {
     m_NumColors = 0;
-    m_RedSum = 0;
-    m_GreenSum = 0;
-    m_BlueSum = 0;
+    m_RedSum    = 0;
+    m_GreenSum  = 0;
+    m_BlueSum   = 0;
     RemoveChildren();
     m_bLastStep = false;
 }
