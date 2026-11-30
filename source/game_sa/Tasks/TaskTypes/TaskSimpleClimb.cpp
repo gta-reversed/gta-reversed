@@ -43,6 +43,7 @@ void CTaskSimpleClimb::InjectHooks() {
     RH_ScopedInstall(DeleteAnimCB, 0x67A380);
     RH_ScopedInstall(Shutdown, 0x67A250);
     RH_ScopedInstall(Constructor, 0x67A110);
+    RH_ScopedDestructorInstall(0x67A1D0);
     RH_ScopedInstall(GetCameraStickModifier, 0x67A5D0);
     RH_ScopedInstall(GetCameraTargetPos, 0x67A390);
     RH_ScopedVMTInstall(ProcessPed, 0x680DC0);
