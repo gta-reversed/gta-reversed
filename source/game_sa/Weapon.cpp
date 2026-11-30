@@ -1059,7 +1059,7 @@ void CWeapon::DoTankDoomAiming(CEntity* vehicle, CEntity* owner, CVector* startP
         const auto& targetPos = closestEntity->GetPosition();
         const auto  t         = shotDir.Magnitude2D() / (targetPos - *startPoint).Magnitude2D();
 
-        endPoint->z = startPoint->z + (targetPos.z + 0.3f - startPoint->z) * t;
+        endPoint->z           = startPoint->z + (targetPos.z + 0.3f - startPoint->z) * t;
     }
 }
 
