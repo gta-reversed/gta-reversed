@@ -22,8 +22,7 @@ void CTaskComplexGoToBoatSteeringWheel::InjectHooks() {
 
 // 0x649090
 CTaskComplexGoToBoatSteeringWheel::CTaskComplexGoToBoatSteeringWheel(CVehicle* vehicle) :
-    m_Vehicle{ vehicle }
-{
+    m_Vehicle{ vehicle } {
 }
 
 // 0x64E350
