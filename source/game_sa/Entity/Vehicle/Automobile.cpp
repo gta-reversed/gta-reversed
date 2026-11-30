@@ -5617,6 +5617,7 @@ void CAutomobile::UpdateWheelMatrix(int32 nodeIndex, int32 flags) {
     if (m_nModelIndex == MODEL_COMBINE && (nodeIndex == CAR_WHEEL_LM || nodeIndex == CAR_WHEEL_RM)) {
         constexpr float COMBINE_MIDDLE_WHEEL_SIZE = 1.7f;  // 0x8D31D4
         constexpr float COMBINE_MIDDLE_WHEEL_RISE = 0.45f; // 0x8D31D0
+
         wheelSize = COMBINE_MIDDLE_WHEEL_SIZE / mi->GetWheelSize(true);
         pos.z += (COMBINE_MIDDLE_WHEEL_SIZE - mi->GetWheelSize(false)) * COMBINE_MIDDLE_WHEEL_RISE;
         wheelAngle = (wheelAngle - straightAngle) * 0.5f + straightAngle;
@@ -5658,13 +5659,7 @@ void CAutomobile::UpdateWheelMatrix(int32 nodeIndex, int32 flags) {
         mat.Rotate({ 0.f, 0.f, wheelAngle });
     } else {
         const float rotation = side * m_wheelRotation[wheel];
-        mat.Rotate({
-            rotation,
-            0.f,
-            m_damageManager.GetWheelStatus(wheel) == WHEEL_STATUS_BURST
-                ? std::sin(rotation) * 0.3f + wheelAngle
-                : wheelAngle
-        });
+        mat.Rotate({ rotation, 0.f, m_damageManager.GetWheelStatus(wheel) == WHEEL_STATUS_BURST ? std::sin(rotation) * 0.3f + wheelAngle : wheelAngle });
     }
 
     const auto* const handling = m_pHandlingData;
