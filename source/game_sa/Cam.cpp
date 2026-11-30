@@ -69,6 +69,7 @@ void CCam::InjectHooks() {
     RH_ScopedInstall(Constructor, 0x517730);
     RH_ScopedInstall(Init, 0x50E490);
     RH_ScopedInstall(CacheLastSettingsDWCineyCam, 0x50D7A0);
+    RH_ScopedInstall(ClipBeta, 0x509C50);
     RH_ScopedInstall(DoCamBump, 0x50CB30);
     RH_ScopedInstall(Finalise_DW_CineyCams, 0x50DD70);
     RH_ScopedInstall(GetCoreDataForDWCineyCamMode, 0x517130);
@@ -506,10 +507,10 @@ void CCam::ClipAlpha() {
 
 // 0x509C50 -- beta = horizontal angle
 void CCam::ClipBeta() {
-    if (m_fHorizontalAngle < DegreesToRadians(-180.0f)) {
-        m_fHorizontalAngle += DegreesToRadians(360.0f);
-    } else {
+    if (m_fHorizontalAngle > DegreesToRadians(180.0f)) {
         m_fHorizontalAngle -= DegreesToRadians(360.0f);
+    } else if (m_fHorizontalAngle < DegreesToRadians(-180.0f)) {
+        m_fHorizontalAngle += DegreesToRadians(360.0f);
     }
 }
 
