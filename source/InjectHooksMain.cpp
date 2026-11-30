@@ -6,6 +6,7 @@
 #include "Credits.h"
 #include "IdleCam.h"
 #include "MemoryMgr.h"
+#include "OctTree.h"
 #include "SearchLight.h"
 #include "VehicleSaveStructure.h"
 #include "Conversations/ConversationForPed.h"
@@ -775,6 +776,7 @@ void InjectHooksMain() {
     CColModel::InjectHooks();
     CCollisionData::InjectHooks();
     CQuadTreeNode<void*>::InjectHooks();
+    COctTree::InjectHooks();
     CColStore::InjectHooks();
     CColAccel::InjectHooks();
     CTrafficLights::InjectHooks();
