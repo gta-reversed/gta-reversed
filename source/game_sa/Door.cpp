@@ -39,8 +39,8 @@ void CDoor::InjectHooks() {
 
 // 0x6F4040
 bool CDoor::Process(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const CVector& oldTurnSpeed, Const CVector& offset) {
-    auto accel = vehicle->GetSpeed(offset) - (oldTurnSpeed.Cross(offset) + oldMoveSpeed);      // vel/oldVel
-    accel.z += CTimer::GetTimeStep() * (doorFlags.LowGravity ? 0.0016f : 0.008f); // TODO: Gravity
+    auto accel = vehicle->GetSpeed(offset) - (oldTurnSpeed.Cross(offset) + oldMoveSpeed); // vel/oldVel
+    accel.z += CTimer::GetTimeStep() * (doorFlags.LowGravity ? 0.0016f : 0.008f);         // TODO: Gravity
     accel     = vehicle->GetMatrix().InverseTransformVector(accel);
 
     auto dirn = CVector{};
@@ -56,23 +56,24 @@ bool CDoor::Process(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const CVecto
 
     // 0x6F41B2
     // Rotate the direction around the door's axis by the current angle
-    const auto sinAngle = std::sin(m_Angle);
-    float      torque{};
-    if (m_Axis == DOOR_AXIS_Y) {
-        // NOTE: OG do not process Y for cars (e.g. gullwing doors if you wish)
-        // only case is Marquis and its usage is very specific - for its dangling, folded-up bermuda rig
-        assert(vehicle->IsBoat());
-        torque = sinAngle;
-    } else {
-        const auto cosAngle = std::cos(m_Angle);
-        const auto a        = (m_Axis + 1) % 3;
-        const auto b        = (m_Axis + 2) % 3;
-        const auto newA     = cosAngle * dirn[a] - sinAngle * dirn[b];
-        const auto newB     = sinAngle * dirn[a] + cosAngle * dirn[b];
-        dirn[a]             = newA;
-        dirn[b]             = newB;
-        torque              = accel.Cross(dirn)[m_Axis];
-    }
+    const auto torque = [&]() {
+        const auto sinAngle = std::sin(m_Angle);
+        if (m_Axis == DOOR_AXIS_Y) {
+            // NOTE: OG do not process Y for cars (e.g. gullwing doors if you wish)
+            // only case is Marquis and its usage is very specific - for its dangling, folded-up bermuda rig
+            assert(vehicle->IsBoat());
+            return sinAngle;
+        } else {
+            const auto cosAngle = std::cos(m_Angle);
+            const auto a        = (m_Axis + 1) % 3;
+            const auto b        = (m_Axis + 2) % 3;
+            const auto newA     = cosAngle * dirn[a] - sinAngle * dirn[b];
+            const auto newB     = sinAngle * dirn[a] + cosAngle * dirn[b];
+            dirn[a]             = newA;
+            dirn[b]             = newB;
+            return accel.Cross(dirn)[m_Axis];
+        }
+    }();
 
     // Cutscene or airborne chassis parts use reduced rates
     const auto useReducedChassisRates = TheCamera.m_bWideScreenOn || (vehicle->IsAutomobile() && !vehicle->AsAutomobile()->m_nNumContactWheels);
@@ -103,7 +104,7 @@ bool CDoor::Process(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const CVecto
     // Speed limit
     const auto capSpeed = (doorFlags.Chassis) ? DOOR_SPEED_MAX_CAPPED_CHASSIS
                       : (doorFlags.FireTruck) ? DOOR_SPEED_MAX_CAPPED_FIRETRUCK
-                                                : CDoor::DOOR_SPEED_MAX_CAPPED;
+                                              : CDoor::DOOR_SPEED_MAX_CAPPED;
     m_AngVel = std::clamp(m_AngVel, -capSpeed, capSpeed);
     m_Angle += m_AngVel; // Integration of an angle
 
@@ -164,7 +165,6 @@ bool CDoor::ProcessImpact(CVehicle* vehicle, Const CVector& oldMoveSpeed, Const 
         : oldVelocity.y;
 
     const auto limit = CGeneral::GetRandomNumberInRange(0.75f, 1.5f) * POP_OPEN_DOOR_ACCEL_LIMIT;
-
     // Is there enough acceleration to pop the door open?
     return m_OpenAngle >= m_ClosedAngle
         ? torque > limit

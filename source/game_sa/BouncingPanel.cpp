@@ -58,13 +58,11 @@ void CBouncingPanel::ProcessPanel(CVehicle* vehicle, RwFrame* frame, CVector old
     {
         const auto rtnMult = areMultsSet ? returnMult
                                          : ((m_BounceAxis == 2) ? BOUNCE_HANGING_RETURN_MULT : BOUNCE_SPRING_RETURN_MULT);
-
         m_BounceTurnSpeed -= rtnMult * m_BounceAngle * CTimer::GetTimeStep();
     }
     {
         const auto dmpMult = areMultsSet ? dampMult
                                          : ((m_BounceAxis == 2) ? BOUNCE_HANGING_DAMP_MULT : BOUNCE_SPRING_DAMP_MULT);
-
         m_BounceTurnSpeed *= std::pow(dmpMult, CTimer::GetTimeStep());
     }
     m_BounceAngle += m_BounceTurnSpeed * CTimer::GetTimeStep();
