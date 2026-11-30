@@ -180,4 +180,9 @@ inline const ReversibleBugFix CTaskComplexFollowPedFootsteps_ControlSubTask_Trai
     .Description = "To choose between walking and running the original sums the squared distances of the footsteps to the first one. The fix uses the length of the way to the target along the footsteps.",
     .Credit      = "TheReal-Kaze"
 };
+inline const ReversibleBugFix CTaskComplexKillCriminal_FindNextCriminalToKill_Closest{
+    .Name        = "CTaskComplexKillCriminal::FindNextCriminalToKill - Closest criminal",
+    .Description = "The original never updates its best distance while looking for the next criminal, so it returns the last one that is closer than the current criminal (or just the last one). The fix returns the closest one.",
+    .Credit      = "Pirulax"
+};
 };
