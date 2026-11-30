@@ -62,8 +62,9 @@ bool CTaskSimpleArrestPed::MakeAbortable(CPed* ped, eAbortPriority priority, con
 
 // 0x0
 bool CTaskSimpleArrestPed::ProcessPed(CPed* ped) {
-    if (m_IsFinished)
+    if (m_IsFinished) {
         return false;
+    }
 
     if (m_Assoc) {
         const auto point = m_Ped
