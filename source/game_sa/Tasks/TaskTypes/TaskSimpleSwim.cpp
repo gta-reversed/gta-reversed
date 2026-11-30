@@ -8,6 +8,7 @@ void CTaskSimpleSwim::InjectHooks() {
     RH_ScopedCategory("Tasks/TaskTypes");
 
     RH_ScopedInstall(Constructor, 0x688930);
+    RH_ScopedDestructorInstall(0x688A00);
     RH_ScopedVMTInstall(ProcessPed, 0x68B1C0);
     RH_ScopedVMTInstall(MakeAbortable, 0x68B100);
     RH_ScopedInstall(ApplyRollAndPitch, 0x68A8E0);
