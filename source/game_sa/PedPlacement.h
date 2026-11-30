@@ -17,7 +17,7 @@ class CPedPlacement {
 public:
     static void InjectHooks();
 
-    static bool FindZCoorForPed(CVector* pos);
+    static bool                     FindZCoorForPed(CVector* pos);
     static std::pair<CVector, bool> FindZCoorForPed(CVector pos);
     static bool IsPositionClearForPed(
         const CVector& pos,
