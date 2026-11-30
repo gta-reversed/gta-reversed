@@ -1,13 +1,9 @@
 #pragma once
 
 #include "TaskSimple.h"
+#include "Ped.h"
 
 class NOTSA_EXPORT_VTABLE CTaskSimpleArrestPed : public CTaskSimple {
-public:
-    CPed* m_Ped;
-    bool  m_bFinished;
-    CAnimBlendAssociation* m_Assoc;
-
 public:
     static constexpr auto Type = TASK_SIMPLE_ARREST_PED;
 
@@ -20,8 +16,13 @@ public:
     bool ProcessPed(CPed*) override;
     void StartAnim(CPed* ped);
 
+private:
     static void FinishAnimArrestPedCB(CAnimBlendAssociation* assoc, void* data);
 
+private:
+    CPed::Ref              m_Ped{};
+    bool                   m_IsFinished{};
+    CAnimBlendAssociation* m_Assoc{};
 };
 VALIDATE_SIZE(CTaskSimpleArrestPed, 0x14);
 extern void CTaskSimpleArrestPed__InjectHooks();
