@@ -12,6 +12,29 @@ class CEntity;
 class CPed;
 class CPlayerPed;
 
+//! Command given to `CTaskSimpleFight` (`ControlFight`, `m_nNextCommand`, `m_nLastCommand`)
+enum class eFightCommand : int32 {
+    NONE            = -1,
+    IDLE            = 0,
+    BLOCK           = 2,
+    MOVE_FWD        = 3,
+    MOVE_LEFT       = 4,
+    MOVE_BACK       = 5,
+    MOVE_RIGHT      = 6,
+    STEP_FWD        = 7,
+    STEP_LEFT       = 8,
+    STEP_BACK       = 9,
+    STEP_RIGHT      = 10,
+    ATTACK_1        = 11,
+    ATTACK_2        = 12, //!< Uses the combo of the ped's fighting style
+    ATTACK_3        = 13,
+    ATTACK_4        = 14,
+    END_QUICK       = 15,
+    END_RUNAWAY     = 16,
+    END_SPRINT_AWAY = 17,
+    END_DUCK        = 18,
+};
+
 enum eFightAttackType : int8 {
     FIGHT_ATTACK_HIT_1 = 0,
     FIGHT_ATTACK_HIT_2 = 1,
@@ -30,9 +53,8 @@ public:
     float  m_fGroundLoop;
     int32  ABlockHit;
     int32  ABlockChain;
-    uint8  m_nHitLevel;
-    int32  m_nDamage;
-    int32  field_58;
+    std::array<uint8, 5> m_nHitLevel; //!< Index into `CTaskSimpleFight::m_aHitOffset`
+    std::array<uint8, 5> m_nDamage;
     std::array<int32, 5> m_Hit;
     std::array<int32, 5> m_AltHit;
     uint16 m_wFlags;
@@ -58,6 +80,7 @@ public:
     uint8                  m_nLastCommand;
 
     static inline auto& m_aComboData = StaticRef<std::array<CMeleeInfo, MELEE_COMBO_NUM - MELEE_COMBO_UNARMED_1>>(0xC170D0); // One for each combo in `melee.dat`, `MELEE_COMBO_UNARMED_1` being the first
+    static inline auto& m_aHitOffset = StaticRef<std::array<CVector, 7>>(0xC177D0);
 
 public:
     static constexpr auto Type = eTaskType::TASK_SIMPLE_FIGHT;

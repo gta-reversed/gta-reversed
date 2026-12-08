@@ -226,8 +226,7 @@ void CCam::Finalise_DW_CineyCams(const CVector& src, const CVector& dest, float 
     gLastFrameProcessedDWCineyCam = CTimer::GetFrameCounter();
 
     gHandShaker[0].Process(shakeDegree);
-    m_vecFront = gHandShaker[0].m_resultMat.TransformVector(m_vecFront);
-    m_vecFront.Normalise();
+    m_vecFront = gHandShaker[0].m_resultMat.TransformVector(m_vecFront).Normalized();
 
     {
         auto rightDir = m_vecFront.Cross({ std::sin(roll), 0.0f, std::cos(roll) }).Normalized();
@@ -315,7 +314,7 @@ bool CCam::GetLookFromLampPostPos(CEntity* target, CPed* cop, const CVector& tar
 
 // 0x509CE0
 void CCam::GetVectorsReadyForRW() {
-    m_vecFront.Normalise();
+    m_vecFront = m_vecFront.Normalized();
     if (m_vecFront.x == 0.0f && m_vecFront.y == 0.0f) {
         m_vecFront.x = m_vecFront.y = 0.0001f;
     }
@@ -349,7 +348,7 @@ void CCam::Get_TwoPlayer_AimVector(CVector& out) {
 
         out = m_fX_Targetting * m_fY_Targetting * tanFov * right + m_vecFront - tanFov / CDraw::ms_fAspectRatio * m_vecUp;
     }
-    out.Normalise();
+    out = out.Normalized();
 }
 
 // 0x517400
@@ -1129,13 +1128,13 @@ void CCam::Process_Rocket(const CVector& target, float orientation, float speedV
         auto& crosshair = gCrossHair[CrossHairId(0)];
         const auto time = CTimer::GetTimeInMS() - playerData->m_nFireHSMissilePressedTime;
 
-        crosshair.m_nTimeWhenToDeactivate = 0;
-        crosshair.m_color.Set(
+        crosshair.m_TimeWhenToDeactivate = 0;
+        crosshair.m_Color.Set(
             255,
             time <= 1'500 ? 255 : 0,
             time <= 1'500 ? 255 : 0
         );
-        crosshair.m_fRotation = time <= 1'500 ? 0.0f : 1.0f;
+        crosshair.m_IsLockedOn            = time <= 1'500 ? 0.0f : 1.0f;
         playerData->m_LastHSMissileTarget = hsTarget;
     }
 

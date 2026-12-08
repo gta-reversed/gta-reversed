@@ -39,7 +39,7 @@ void CPostEffects::InjectHooks() {
     RH_ScopedInstall(ScriptResetForEffects, 0x7010F0);
     RH_ScopedInstall(UnderWaterRipple, 0x7039C0);
     RH_ScopedInstall(HeatHazeFXInit, 0x701450);
-    RH_ScopedInstall(HeatHazeFX, 0x701780, { .Reversed = false });
+    RH_ScopedInstall(HeatHazeFX, 0x701780);
     RH_ScopedInstall(IsVisionFXActive, 0x7034F0);
     RH_ScopedInstall(NightVision, 0x7011C0);
     RH_ScopedInstall(NightVisionSetLights, 0x7012E0);
@@ -51,10 +51,10 @@ void CPostEffects::InjectHooks() {
     RH_ScopedInstall(Fog, 0x704150);
     RH_ScopedInstall(CCTV, 0x702F40);
     RH_ScopedInstall(Grain, 0x7037C0);
-    RH_ScopedInstall(SpeedFX, 0x7030A0, { .Reversed = false });
+    RH_ScopedInstall(SpeedFX, 0x7030A0);
     RH_ScopedInstall(DarknessFilter, 0x702F00);
     RH_ScopedInstall(ColourFilter, 0x703650);
-    RH_ScopedInstall(Radiosity, 0x702080, { .Reversed = false });
+    RH_ScopedInstall(Radiosity, 0x702080);
     RH_ScopedInstall(SetSpeedFXManualSpeedCurrentFrame, 0x700BE0);
     RH_ScopedInstall(Render, 0x7046E0);
 }
@@ -62,21 +62,21 @@ void CPostEffects::InjectHooks() {
 // 0x704630
 void CPostEffects::Initialise() {
     SetupBackBufferVertex();
-    if (m_pGrainRaster = RwRasterCreate(GRAIN_TEXTURE_DIM, GRAIN_TEXTURE_DIM, 32, rwRASTERFORMAT8888 | rwRASTERTYPETEXTURE)) {
-        auto* pixels = RwRasterLock(m_pGrainRaster, 0, rwRASTERLOCKWRITE);
+    if (m_GrainRaster = RwRasterCreate(GRAIN_TEXTURE_DIM, GRAIN_TEXTURE_DIM, 32, rwRASTERFORMAT8888 | rwRASTERTYPETEXTURE)) {
+        auto* pixels = RwRasterLock(m_GrainRaster, 0, rwRASTERLOCKWRITE);
         for (auto i = 0u; i < sq(GRAIN_TEXTURE_DIM); i += 4) {
             pixels[i + 0] = pixels[i + 1] = pixels[i + 2] = pixels[i + 3] = static_cast<uint8>(CGeneral::GetRandomNumber());
         }
 
-        RwRasterUnlock(m_pGrainRaster);
+        RwRasterUnlock(m_GrainRaster);
     }
 }
 
 // 0x7010C0
 void CPostEffects::Close() {
-    RwRasterDestroy(m_pGrainRaster);
-    if (pRasterFrontBuffer) {
-        RwRasterDestroy(std::exchange(pRasterFrontBuffer, nullptr));
+    RwRasterDestroy(m_GrainRaster);
+    if (m_RasterFrontBuffer) {
+        RwRasterDestroy(std::exchange(m_RasterFrontBuffer, nullptr));
     }
 }
 
@@ -96,13 +96,13 @@ void CPostEffects::SetupBackBufferVertex() {
     const auto fwidth  = float(width);
     const auto fheight = float(height);
 
-    if (pRasterFrontBuffer && (width != RwRasterGetWidth(pRasterFrontBuffer) || height != RwRasterGetHeight(pRasterFrontBuffer))) {
-        RwRasterDestroy(std::exchange(pRasterFrontBuffer, nullptr));
+    if (m_RasterFrontBuffer && (width != RwRasterGetWidth(m_RasterFrontBuffer) || height != RwRasterGetHeight(m_RasterFrontBuffer))) {
+        RwRasterDestroy(std::exchange(m_RasterFrontBuffer, nullptr));
     }
-    if (!pRasterFrontBuffer) {
-        pRasterFrontBuffer = RasterCreatePostEffects(RwRect{ .w = (int32)width, .h = (int32)height });
+    if (!m_RasterFrontBuffer) {
+        m_RasterFrontBuffer = RasterCreatePostEffects(RwRect{ .w = (int32)width, .h = (int32)height });
 
-        if (!pRasterFrontBuffer) {
+        if (!m_RasterFrontBuffer) {
             NOTSA_LOG_ERR("Error subrastering");
         }
     }
@@ -135,7 +135,7 @@ void CPostEffects::SetupBackBufferVertex() {
     cc_vertices[3].u   = (fwidth + 0.5f) / fwidth;
     cc_vertices[3].v   = 0.5f / fheight;
 
-    if (pRasterFrontBuffer) {
+    if (m_RasterFrontBuffer) {
         DoScreenModeDependentInitializations();
     }
 }
@@ -144,8 +144,8 @@ void CPostEffects::SetupBackBufferVertex() {
 void CPostEffects::Update() {
     ZoneScoped;
 
-    m_bRainEnable = CWeather::Rain > 0.0f;
-    if (!pRasterFrontBuffer) {
+    m_RainEnable = CWeather::Rain > 0.0f;
+    if (!m_RasterFrontBuffer) {
         SetupBackBufferVertex();
     }
 }
@@ -232,7 +232,7 @@ void CPostEffects::FilterFX_RestoreDayNightBalance() {
 // 0x703CC0
 void CPostEffects::ImmediateModeFilterStuffInitialize() {
     ms_imf.screenZ          = RwIm2DGetNearScreenZ();
-    ms_imf.RasterDrawBuffer = pRasterFrontBuffer;
+    ms_imf.RasterDrawBuffer = m_RasterFrontBuffer;
     ms_imf.uMinTri          = 0.0f;
     ms_imf.vMinTri          = 0.0f;
     ms_imf.uMaxTri          = 2.0f;
@@ -415,10 +415,10 @@ void CPostEffects::UnderWaterRipple(CRGBA color, float xoffset, float yoffset, f
     uiTempBufferVerticesStored = uiTempBufferIndicesStored = 0;
     ImmediateModeRenderStatesStore();
     ImmediateModeRenderStatesSet();
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, CPostEffects::pRasterFrontBuffer);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, CPostEffects::m_RasterFrontBuffer);
 
-    const auto rasterWidth   = RwRasterGetWidth(CPostEffects::pRasterFrontBuffer);
-    const auto rasterHeight  = RwRasterGetHeight(CPostEffects::pRasterFrontBuffer);
+    const auto rasterWidth   = RwRasterGetWidth(CPostEffects::m_RasterFrontBuffer);
+    const auto rasterHeight  = RwRasterGetHeight(CPostEffects::m_RasterFrontBuffer);
     const auto fRasterWidth  = float(rasterWidth);
     const auto fRasterHeight = float(rasterHeight);
     const auto recipNearClip = 1.0f / RwCameraGetNearClipPlane(Scene.m_pRwCamera);
@@ -532,15 +532,167 @@ void CPostEffects::HeatHazeFXInit() {
     m_HeatHazeFXTypeLast = m_HeatHazeFXType;
 
     for (auto i = 0; i < 180; i++) {
-        hpX[i] = CGeneral::GetRandomNumberInRange(m_HeatHazeFXScanSizeX, RwRasterGetWidth(pRasterFrontBuffer));
-        hpY[i] = CGeneral::GetRandomNumberInRange(m_HeatHazeFXScanSizeY, RwRasterGetHeight(pRasterFrontBuffer));
+        hpX[i] = CGeneral::GetRandomNumberInRange(0, RwRasterGetWidth(m_RasterFrontBuffer) - m_HeatHazeFXScanSizeX);  // 0x7016A0
+        hpY[i] = CGeneral::GetRandomNumberInRange(0, RwRasterGetHeight(m_RasterFrontBuffer) - m_HeatHazeFXScanSizeY); // 0x7016E5
         hpS[i] = CGeneral::GetRandomNumberInRange(m_HeatHazeFXSpeedMin,  m_HeatHazeFXSpeedMax);
     }
 }
 
 // 0x701780
-void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode) {
-    plugin::Call<0x701780, float, bool>(fIntensity, bAlphaMaskMode);
+void CPostEffects::HeatHazeFX(float intensity, bool alphaMaskMode) {
+    const auto hasStencil = RwRasterGetDepth(RwCameraGetRaster(Scene.m_pRwCamera)) != 16;
+
+    if (alphaMaskMode) {
+        RwRGBA clearColor{ 0, 0, 0, 0 };
+        RwCameraClear(Scene.m_pRwCamera, &clearColor, rwCAMERACLEARZ);
+        ImmediateModeRenderStatesStore();
+        ImmediateModeRenderStatesSet();
+        RwRenderStateSet(rwRENDERSTATESRCBLEND,  RWRSTATE(rwBLENDSRCALPHA));
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, RWRSTATE(rwBLENDONE));
+        if (hasStencil) {
+            RwRenderStateSet(rwRENDERSTATESTENCILENABLE,      RWRSTATE(TRUE));
+            RwRenderStateSet(rwRENDERSTATESTENCILFAIL,        RWRSTATE(rwSTENCILOPERATIONKEEP));
+            RwRenderStateSet(rwRENDERSTATESTENCILZFAIL,       RWRSTATE(rwSTENCILOPERATIONKEEP));
+            RwRenderStateSet(rwRENDERSTATESTENCILPASS,        RWRSTATE(rwSTENCILOPERATIONREPLACE));
+            RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONREF, RWRSTATE(0));
+            RwRenderStateSet(rwRENDERSTATESTENCILFUNCTION,    RWRSTATE(rwSTENCILFUNCTIONALWAYS));
+        }
+        DrawQuad(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0, 0, 255, nullptr);
+        if (hasStencil) {
+            RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONREF, RWRSTATE(1));
+        }
+        g_fx.Render(TheCamera.m_pRwCamera, true);
+        ImmediateModeRenderStatesReStore();
+    } else {
+        m_HeatHazeFXMaskModeTest = false;
+    }
+
+    // 0x7018B1
+    const auto clampedIntensity = std::clamp(intensity, 0.0f, 1.0f);
+    HeatHazeFXInit();
+
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, RWRSTATE(rwTEXTUREADDRESSCLAMP));
+    RwCameraEndUpdate(Scene.m_pRwCamera);
+    RwRasterPushContext(m_RasterFrontBuffer);
+    RwRasterRenderFast(RwCameraGetRaster(Scene.m_pRwCamera), 0, 0);
+    RwRasterPopContext();
+    RsCameraBeginUpdate(Scene.m_pRwCamera);
+
+    uiTempBufferVerticesStored = uiTempBufferIndicesStored = 0;
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE,         RWRSTATE(FALSE));
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, RWRSTATE(TRUE));
+
+    const auto alpha = (uint8)(int32)((float)m_HeatHazeFXIntensity * clampedIntensity);
+
+    // NOTE: The stencil test is only enabled in the alpha mask mode, so without it these do nothing (same in the original)
+    if (hasStencil) {
+        RwRenderStateSet(rwRENDERSTATESTENCILPASS,        RWRSTATE(rwSTENCILOPERATIONKEEP));
+        RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONREF, RWRSTATE(1));
+        RwRenderStateSet(rwRENDERSTATESTENCILFUNCTION,    RWRSTATE(rwSTENCILFUNCTIONEQUAL));
+    }
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE,   RWRSTATE(FALSE));
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,  RWRSTATE(FALSE));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RWRSTATE(m_RasterFrontBuffer));
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, RWRSTATE(rwFILTERLINEAR));
+    RwRenderStateSet(rwRENDERSTATESRCBLEND,      RWRSTATE(rwBLENDSRCALPHA));
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND,     RWRSTATE(rwBLENDINVSRCALPHA));
+
+    const auto recipNearClip = 1.0f / RwCameraGetNearClipPlane(Scene.m_pRwCamera);
+    const auto rasterWidth   = RwRasterGetWidth(m_RasterFrontBuffer);
+    const auto rasterHeight  = RwRasterGetHeight(m_RasterFrontBuffer);
+
+    const auto PushQuad      = [](const auto& SetVertex) {
+        auto* const vertices = &aRadiosityVertexBuffer[uiTempBufferVerticesStored];
+        SetVertex(&vertices[0], 0, 0);
+        SetVertex(&vertices[1], 1, 0);
+        SetVertex(&vertices[2], 0, 1);
+        SetVertex(&vertices[3], 1, 1);
+        RenderBuffer::PushIndices({ 0, 2, 1, 1, 2, 3 }, true);
+        uiTempBufferVerticesStored += 4;
+    };
+
+    if (!m_HeatHazeFXMaskModeTest) {
+        // 0x7019FD
+        const auto color   = CRGBA(255, 255, 255, alpha).ToIntARGB();
+        const auto offsetX = (m_HeatHazeFXRenderSizeX - m_HeatHazeFXScanSizeX) / 2;
+        const auto offsetY = (m_HeatHazeFXRenderSizeY - m_HeatHazeFXScanSizeY) / 2;
+
+        for (auto i = 0u; i < hpX.size(); i++) {
+            auto scanX = hpX[i];
+            auto scanY = hpY[i];
+            auto x     = scanX - offsetX;
+            auto y     = scanY - offsetY;
+            if (m_HeatHazeFXRandomShift > 0) {
+                x += CGeneral::GetRandomNumberInRange(-m_HeatHazeFXRandomShift, m_HeatHazeFXRandomShift);
+                y += CGeneral::GetRandomNumberInRange(-m_HeatHazeFXRandomShift, m_HeatHazeFXRandomShift);
+            }
+
+            // 0x701B33
+            if (x < 0) {
+                scanX += offsetX;
+                x = 0;
+            }
+            if (x > rasterWidth - m_HeatHazeFXRenderSizeX) {
+                x = rasterWidth - m_HeatHazeFXRenderSizeX;
+                scanX -= offsetX;
+            }
+            if (y < 0) {
+                scanY += offsetY;
+                y = 0;
+            }
+            if (y > rasterHeight - m_HeatHazeFXRenderSizeY) {
+                y = rasterHeight - m_HeatHazeFXRenderSizeY;
+                scanY -= offsetY;
+            }
+
+            // 0x701BA7
+            PushQuad([&](RwD3D9Vertex* vtx, int32 right, int32 bottom) {
+                RwIm2DVertexSetScreenX(vtx, (float)(x + right * m_HeatHazeFXRenderSizeX));
+                RwIm2DVertexSetScreenY(vtx, (float)(y + bottom * m_HeatHazeFXRenderSizeY));
+                RwIm2DVertexSetScreenZ(vtx, RwIm2DGetNearScreenZ());
+                RwIm2DVertexSetRecipCameraZ(vtx, recipNearClip);
+                RwIm2DVertexSetU(vtx, (float)(scanX + right * m_HeatHazeFXScanSizeX) / (float)rasterWidth, recipNearClip);
+                RwIm2DVertexSetV(vtx, (float)(scanY + bottom * m_HeatHazeFXScanSizeY) / (float)rasterHeight, recipNearClip);
+                vtx->emissiveColor = color;
+            });
+
+            // 0x701D61
+            hpY[i] -= (int32)(CTimer::GetTimeStep() * 0.5f * (float)hpS[i]);
+            if (hpY[i] < 0) {
+                hpX[i] = CGeneral::GetRandomNumberInRange(0, rasterWidth - m_HeatHazeFXScanSizeX);
+                hpY[i] = rasterHeight - m_HeatHazeFXScanSizeY;
+                hpS[i] = CGeneral::GetRandomNumberInRange(m_HeatHazeFXSpeedMin, m_HeatHazeFXSpeedMax);
+            }
+        }
+    } else {
+        // 0x701E84 - one red quad over the whole buffer, no UVs set (same in the original)
+        const auto color = CRGBA(255, 0, 0, alpha).ToIntARGB();
+        PushQuad([&](RwD3D9Vertex* vtx, int32 right, int32 bottom) {
+            RwIm2DVertexSetScreenX(vtx, (float)(right * rasterWidth));
+            RwIm2DVertexSetScreenY(vtx, (float)(bottom * rasterHeight));
+            RwIm2DVertexSetScreenZ(vtx, RwIm2DGetNearScreenZ());
+            RwIm2DVertexSetRecipCameraZ(vtx, recipNearClip); // NOTSA/BUGFIX: The original writes the rhw of the 3rd and 4th vertex into the 1st and 2nd (0x701F1D, 0x701F55)
+            vtx->emissiveColor = color;
+        });
+    }
+
+    // 0x701FBF
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RWRSTATE(m_RasterFrontBuffer));
+    if (uiTempBufferVerticesStored) {
+        RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, aRadiosityVertexBuffer, uiTempBufferVerticesStored, aTempBufferIndices, uiTempBufferIndicesStored);
+    }
+    uiTempBufferVerticesStored = 0;
+
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE,         RWRSTATE(FALSE));
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE,       RWRSTATE(TRUE));
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      RWRSTATE(TRUE));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     RWRSTATE(nullptr));
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, RWRSTATE(FALSE));
+    RwRenderStateSet(rwRENDERSTATESRCBLEND,          RWRSTATE(rwBLENDSRCALPHA));
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND,         RWRSTATE(rwBLENDINVSRCALPHA));
+    if (hasStencil) {
+        RwRenderStateSet(rwRENDERSTATESTENCILENABLE, RWRSTATE(FALSE));
+    }
 }
 
 // 0x7034F0
@@ -550,15 +702,15 @@ bool CPostEffects::IsVisionFXActive() {
 
 // 0x7011C0
 void CPostEffects::NightVision() {
-    if (m_fNightVisionSwitchOnFXCount > 0.0f) {
-        m_fNightVisionSwitchOnFXCount = std::min(m_fNightVisionSwitchOnFXCount - CTimer::GetTimeStep(), 0.0f);
+    if (m_NightVisionSwitchOnFXCount > 0.0f) {
+        m_NightVisionSwitchOnFXCount = notsa::step_down_to(m_NightVisionSwitchOnFXCount, 0.0f, CTimer::GetTimeStep()); // 0x7011E4
 
         ImmediateModeRenderStatesStore();
         ImmediateModeRenderStatesSet();
         RwRenderStateSet(rwRENDERSTATESRCBLEND,  RWRSTATE(rwBLENDONE));
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, RWRSTATE(rwBLENDONE));
 
-        for (auto i = 0, end = (int32)m_fNightVisionSwitchOnFXCount; i < end; i++) {
+        for (auto i = 0, end = (int32)m_NightVisionSwitchOnFXCount; i < end; i++) {
             DrawQuad(0.0f, 0.0f, (float)ms_imf.sizeDrawBufferX, (float)ms_imf.sizeDrawBufferY, 8, 8, 8, 255, ms_imf.RasterDrawBuffer);
         }
 
@@ -586,7 +738,7 @@ void CPostEffects::SetFilterMainColour(RwRaster* raster, RwRGBA color) {
     RwRenderStateSet(rwRENDERSTATEFOGENABLE,         RWRSTATE(FALSE));
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE,       RWRSTATE(FALSE));
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      RWRSTATE(FALSE));
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     RWRSTATE(pRasterFrontBuffer));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     RWRSTATE(m_RasterFrontBuffer));
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, RWRSTATE(TRUE));
 
     RwIm2DVertexSetRealRGBA(&cc_vertices[0], color.red, color.green, color.blue, color.alpha);
@@ -759,7 +911,7 @@ void CPostEffects::Fog() {
 void CPostEffects::CCTV() {
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, RWRSTATE(rwTEXTUREADDRESSCLAMP));
     RwCameraEndUpdate(Scene.m_pRwCamera);
-    RwRasterPushContext(CPostEffects::pRasterFrontBuffer);
+    RwRasterPushContext(CPostEffects::m_RasterFrontBuffer);
     RwRasterRenderFast(RwCameraGetRaster(Scene.m_pRwCamera), 0, 0);
     RwRasterPopContext();
     RsCameraBeginUpdate(Scene.m_pRwCamera);
@@ -768,7 +920,7 @@ void CPostEffects::CCTV() {
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, RWRSTATE(false));
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, RWRSTATE(true));
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, RWRSTATE(false));
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, CPostEffects::pRasterFrontBuffer);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, CPostEffects::m_RasterFrontBuffer);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, RWRSTATE(true));
     RwRenderStateSet(rwRENDERSTATESRCBLEND, RWRSTATE(rwBLENDSRCALPHA));
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, RWRSTATE(rwBLENDINVSRCALPHA));
@@ -784,11 +936,11 @@ void CPostEffects::CCTV() {
             (float)(y),
             SCREEN_WIDTH,
             static_cast<float>(lineHeight),
-            m_CCTVcol.r,
-            m_CCTVcol.g,
-            m_CCTVcol.b,
+            m_CCTVCol.r,
+            m_CCTVCol.g,
+            m_CCTVCol.b,
             255,
-            pRasterFrontBuffer
+            m_RasterFrontBuffer
         );
     }
     ImmediateModeRenderStatesReStore();
@@ -798,7 +950,7 @@ void CPostEffects::CCTV() {
 void CPostEffects::Grain(int32 strengthMask, bool update) {
     static auto& s_NumberOfReseeds = StaticRef<uint32>(0xC4031C);
     if (update) {
-        auto* pixels = RwRasterLock(m_pGrainRaster, 0, rwRASTERLOCKWRITE);
+        auto* pixels = RwRasterLock(m_GrainRaster, 0, rwRASTERLOCKWRITE);
 
         // std::srand(CTimer::GetTimeInMS() + OS_TimeMS())
         std::srand(CTimer::GetCurrentTimeInCycles() / CTimer::GetCyclesPerMillisecond());
@@ -809,7 +961,7 @@ void CPostEffects::Grain(int32 strengthMask, bool update) {
             }
             pixels[4 * i] = pixels[4 * i + 1] = pixels[4 * i + 2] = pixels[4 * i + 3] = static_cast<uint8>(CGeneral::GetRandomNumber());
         }
-        RwRasterUnlock(m_pGrainRaster);
+        RwRasterUnlock(m_GrainRaster);
     }
 
     ImmediateModeRenderStatesStore();
@@ -827,7 +979,7 @@ void CPostEffects::Grain(int32 strengthMask, bool update) {
     ms_imf.quad[2].v = uy;
     ms_imf.quad[3].u = ux;
     ms_imf.quad[3].v = uy;
-    DrawQuad(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT, 255, 255, 255, strengthMask, m_pGrainRaster);
+    DrawQuad(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT, 255, 255, 255, strengthMask, m_GrainRaster);
     ms_imf.quad[0].u = 0.0f;
     ms_imf.quad[0].v = 0.0f;
     ms_imf.quad[1].u = 1.0f;
@@ -841,7 +993,103 @@ void CPostEffects::Grain(int32 strengthMask, bool update) {
 
 // 0x7030A0
 void CPostEffects::SpeedFX(float speed) {
-    plugin::Call<0x7030A0, float>(speed);
+    struct SpeedFXSetting {
+        float Speed;
+        int32 Passes;
+        int32 Blur;
+        int32 Shake;
+    };
+    // 0x8D5190 - Must be sorted by speed
+    constexpr auto SPEED_FX_SETTINGS = std::to_array<SpeedFXSetting>({
+        { 0.60f, 1, 4, 0 },
+        { 0.70f, 2, 4, 0 },
+        { 0.80f, 3, 4, 0 },
+        { 0.90f, 3, 4, 0 },
+        { 0.93f, 4, 4, 1 },
+        { 0.96f, 4, 4, 2 },
+        { 1.00f, 5, 4, 3 },
+    });
+
+    const auto lookDir               = TheCamera.GetActiveCam().m_nDirectionWasLooking;
+    const auto isLookingBehind       = lookDir == LOOKING_DIRECTION_BEHIND;
+    const auto isLookingUnk3         = lookDir == LOOKING_DIRECTION_UNKNOWN_3;
+
+    // 0x7030F0 - The fastest setting the speed reaches
+    auto       setting   = SpeedFXSetting{};
+    const auto settings  = SPEED_FX_SETTINGS | rngv::reverse;
+    const auto IsReached = [speed](const SpeedFXSetting& s) {
+        return speed >= s.Speed;
+    };
+    if (const auto it = rng::find_if(settings, IsReached); it != settings.end()) {
+        setting = *it;
+    }
+
+    // 0x703128
+    if (isLookingBehind || isLookingUnk3) {
+        setting.Blur /= 2;
+        setting.Shake = 0;
+    }
+
+    if (setting.Passes <= 0) {
+        return;
+    }
+
+    ImmediateModeRenderStatesStore();
+    ImmediateModeRenderStatesSet();
+
+    // 0x70317C
+    float shakeU{}, shakeV{};
+    if (setting.Shake > 0) {
+        const auto shake = (float)setting.Shake * 0.004f;
+        shakeU           = CGeneral::GetRandomNumberInRange(0.0f, ms_imf.fFrontBufferU2 * shake);
+        shakeV           = CGeneral::GetRandomNumberInRange(0.0f, ms_imf.fFrontBufferV2 * shake);
+    }
+
+    // 0x7031E6
+    const auto du = ms_imf.fFrontBufferU2 * (float)setting.Blur * 0.0025f;
+    const auto dv = ms_imf.fFrontBufferV2 * (float)setting.Blur * 0.0025f;
+
+    // Offsets of the 4 corners (top left, top right, bottom left, bottom right), each pass moves them further out
+    float u0 = du, u1 = -du, u2 = du, u3 = -du;
+    float v0 = dv, v1 = dv, v2 = -dv, v3 = -dv;
+    for (auto i = 0; i < setting.Passes; i++) {
+        // 0x703250 - Blur only towards the side the camera looks at
+        if (isLookingBehind) {
+            u1 = u3 = 0.0f;
+            v0 = v1 = v2 = v3 = 0.0f;
+        }
+        if (isLookingUnk3) {
+            u0 = u2 = 0.0f;
+            v0 = v1 = v2 = v3 = 0.0f;
+        }
+
+        // 0x7032FC - NOTE: The original shakes the 3rd vertex's V by the U shake too (0x703382)
+        DrawQuadSetUVs(
+            ms_imf.fFrontBufferU1 + u0 + shakeU,
+            ms_imf.fFrontBufferV1 + v0 + shakeV,
+            ms_imf.fFrontBufferU2 + u1 - shakeU,
+            ms_imf.fFrontBufferV1 + v1 + shakeV,
+            ms_imf.fFrontBufferU1 + u2 + shakeU,
+            ms_imf.fFrontBufferV2 + v2 - shakeU,
+            ms_imf.fFrontBufferU2 + u3 - shakeU,
+            ms_imf.fFrontBufferV2 + v3 - shakeV
+        );
+        DrawQuad(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT, 255, 255, 255, m_SpeedFXAlpha, m_RasterFrontBuffer);
+
+        // 0x7033DA
+        u0 += du;
+        v0 += dv;
+        u1 -= du;
+        v1 += dv;
+        u2 += du;
+        v2 -= dv;
+        u3 -= du;
+        v3 -= dv;
+    }
+
+    // 0x703446
+    DrawQuadSetUVs(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
+    ImmediateModeRenderStatesReStore();
 }
 
 // 0x702F00
@@ -858,7 +1106,7 @@ void CPostEffects::ColourFilter(RwRGBA pass1, RwRGBA pass2) {
     RwRenderStateSet(rwRENDERSTATEFOGENABLE,         RWRSTATE(FALSE));
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE,       RWRSTATE(FALSE));
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      RWRSTATE(FALSE));
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     RWRSTATE(pRasterFrontBuffer));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     RWRSTATE(m_RasterFrontBuffer));
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, RWRSTATE(TRUE));
     RwRenderStateSet(rwRENDERSTATESRCBLEND,          RWRSTATE(rwBLENDSRCALPHA));
     RwRenderStateSet(rwRENDERSTATEDESTBLEND,         RWRSTATE(rwBLENDONE));
@@ -885,12 +1133,116 @@ void CPostEffects::ColourFilter(RwRGBA pass1, RwRGBA pass2) {
 
 // 0x702080
 void CPostEffects::Radiosity(int32 intensityLimit, int32 filterPasses, int32 renderPasses, int32 intensity) {
-    plugin::Call<0x702080>();
+    auto width  = m_RadiosityPixelsX;
+    auto height = m_RadiosityPixelsY;
+
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,     RWRSTATE(rwFILTERNEAREST));
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE,         RWRSTATE(FALSE));
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE,       RWRSTATE(TRUE));
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      RWRSTATE(FALSE));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     RWRSTATE(m_RasterFrontBuffer));
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, RWRSTATE(FALSE));
+    RwRenderStateSet(rwRENDERSTATESRCBLEND,          RWRSTATE(rwBLENDSRCALPHA));
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND,         RWRSTATE(rwBLENDINVSRCALPHA));
+
+    const auto recipNearClip = 1.0f / RwCameraGetNearClipPlane(Scene.m_pRwCamera);
+    const auto rasterWidth   = (float)RwRasterGetWidth(m_RasterFrontBuffer);
+    const auto rasterHeight  = (float)RwRasterGetHeight(m_RasterFrontBuffer);
+
+    // Sets everything but the colour and the UVs
+    const auto SetVertexPos = [&](RwD3D9Vertex* vtx, float x, float y) {
+        RwIm2DVertexSetScreenX(vtx, x);
+        RwIm2DVertexSetScreenY(vtx, y);
+        RwIm2DVertexSetScreenZ(vtx, 0.0f);
+        RwIm2DVertexSetRecipCameraZ(vtx, recipNearClip);
+    };
+    const auto SetVertex = [&](RwD3D9Vertex* vtx, float x, float y, RwUInt32 color, float u, float v) {
+        SetVertexPos(vtx, x, y);
+        RwIm2DVertexSetU(vtx, u, recipNearClip);
+        RwIm2DVertexSetV(vtx, v, recipNearClip);
+        vtx->emissiveColor = color;
+    };
+    const auto GetNextVertices = [] {
+        return &aRadiosityVertexBuffer[std::exchange(uiTempBufferVerticesStored, uiTempBufferVerticesStored + 2)];
+    };
+
+    // 0x702101 - Only the UVs of these stay: the intensity limit quad below doesn't set any
+    uiTempBufferVerticesStored = 0;
+    SetVertexPos(&aRadiosityVertexBuffer[0], 0.0f, 0.0f);
+    RwIm2DVertexSetU(&aRadiosityVertexBuffer[0], 0.0f, recipNearClip);
+    RwIm2DVertexSetV(&aRadiosityVertexBuffer[0], 0.0f, recipNearClip);
+    SetVertexPos(
+        &aRadiosityVertexBuffer[1],
+        m_RadiosityStripCopyMode ? SCREEN_WIDTH : (float)width,
+        m_RadiosityStripCopyMode ? SCREEN_HEIGHT : (float)height
+    );
+    RwIm2DVertexSetU(&aRadiosityVertexBuffer[1], 1.0f, recipNearClip);
+    RwIm2DVertexSetV(&aRadiosityVertexBuffer[1], 1.0f, recipNearClip);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, RWRSTATE(TRUE));
+
+    // 0x7021B1 - Downscale passes
+    if (filterPasses > 0) {
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, RWRSTATE(rwFILTERLINEAR));
+        for (auto i = 0; i < filterPasses; i++) {
+            const auto prevWidth  = width;
+            const auto prevHeight = height;
+            width /= 2;
+            height /= 2;
+
+            auto* const vertices = GetNextVertices();
+            SetVertex(&vertices[0], 0.0f, 0.0f, 0xFFFFFFFF, (float)m_RadiosityFilterUCorrection / rasterWidth, (float)m_RadiosityFilterVCorrection / rasterHeight);
+            SetVertex(&vertices[1], (float)(width + 1), (float)(height + 1), 0xFFFFFFFF, (float)prevWidth / rasterWidth, (float)prevHeight / rasterHeight);
+        }
+    }
+
+    // 0x702671 - Intensity limit
+    RwRenderStateSet(rwRENDERSTATESRCBLEND,  RWRSTATE(rwBLENDSRCALPHA));
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, RWRSTATE(rwBLENDINVSRCALPHA));
+    {
+        auto* const vertices = GetNextVertices();
+        SetVertexPos(&vertices[0], 0.0f, 0.0f);
+        SetVertexPos(&vertices[1], (float)(width + 1), (float)(height + 1));
+        RwIm2DVertexSetIntRGBA(&vertices[0], intensityLimit, intensityLimit, intensityLimit, 128);
+        RwIm2DVertexSetIntRGBA(&vertices[1], intensityLimit, intensityLimit, intensityLimit, 128);
+    }
+
+    // 0x70272D - Render passes
+    if (renderPasses > 0) {
+        if (uiTempBufferVerticesStored > 2) {
+            RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, aRadiosityVertexBuffer, uiTempBufferVerticesStored);
+        }
+        uiTempBufferVerticesStored = 0;
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, RWRSTATE(m_RadiosityLinearFilter ? rwFILTERLINEAR : rwFILTERMIPNEAREST));
+
+        // 0x702771
+        const RwUInt32 color = !m_RadiosityStripCopyMode && m_RadiosityDebug
+            ? 0xFFFFFFFF
+            : (RwUInt32)intensity << 24;
+        for (auto i = 0; i < renderPasses; i++) {
+            auto* const vertices = GetNextVertices();
+            SetVertex(&vertices[0], 0.0f, 0.0f, color, 0.0f, 0.0f);
+            SetVertex(&vertices[1], SCREEN_WIDTH, SCREEN_HEIGHT, color, (float)width / rasterWidth, (float)height / rasterHeight);
+        }
+    }
+
+    // 0x702E79
+    if (uiTempBufferVerticesStored > 2) {
+        RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, aRadiosityVertexBuffer, uiTempBufferVerticesStored);
+    }
+    uiTempBufferVerticesStored = 0;
+
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE,         RWRSTATE(FALSE));
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE,       RWRSTATE(TRUE));
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      RWRSTATE(TRUE));
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     RWRSTATE(nullptr));
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, RWRSTATE(FALSE));
+    RwRenderStateSet(rwRENDERSTATESRCBLEND,          RWRSTATE(rwBLENDSRCALPHA));
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND,         RWRSTATE(rwBLENDINVSRCALPHA));
 }
 
 // 0x700BE0
 void CPostEffects::SetSpeedFXManualSpeedCurrentFrame(float value) {
-    m_fSpeedFXManualSpeedCurrentFrame = std::clamp(value, 0.0f, 1.0f);
+    m_SpeedFXManualSpeedCurrentFrame = std::clamp(value, 0.0f, 1.0f);
 }
 
 // 0x7046E0
@@ -908,7 +1260,7 @@ void CPostEffects::Render() {
 
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, RWRSTATE(rwTEXTUREADDRESSCLAMP));
     RwCameraEndUpdate(Scene.m_pRwCamera);
-    RwRasterPushContext(CPostEffects::pRasterFrontBuffer);
+    RwRasterPushContext(CPostEffects::m_RasterFrontBuffer);
     RwRasterRenderFast(RwCameraGetRaster(Scene.m_pRwCamera), 0, 0);
     RwRasterPopContext();
     RsCameraBeginUpdate(Scene.m_pRwCamera);
@@ -957,16 +1309,16 @@ void CPostEffects::Render() {
         SetSpeedFXManualSpeedCurrentFrame(1.0f);
     }
 
-    if (m_bSpeedFX && m_bSpeedFXUserFlag && m_bSpeedFXUserFlagCurrentFrame) {
+    if (m_SpeedFX && m_SpeedFXUserFlag && m_SpeedFXUserFlagCurrentFrame) {
         auto* veh = FindPlayerVehicle();
-        if (m_fSpeedFXManualSpeedCurrentFrame == 0.0f) {
+        if (m_SpeedFXManualSpeedCurrentFrame == 0.0f) {
             if (veh && !notsa::contains({ VEHICLE_TYPE_PLANE, VEHICLE_TYPE_HELI, VEHICLE_TYPE_BOAT, VEHICLE_TYPE_TRAIN }, veh->m_nVehicleType)) {
                 bool fxDrawn{};
                 if (veh->m_nVehicleType == VEHICLE_TYPE_AUTOMOBILE && veh->handlingFlags.bNosInst && veh->AsAutomobile()->m_fTireTemperature < 0.0f) {
                     const auto dir = veh->GetMoveSpeed().Dot(veh->GetForward());
                     if (dir > 0.2f) {
                         SetSpeedFXManualSpeedCurrentFrame(2.0f * dir * (veh->m_GasPedal + 1.0f));
-                        SpeedFX(m_fSpeedFXManualSpeedCurrentFrame);
+                        SpeedFX(m_SpeedFXManualSpeedCurrentFrame);
                         fxDrawn = true;
                     }
                 }
@@ -976,11 +1328,11 @@ void CPostEffects::Render() {
                 }
             }
         } else {
-            SpeedFX(m_fSpeedFXManualSpeedCurrentFrame);
+            SpeedFX(m_SpeedFXManualSpeedCurrentFrame);
         }
     }
     SetSpeedFXManualSpeedCurrentFrame(0.0f);
-    m_bSpeedFXUserFlagCurrentFrame = true;
+    m_SpeedFXUserFlagCurrentFrame  = true;
     m_bInCutscene                  = CCutsceneMgr::ms_running || CCutsceneMgr::ms_cutsceneProcessing;
 
     if (m_bNightVision) {
@@ -989,7 +1341,7 @@ void CPostEffects::Render() {
             Grain(m_NightVisionGrainStrength, true);
         }
     } else {
-        m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;
+        m_NightVisionSwitchOnFXCount = m_NightVisionSwitchOnFXTime;
     }
 
     if (m_bInfraredVision && !m_bInCutscene) {
@@ -998,7 +1350,7 @@ void CPostEffects::Render() {
     }
 
     if (m_bRadiosity && !m_bDarknessFilter) {
-        if (m_bRadiosityBypassTimeCycleIntensityLimit) {
+        if (m_RadiosityBypassTimeCycleIntensityLimit) {
             Radiosity(
                 m_RadiosityIntensityLimit,
                 m_RadiosityFilterPasses,
@@ -1015,7 +1367,7 @@ void CPostEffects::Render() {
         }
     }
 
-    if (m_bRainEnable || s_CurrentStrength != 0) {
+    if (m_RainEnable || s_CurrentStrength != 0) {
         const auto rain = 128.0f * CWeather::Rain;
         if (static_cast<float>(s_CurrentStrength) < rain) {
             s_CurrentStrength++;
@@ -1030,31 +1382,26 @@ void CPostEffects::Render() {
     }
 
     if (m_bGrainEnable) {
-        Grain(m_grainStrength[0], true);
+        Grain(m_GrainStrength[0], true);
     }
 
-    if (!m_bHeatHazeFX) {
-        if (CWeather::HeatHaze > 0.0f || g_fxMan.m_bHeatHazeEnabled) {
-            if (CWeather::UnderWaterness < m_fWaterFXStartUnderWaterness) {
-                if (CWeather::HeatHaze > 0.0f) {
-                    HeatHazeFX(CWeather::HeatHazeFXControl, false);
-                } else if (g_fxMan.m_bHeatHazeEnabled) {
-                    HeatHazeFX(1.0f, true);
-                }
-            }
-        } else if (CWeather::UnderWaterness >= m_fWaterFXStartUnderWaterness) {
-            HeatHazeFX(1.0f, false);
-        }
+    // 0x705099
+    if (m_bHeatHazeFX || CWeather::UnderWaterness >= m_fWaterFXStartUnderWaterness) {
+        HeatHazeFX(1.0f, false);
+    } else if (CWeather::HeatHaze > 0.0f) {
+        HeatHazeFX(CWeather::HeatHazeFXControl, false);
+    } else if (g_fxMan.m_bHeatHazeEnabled) {
+        HeatHazeFX(1.0f, true);
     }
 
     if (m_waterEnable || CWeather::UnderWaterness >= m_fWaterFXStartUnderWaterness) {
-        CRGBA color{m_waterCol};
+        CRGBA color{ m_WaterCol };
         color.r = std::min(color.r + 184, 255);
         color.g = static_cast<uint8>(std::min(float(color.g) + s_WaterGreen + 184.0f, 255.0f));
         color.b = std::min(color.b + 184, 255);
 
         const auto depthDarkness = m_bWaterDepthDarkness
-            ? 1.0f - std::min(CWeather::WaterDepth, m_fWaterFullDarknessDepth) / m_fWaterFullDarknessDepth
+            ? 1.0f - std::min(CWeather::WaterDepth, m_WaterFullDarknessDepth) / m_WaterFullDarknessDepth
             : 0.0f;
         color.ScaleRGB(depthDarkness);
 
@@ -1062,11 +1409,11 @@ void CPostEffects::Render() {
 
         UnderWaterRipple(
             color,
-            SCREEN_STRETCH_X(s_WaterGreen / 24.0f * m_xoffset),
-            SCREEN_STRETCH_Y(m_yoffset),
-            m_waterStrength,
-            m_waterSpeed,
-            m_waterFreq
+            SCREEN_STRETCH_X(s_WaterGreen / 24.0f * m_XOffset),
+            SCREEN_STRETCH_Y(m_YOffset),
+            m_WaterStrength,
+            m_WaterSpeed,
+            m_WaterFreq
         );
     } else {
         s_WaterGreen = 0.0f;

@@ -11,11 +11,9 @@ class NOTSA_EXPORT_VTABLE CTaskInteriorUseInfo : public CTaskComplex {
 public:
     static constexpr auto Type = eTaskType::TASK_INTERIOR_USE_INFO;
 
-    static void InjectHooks();
-
-    CTaskInteriorUseInfo(InteriorInfo_t* interiorInfo, Interior_c* interior, int32 duration = 0, bool bDoInstantly = false);
+    CTaskInteriorUseInfo(InteriorInfo_t* interiorInfo, Interior_c* interior, int32 duration = 0, bool doInstantly = false);
     CTaskInteriorUseInfo(const CTaskInteriorUseInfo&);
-    ~CTaskInteriorUseInfo();
+    ~CTaskInteriorUseInfo() override;
 
     CTask*    Clone() const override { return new CTaskInteriorUseInfo{ *this }; }
     eTaskType GetTaskType() const override { return Type; }
@@ -23,22 +21,13 @@ public:
     CTask*    CreateNextSubTask(CPed* ped) override;
     CTask*    CreateFirstSubTask(CPed* ped) override;
     CTask*    ControlSubTask(CPed* ped) override;
-private: // Wrappers for hooks
-    // 0x675A50
-    CTaskInteriorUseInfo* Constructor(InteriorInfo_t* interiorInfo, Interior_c* interior, int32 duration, bool bDoInstantly) {
-        this->CTaskInteriorUseInfo::CTaskInteriorUseInfo(interiorInfo, interior, duration, bDoInstantly);
-        return this;
-    }
 
-    // 0x675A90
-    CTaskInteriorUseInfo* Destructor() {
-        this->CTaskInteriorUseInfo::~CTaskInteriorUseInfo();
-        return this;
-    }
+    static void InjectHooks();
 
 private:
     InteriorInfo_t* m_IntInfo{};
     Interior_c*     m_Int{};
-    int32           m_Dur{};
-    bool            m_bDoInstantly{};
+    int32           m_Duration{};
+    bool            m_DoInstantly{};
 };
+VALIDATE_SIZE(CTaskInteriorUseInfo, 0x1C);

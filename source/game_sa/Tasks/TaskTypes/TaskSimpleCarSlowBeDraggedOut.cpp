@@ -95,7 +95,7 @@ bool CTaskSimpleCarSlowBeDraggedOut::ProcessPed(CPed* ped) {
         return true;
     }
     if (m_Anim->GetCurrentTime() > 1.7f) {
-        m_LineUpUtility->m_nDoorOpenPosType = 2;
+        m_LineUpUtility->SetDoorOpenPosType(CTaskUtilityLineUpPedWithCar::LINE_UP_FALLING);
     }
     if (m_IsDraggedBySelf) {
         DoOpenCarDoor(ped);

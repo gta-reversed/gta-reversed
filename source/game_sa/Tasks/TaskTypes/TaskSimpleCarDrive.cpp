@@ -40,7 +40,7 @@ CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle* vehicle, CTaskUtilityLineUpPe
     CEntity::SafeRegisterRef(m_pVehicle);
 
     if (utilityTask) {
-        m_pTaskUtilityLineUpPedWithCar = new CTaskUtilityLineUpPedWithCar(CVector{}, 0, utilityTask->m_nDoorOpenPosType, utilityTask->m_nDoorIdx);
+        m_pTaskUtilityLineUpPedWithCar = new CTaskUtilityLineUpPedWithCar(CVector{}, 0, utilityTask->GetDoorOpenPosType(), utilityTask->GetTargetDoor());
     }
 
     m_fHeadBoppingFactor = 0.0f;
