@@ -52,8 +52,8 @@ class saRecipe(ConanFile):
         # Required for our custom stuff
         self.requires("nlohmann_json/3.12.0")
         self.requires("spdlog/1.17.0", options={"use_std_fmt": True})
-        self.requires("imgui/1.92.9b-docking")
-        self.requires("boost/1.91.0", options={"header_only": True})
+        self.requires("imgui/1.93.1")
+        self.requires("boost/1.93.0", options={"header_only": True})
         self.requires("tracy/0.13.1", options={
             "enable": str(self.options.use_tracy) != 'False', 
             "on_demand": self.options.use_tracy == 'on_demand'
