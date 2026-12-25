@@ -29,6 +29,9 @@ public:
     CTask*    CreateFirstSubTask(CPed* ped) override;
     CTask*    ControlSubTask(CPed* ped) override;
     CTask*    CreateSubTask(eTaskType taskType, CPed* ped);
+    void      SetVehicleFlags(CPed* ped);
+    void      CreateLineUpUtility();
+    void      ClearVehicleFlags(); // NOTSA
 
 public:
     static void InjectHooks();

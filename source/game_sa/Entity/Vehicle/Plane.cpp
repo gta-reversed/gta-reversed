@@ -27,9 +27,9 @@ void CPlane::InjectHooks() {
     RH_ScopedInstall(SetGearUp, 0x6CAC20);
     RH_ScopedInstall(SetGearDown, 0x6CAC70);
     RH_ScopedVMTInstall(OpenDoor, 0x6CACB0);
-    RH_ScopedVMTInstall(ProcessControl, 0x6C9260, { .Reversed = false });
-    RH_ScopedVMTInstall(ProcessControlInputs, 0x6CADD0, { .Reversed = false });
-    RH_ScopedVMTInstall(ProcessFlyingCarStuff, 0x6CB7C0, { .Reversed = false });
+    RH_ScopedVMTInstall(ProcessControl, 0x6C9260);
+    RH_ScopedVMTInstall(ProcessControlInputs, 0x6CADD0);
+    RH_ScopedVMTInstall(ProcessFlyingCarStuff, 0x6CB7C0);
     RH_ScopedVMTInstall(VehicleDamage, 0x6CC4B0, { .Reversed = false });
     RH_ScopedInstall(CountPlanesAndHelis, 0x6CCA50);
     RH_ScopedInstall(AreWeInNoPlaneZone, 0x6CCAA0);
@@ -376,15 +376,10 @@ void CPlane::Render() {
 
 // 0x6C9260
 void CPlane::ProcessControl() {
-    return plugin::CallMethod<0x6C9260, CPlane*>(this);
-
-    // untested
-    if (GetStatus() == STATUS_PLAYER) {
-        if (m_nModelIndex == MODEL_CROPDUST || m_nModelIndex == MODEL_STUNT) {
-            auto pad = CPad::GetPad(m_pDriver->GetPadNumber());
-            if (pad->IsRightShockPressed()) {
-                m_bSmokeEjectorEnabled = m_bSmokeEjectorEnabled == 0;
-            }
+    if (GetStatus() == STATUS_PLAYER && (m_nModelIndex == MODEL_CROPDUST || m_nModelIndex == MODEL_STUNT)) {
+        const auto pad = CPad::GetPad(m_pDriver && m_pDriver->m_nPedType == PED_TYPE_PLAYER2 ? 1 : 0);
+        if (pad->NewState.ShockButtonR && !pad->OldState.ShockButtonR) {
+            m_bSmokeEjectorEnabled = !m_bSmokeEjectorEnabled;
         }
     }
 
@@ -395,17 +390,20 @@ void CPlane::ProcessControl() {
     }
 
     if (m_nModelIndex == MODEL_SKIMMER) {
-        m_damageManager.SetAllWheelsState(WHEEL_STATUS_MISSING);
+        for (auto wheel = 0; wheel < 4; wheel++) {
+            m_damageManager.SetWheelStatus((eCarWheel)wheel, WHEEL_STATUS_MISSING);
+        }
     }
 
     CAutomobile::ProcessControl();
 
-    m_vehicleAudio.m_DoCountStalls = static_cast<int16>(m_StallCounter);
-    if (m_StallCounter) {
+    m_vehicleAudio.m_DoCountStalls = (int16)m_StallCounter;
+    if (m_StallCounter > 0) {
         m_StallCounter = 0;
     }
 
-    CVehicle::ProcessWeapons();
+    ProcessWeapons();
+
     if (m_nModelIndex == MODEL_VORTEX) {
         m_WheelStates[0] = WHEEL_STATE_NORMAL;
         m_WheelStates[1] = WHEEL_STATE_NORMAL;
@@ -414,14 +412,17 @@ void CPlane::ProcessControl() {
     }
 
     if (m_pSmokeParticle) {
-        RwMatrix out;
-        m_nSmokeTimer += (uint32)(-CTimer::GetTimeStepInMS());
-        m_pSmokeParticle->GetCompositeMatrix(&out);
-        CVector velocity = -m_vecMoveSpeed * 5.0f;
-        auto particleData = FxPrtMult_c(0.0f, 0.0f, 0.0f, 0.2f, 1.0f, 1.0f, 0.1f);
-        g_fx.m_SmokeHuge->AddParticle(out.pos, velocity, 0.00f, particleData);
-        g_fx.m_SmokeHuge->AddParticle(out.pos, velocity, 0.05f, particleData);
-        if (m_nSmokeTimer <= 0 || vehicleFlags.bIsDrowning) {
+        m_nSmokeTimer += (int32)(CTimer::GetTimeStep() * 0.02f * -1000.0f);
+
+        RwMatrix mat;
+        m_pSmokeParticle->GetCompositeMatrix(&mat);
+
+        const auto  vel = -m_vecMoveSpeed * 5.0f;
+        FxPrtMult_c prtMult{ 0.0f, 0.0f, 0.0f, 0.2f, 1.0f, 1.0f, 0.1f };
+        g_fx.m_SmokeHuge->AddParticle(mat.pos, vel, 0.00f, prtMult);
+        g_fx.m_SmokeHuge->AddParticle(mat.pos, vel, 0.05f, prtMult);
+
+        if ((int32)m_nSmokeTimer <= 0 || vehicleFlags.bIsDrowning) {
             m_pSmokeParticle->Kill();
             m_pSmokeParticle = nullptr;
         }
@@ -430,10 +431,327 @@ void CPlane::ProcessControl() {
 
 // 0x6CADD0
 void CPlane::ProcessControlInputs(uint8 playerNum) {
-    plugin::CallMethod<0x6CADD0, CPlane*, uint8>(this, playerNum);
+    const auto pad      = CPad::GetPad(playerNum);
+    const auto fwdSpeed = DotProduct(m_vecMoveSpeed, GetForward());
+    const auto& mouse   = CPad::NewMouseControllerState.m_AmountMoved;
+
+    const auto SteerTowards = [](float& value, float target, float timeStep) {
+        value += (target - value) * timeStep * 0.2f;
+    };
+    const auto UseKeyboard = [&] {
+        m_nLastControlInput = eControllerType::KEYBOARD;
+        SteerTowards(m_fSteeringLeftRight, (float)pad->GetSteeringLeftRight() / 128.0f, CTimer::GetTimeStep());
+        SteerTowards(m_fSteeringUpDown, (float)pad->GetSteeringUpDown() / 128.0f, CTimer::GetTimeStep());
+    };
+    const auto UseMouse = [&] {
+        m_nLastControlInput = eControllerType::MOUSE;
+        if (!pad->NewState.m_bVehicleMouseLook) {
+            m_fSteeringLeftRight += mouse.x * 0.0015f;
+            m_fSteeringUpDown    += mouse.y * 0.0015f;
+        }
+        // Slowly level out
+        if (std::abs(m_fSteeringLeftRight) < 0.15f) {
+            m_fSteeringLeftRight *= std::pow(0.99f, CTimer::GetTimeStep());
+        }
+        if (std::abs(m_fSteeringUpDown) < 0.15f) {
+            m_fSteeringUpDown *= std::pow(0.99f, CTimer::GetTimeStep());
+        }
+    };
+
+    if (CCamera::m_bUseMouse3rdPerson && m_bEnableMouseFlying) {
+        const auto noPadSteering = [&] { return !pad->GetSteeringLeftRight() && !pad->GetSteeringUpDown(); };
+        if (mouse.x != 0.0f || mouse.y != 0.0f) {
+            UseMouse();
+        } else if ((std::abs(m_fSteeringLeftRight) > 0.0f || std::abs(m_fSteeringUpDown) > 0.0f) && m_nLastControlInput == eControllerType::MOUSE && noPadSteering()) {
+            UseMouse();
+        } else if (!noPadSteering() || m_nLastControlInput != eControllerType::MOUSE) {
+            UseKeyboard();
+        }
+    } else {
+        UseKeyboard();
+    }
+    m_fSteeringLeftRight = std::clamp(m_fSteeringLeftRight, -1.0f, 1.0f);
+    m_fSteeringUpDown    = std::clamp(m_fSteeringUpDown, -1.0f, 1.0f);
+
+    // Rudder
+    if (m_nModelIndex == MODEL_VORTEX) {
+        SteerTowards(m_fLeftRightSkid, (float)pad->GetSteeringLeftRight() / 128.0f, CTimer::GetTimeStep());
+    } else {
+        const auto lookRight = (float)pad->GetLookRight();
+        SteerTowards(m_fLeftRightSkid, pad->GetLookLeft() ? -1.0f : lookRight, CTimer::GetTimeStep());
+    }
+    m_fLeftRightSkid = std::clamp(m_fLeftRightSkid, -1.0f, 1.0f);
+
+    m_fSteerAngle = -(DegreesToRadians(m_pHandlingData->m_fSteeringLock) * m_fLeftRightSkid * std::max(1.0f - fwdSpeed, 0.1f));
+    if (m_nModelIndex == MODEL_VORTEX && pad->GetHandBrake()) {
+        m_fSteerAngle    *= 1.5f;
+        m_fLeftRightSkid *= 1.5f;
+    }
+
+    m_fAccelerationBreakStatus = (float)(pad->GetAccelerate() - pad->GetBrake()) * (1.0f / 255.0f);
+
+    // Landing gear
+    if (pad->NewState.ShockButtonR && !pad->OldState.ShockButtonR
+        && std::ranges::all_of(m_fWheelsSuspensionCompression, [](float c) { return c == 1.0f; }) // In the air
+        && m_pFlyingHandlingData->m_fGearUpR < 1.0f
+        && m_nModelIndex != MODEL_RCBARON
+    ) {
+        if (m_LandingGearAngle == 0.0f) {
+            m_LandingGearAngle += CTimer::GetTimeStep() * 0.02f;
+            m_damageManager.SetAllWheelsState(WHEEL_STATUS_MISSING);
+        } else if (m_LandingGearAngle == 1.0f) {
+            m_LandingGearAngle = CTimer::GetTimeStep() * 0.02f - 1.0f;
+        } else {
+            m_LandingGearAngle *= -1.0f;
+        }
+    } else if (m_LandingGearAngle < 0.0f) {
+        m_LandingGearAngle += CTimer::GetTimeStep() * 0.02f;
+        if (m_LandingGearAngle >= 0.0f) {
+            m_LandingGearAngle = 0.0f;
+            m_fAirResistance   = m_pHandlingData->m_fDragMult / 1000.0f * 0.5f;
+            m_damageManager.SetAllWheelsState(WHEEL_STATUS_OK);
+        }
+    } else if (m_LandingGearAngle > 0.0f && m_LandingGearAngle < 1.0f) {
+        m_LandingGearAngle += CTimer::GetTimeStep() * 0.02f;
+        if (m_LandingGearAngle >= 1.0f) {
+            SetGearUp();
+        }
+    }
+
+    // Hydra's thrust nozzles
+    if (m_nModelIndex == MODEL_HYDRA && std::abs((float)pad->GetCarGunUpDown()) > 10.0f) {
+        m_wMiscComponentAnglePrev = m_wMiscComponentAngle;
+        const auto delta = (int16)((float)pad->GetCarGunUpDown() * CTimer::GetTimeStep() * HARRIER_NOZZLE_ROTATERATE / 128.0f);
+        m_wMiscComponentAngle = (uint16)std::max((int32)m_wMiscComponentAngle + delta, 0);
+        if (m_wMiscComponentAngle > HARRIER_NOZZLE_ROTATE_LIMIT) {
+            m_wMiscComponentAngle = HARRIER_NOZZLE_ROTATE_LIMIT;
+        }
+    }
+
+    vehicleFlags.bIsHandbrakeOn = false;
+    m_GasPedal                  = 0.0f;
+    if (fwdSpeed > 0.0f && pad->GetBrake()) {
+        m_BrakePedal = (float)pad->GetBrake() * (fwdSpeed > 0.35f ? 1.0f / 510.0f : 1.0f / 255.0f);
+    } else if (m_vecMoveSpeed.Magnitude() < 0.1f && pad->GetBrake() < 10 && pad->GetAccelerate() < 10) {
+        m_BrakePedal = 0.5f;
+    } else {
+        m_BrakePedal = 0.0f;
+    }
+
+    if (pad->DisablePlayerControls) {
+        m_BrakePedal                = 1.0f;
+        vehicleFlags.bIsHandbrakeOn = true;
+        m_GasPedal                  = 0.0f;
+        FindPlayerPed()->KeepAreaAroundPlayerClear();
+
+        const auto speed = m_vecMoveSpeed.Magnitude();
+        if (speed > 0.28f) {
+            m_vecMoveSpeed *= 0.28f / speed;
+        }
+    }
 }
 
 // 0x6CB7C0
 void CPlane::ProcessFlyingCarStuff() {
-    plugin::CallMethod<0x6CB7C0, CPlane*>(this);
+    if (CTimer::GetTimeStep() <= 0.0f) {
+        return;
+    }
+
+    {
+        const auto mult = CGeneral::GetRandomNumberInRange(1.0f - PLANE_DAMAGE_WAVE_COUNTER_VAR, PLANE_DAMAGE_WAVE_COUNTER_VAR + 1.0f);
+        m_planeDamageWave += (int32)(mult * (float)(uint32)(CTimer::GetTimeStep() * 0.02f * 1000.0f));
+    }
+
+    const auto speedFactor = std::min(m_vecMoveSpeed.Magnitude() * 3.0f, 1.0f);
+
+    // The controls passed to the flight model, damage makes them wobble
+    auto leftRightSkid     = m_fLeftRightSkid;
+    auto steeringUpDown    = m_fSteeringUpDown;
+    auto steeringLeftRight = m_fSteeringLeftRight;
+
+    if (m_fHealth < 250.0f && GetStatus() == STATUS_PLAYER) {
+        m_damageManager.SetAeroplaneCompStatus(12, DAMSTATE_DAMAGED);
+        m_damageManager.SetAeroplaneCompStatus(13, DAMSTATE_DAMAGED);
+        leftRightSkid += 0.5f;
+        if (std::abs(GetRoll()) < 2.3561945f /* 3/4 PI */) {
+            steeringLeftRight += 0.75f;
+        }
+        if (std::abs(GetRoll()) > HALF_PI) {
+            steeringUpDown += 0.5f;
+        }
+    }
+
+    if (m_nModelIndex != MODEL_RCBARON) {
+        for (int32 comp = 12; comp < 25; comp++) {
+            const auto status = (int32)m_damageManager.GetAeroplaneCompStatus((uint8)comp);
+            if (!m_aCarNodes[comp] || status <= 0) {
+                continue;
+            }
+
+            CBouncingPanel* panel = nullptr;
+            for (auto& p : m_panels) { // NOTE: R* checks 4 panels here, but there are only 3
+                if ((int16)p.m_nFrameId == comp) {
+                    panel = &p;
+                    break;
+                }
+            }
+
+            const auto statusSq = (float)(status * status);
+            // Wobbles a control surface, returns how much its panel moves the control
+            const auto WobblePanel = [&](float range, float mult) {
+                panel->m_vecPos.y += CGeneral::GetRandomNumberInRange(-range, range) * statusSq * CTimer::GetTimeStep() * speedFactor;
+                return mult * panel->m_vecRotation.y;
+            };
+
+            float smokeSize;
+            switch (comp) {
+            case 12:
+            case 13:
+            case 14:
+            case 15: { // Engine
+                if (m_fAccelerationBreakStatus > 0.0f) {
+                    const auto r    = CGeneral::GetRandomNumberInRange(1.0f - 0.8f, 0.8f + 1.0f);
+                    const auto wave = std::sin((float)(uint32)m_planeDamageWave * TWO_PI / (float)2500u);
+                    m_fAccelerationBreakStatus += (wave - 1.0f) * r * (float)status * (float)status * CTimer::GetTimeStep() * 0.2f;
+                }
+                smokeSize = (float)status * 0.5f;
+                break;
+            }
+            case 16: { // Rudder
+                const auto damage = (float)status * 0.2f;
+                m_fLeftRightSkid *= 1.0f - damage;
+                m_fLeftRightSkid += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f) * statusSq * CTimer::GetTimeStep() * speedFactor;
+                leftRightSkid = m_fLeftRightSkid;
+                if (panel) {
+                    const auto v = WobblePanel(0.002f, 10.0f);
+                    leftRightSkid = comp == 19 ? leftRightSkid + v : leftRightSkid - v;
+                }
+                smokeSize = damage;
+                break;
+            }
+            case 17:
+            case 18: { // Elevators
+                const auto fStatus = (float)status;
+                m_fSteeringUpDown *= 1.0f - fStatus * 0.2f;
+                m_fSteeringUpDown += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f) * statusSq * CTimer::GetTimeStep() * speedFactor;
+                steeringUpDown = m_fSteeringUpDown;
+                if (panel) {
+                    const auto v = WobblePanel(0.002f, 10.0f);
+                    steeringUpDown = comp == 19 ? steeringUpDown + v : steeringUpDown - v;
+                }
+                smokeSize = fStatus * 0.15f;
+                break;
+            }
+            case 19:
+            case 20: { // Ailerons
+                const auto fStatus = (float)status;
+                m_fSteeringLeftRight *= 1.0f - fStatus * 0.2f;
+                m_fSteeringLeftRight += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f) * statusSq * CTimer::GetTimeStep() * speedFactor;
+                steeringLeftRight = m_fSteeringLeftRight;
+                if (panel) {
+                    const auto v = WobblePanel(0.002f, 10.0f);
+                    steeringLeftRight = comp == 19 ? steeringLeftRight + v : steeringLeftRight - v;
+                }
+                smokeSize = fStatus * 0.25f;
+                break;
+            }
+            default:
+                continue;
+            }
+
+            // Smoke from the damaged part
+            if (smokeSize <= 0.0f || vehicleFlags.bIsDrowning) {
+                continue;
+            }
+            if (speedFactor <= 0.3f && (CGeneral::GetRandomNumber() & 7)) {
+                continue;
+            }
+            if ((GetPosition() - TheCamera.GetPosition()).SquaredMagnitude() >= 6400.0f && GetStatus() != STATUS_PLAYER) {
+                continue;
+            }
+            const auto node = m_aCarNodes[comp];
+            if (!node) {
+                continue;
+            }
+
+            auto pos = GetMatrix().TransformPoint(CVector{ RwFrameGetMatrix(node)->pos });
+            FxPrtMult_c prtMult{ 0.0f, 0.0f, 0.0f, 0.2f, 1.0f, 1.0f, smokeSize };
+
+            auto vel = m_vecMoveSpeed * 0.25f * 50.0f;
+            vel.x *= CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * 0.2f + 0.9f;
+            vel.y *= CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * 0.2f + 0.9f;
+            vel.z *= CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * 0.2f + 0.9f;
+            prtMult.m_fLife = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
+
+            pos.x += CGeneral::GetRandomNumberInRange(-smokeSize, smokeSize);
+            pos.y += CGeneral::GetRandomNumberInRange(-smokeSize, smokeSize);
+            pos.z += CGeneral::GetRandomNumberInRange(-smokeSize, smokeSize);
+            g_fx.m_SmokeHuge->AddParticle(pos, vel, 0.0f, prtMult, -1.0f, 1.2f, 0.6f, false);
+        }
+    }
+
+    // Propeller
+    const auto status = GetStatus();
+    if (status != STATUS_PLAYER && status != STATUS_REMOTE_CONTROLLED && status != STATUS_PHYSICS) {
+        const auto minPropSpeed = CTimer::GetTimeStep() * 0.001f;
+        if (m_fPropSpeed <= minPropSpeed) {
+            m_fPropSpeed            = 0.0f;
+            vehicleFlags.bEngineOn = false;
+        } else {
+            m_fPropSpeed  -= m_fPropSpeed > PLANE_STD_PROP_SPEED ? CTimer::GetTimeStep() * 0.003f : minPropSpeed;
+            m_nFakePhysics = 0;
+        }
+        return;
+    }
+
+    auto targetPropSpeed = PLANE_STD_PROP_SPEED;
+    if (m_fAccelerationBreakStatus > 0.0f) {
+        targetPropSpeed = (PLANE_MAX_PROP_SPEED - PLANE_STD_PROP_SPEED) * m_fAccelerationBreakStatus + PLANE_STD_PROP_SPEED;
+    } else if (m_fAccelerationBreakStatus < 0.0f) {
+        targetPropSpeed = (PLANE_STD_PROP_SPEED - PLANE_MIN_PROP_SPEED) * m_fAccelerationBreakStatus + PLANE_STD_PROP_SPEED;
+    }
+
+    if (status == STATUS_PLAYER || status == STATUS_REMOTE_CONTROLLED) {
+        // Don't fly above the ceiling
+        const auto flightModel = m_nModelIndex != MODEL_RCBARON ? FLIGHTMODEL_PLANE : FLIGHTMODEL_RCPLANE;
+        if (HeightAboveCeiling(GetPosition().z, flightModel) > 0.0f) {
+            targetPropSpeed *= std::max(HeightAboveCeiling(GetPosition().z, flightModel) * 0.02f, 0.0f);
+            m_fAccelerationBreakStatus = std::max(m_fAccelerationBreakStatus - HeightAboveCeiling(GetPosition().z, flightModel) * 0.04f, -1.0f);
+        }
+    }
+
+    m_fPropSpeed += (targetPropSpeed - m_fPropSpeed) * CTimer::GetTimeStep() * PLANE_ROC_PROP_SPEED;
+
+    if (vehicleFlags.bIsDrowning) {
+        m_fPropSpeed               = 0.0f;
+        m_fAccelerationBreakStatus = 0.0f;
+        vehicleFlags.bEngineOn     = false;
+    }
+
+    if (m_nModelIndex == MODEL_RCBARON) {
+        if (!vehicleFlags.bIsDrowning && vehicleFlags.bEngineOn) {
+            FlyingControl(FLIGHTMODEL_RCPLANE, leftRightSkid, steeringUpDown, steeringLeftRight, m_fAccelerationBreakStatus);
+        }
+        return;
+    }
+
+    if (!vehicleFlags.bEngineOn) {
+        return;
+    }
+    if (m_fPropSpeed <= PLANE_MIN_PROP_SPEED && m_vecMoveSpeed.SquaredMagnitude() <= 0.05f) {
+        return;
+    }
+
+    if (m_nModelIndex == MODEL_HYDRA && GetStatus() == STATUS_PLAYER && m_wMiscComponentAngle >= HARRIER_NOZZLE_SWITCH_LIMIT) {
+        // Hovering, fly like a heli using the Hunter's handling
+        const auto origFlyingHandling = m_pFlyingHandlingData;
+        m_pFlyingHandlingData = gHandlingDataMgr.GetFlyingPointer((uint8)CModelInfo::GetVehicleModelInfo(MODEL_HUNTER)->m_nHandlingId);
+        if (m_fAccelerationBreakStatus > 0.0f || m_nNumContactWheels < 4 && !physicalFlags.bTouchingWater) {
+            FlyingControl(FLIGHTMODEL_HELI, leftRightSkid, steeringUpDown, -steeringLeftRight, m_fAccelerationBreakStatus * 0.25f);
+        }
+        m_pFlyingHandlingData = origFlyingHandling;
+        return;
+    }
+
+    FlyingControl(FLIGHTMODEL_PLANE, leftRightSkid, steeringUpDown, steeringLeftRight, m_fAccelerationBreakStatus);
 }
