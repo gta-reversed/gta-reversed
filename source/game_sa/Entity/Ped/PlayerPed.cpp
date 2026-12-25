@@ -13,6 +13,8 @@
 #include "TaskSimpleUseGun.h"
 #include "EntryExitManager.h"
 #include "MBlur.h"
+#include "Clothes.h"
+#include "Cheat.h"
 
 bool CPlayerPed::bDebugPlayerInvincible;
 bool CPlayerPed::bDebugTargeting;
@@ -58,7 +60,7 @@ void CPlayerPed::InjectHooks() {
     RH_ScopedInstall(MakePlayerGroupDisappear, 0x60A440);
     RH_ScopedInstall(MakePlayerGroupReappear, 0x60A4B0);
     RH_ScopedInstall(HandleSprintEnergy, 0x60A550);
-    RH_ScopedInstall(GetButtonSprintResults, 0x60A820, { .Reversed = false });
+    RH_ScopedInstall(GetButtonSprintResults, 0x60A820);
     RH_ScopedInstall(HandlePlayerBreath, 0x60A8D0);
     RH_ScopedOverloadedInstall(MakeChangesForNewWeapon, "", 0x60B460, void(CPlayerPed::*)(eWeaponType));
     RH_ScopedGlobalInstall(LOSBlockedBetweenPeds, 0x60B550);
@@ -75,8 +77,8 @@ void CPlayerPed::InjectHooks() {
     RH_ScopedVMTInstall(ProcessControl, 0x60EA90);
     RH_ScopedVMTInstall(SetMoveAnim, 0x609490);
     RH_ScopedInstall(ProcessAnimGroups, 0x6098F0, { .Reversed = false });
-    RH_ScopedInstall(ControlButtonSprint, 0x60A610, { .Reversed = false });
-    RH_ScopedInstall(SetRealMoveAnim, 0x60A9C0, { .Reversed = false });
+    RH_ScopedInstall(ControlButtonSprint, 0x60A610);
+    RH_ScopedInstall(SetRealMoveAnim, 0x60A9C0);
     RH_ScopedInstall(Compute3rdPersonMouseTarget, 0x60B650, { .Reversed = false });
     RH_ScopedInstall(DrawTriangleForMouseRecruitPed, 0x60BA80, { .Reversed = false });
     RH_ScopedInstall(KeepAreaAroundPlayerClear, 0x60C1E0, { .Reversed = false });
@@ -689,25 +691,51 @@ constexpr struct tPlayerSprintSet { // From 0x8D2460
 
 // 0x60A610
 float CPlayerPed::ControlButtonSprint(eSprintType sprintType) {
-    return plugin::CallMethodAndReturn<float, 0x60A610, CPlayerPed *, eSprintType>(this, sprintType);
+    const auto pd = GetPlayerData();
+    if (!pd) {
+        return 0.0f;
+    }
+
+    const auto pad = IsPlayer() ? CPad::GetPad((int32)m_nPedType) : nullptr;
+    const auto canSprint = !pd->m_bPlayerSprintDisabled && (pd->m_fMoveSpeed > 0.0f || pd->m_fTimeCanRun > 0.0f);
+    const auto& set = PLAYER_SPRINT_SET[sprintType];
+
+    if (pad->SprintJustDown() && canSprint) {
+        pd->m_fMoveSpeed = std::min(pd->m_fMoveSpeed + set.field_0, set.field_10);
+    } else if (pad->GetSprint() && canSprint) {
+        pd->m_fMoveSpeed = std::max(pd->m_fMoveSpeed - CTimer::GetTimeStep() * set.field_4, 1.0f);
+    } else if (pd->m_fMoveSpeed > 0.0f) {
+        pd->m_fMoveSpeed = std::max(pd->m_fMoveSpeed - CTimer::GetTimeStep() * set.field_8, 0.0f);
+    }
+
+    float sprintRatio, energyUse;
+    if (pd->m_fMoveSpeed > set.field_C) {
+        sprintRatio = pd->m_fMoveSpeed / set.field_C;
+        energyUse   = set.field_18;
+    } else if (pd->m_fMoveSpeed > 0.0f && canSprint) {
+        sprintRatio = 1.0f;
+        energyUse   = set.field_14;
+    } else {
+        return 0.0f;
+    }
+
+    if (sprintRatio <= 0.0f) {
+        return 0.0f;
+    }
+    if (!HandleSprintEnergy(true, energyUse)) {
+        pd->m_fMoveSpeed = 0.0f;
+        return 0.0f;
+    }
+    return std::max(sprintRatio - 1.0f, 0.0f) * set.field_1C + 1.0f;
 }
 
-// Reverse CPlayerPed::SetRealMoveAnim before hooking this func
 // 0x60A820
 float CPlayerPed::GetButtonSprintResults(eSprintType sprintType) {
-    return plugin::CallMethodAndReturn<float, 0x60A820, CPlayerPed *, eSprintType>(this, sprintType);
-
-    // Forces the compiler to preserve the value of `edx`.
-    // Otherwise it's value is lost when called from 0x60B44C.
-    // which causes a crash (as it is used to store a pointer to an anim blend assoc)
-    __asm { and edx, edx };
-
-    if (GetPlayerData()->m_fMoveSpeed <= PLAYER_SPRINT_THRESHOLD) {
-        return GetPlayerData()->m_fMoveSpeed <= 0.0f ? 0.0f : 1.0f;
-    } else {
-        const float progress = std::max(0.0f, GetPlayerData()->m_fMoveSpeed / PLAYER_SPRINT_THRESHOLD - 1.0f);
-        return PLAYER_SPRINT_SET[sprintType].field_1C * progress + 1.0f;
+    const auto moveSpeed = GetPlayerData()->m_fMoveSpeed;
+    if (moveSpeed > PLAYER_SPRINT_THRESHOLD) {
+        return std::max(moveSpeed / PLAYER_SPRINT_THRESHOLD - 1.0f, 0.0f) * PLAYER_SPRINT_SET[sprintType].field_1C + 1.0f;
     }
+    return moveSpeed > 0.0f ? 1.0f : 0.0f;
 }
 
 // 0x60A8A0
@@ -734,7 +762,259 @@ void CPlayerPed::HandlePlayerBreath(bool bDecreaseAir, float fMultiplier) {
 
 // 0x60A9C0
 void CPlayerPed::SetRealMoveAnim() {
-    plugin::CallMethod<0x60A9C0, CPlayerPed *>(this);
+    const auto clump = GetRpClump();
+    const auto pd    = GetPlayerData();
+
+    auto walk      = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_WALK);
+    auto run       = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_RUN);
+    auto sprint    = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_SPRINT);
+    auto walkStart = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_WALK_START);
+    auto idle      = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_IDLE);
+    auto runStop   = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_RUN_STOP);
+    auto runStopR  = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_RUN_STOPR);
+    auto turnL     = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_TURN_L);
+    auto turnR     = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_TURN_R);
+    auto idleTired = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_IDLE_TIRED);
+
+    if (bResetWalkAnims) {
+        for (const auto a : { walk, run, sprint }) {
+            if (a) {
+                a->SetCurrentTime(0.0f);
+            }
+        }
+        bResetWalkAnims = false;
+    }
+
+    // Applies the adrenaline slow-motion and the sprint speed to the move anims
+    const auto UpdateAnimSpeeds = [&] {
+        if (pd->m_bAdrenaline) {
+            float speed;
+            if (CTimer::GetTimeInMS() > pd->m_nAdrenalineEndTime && !CCheat::IsActive(CHEAT_ADRENALINE_MODE)) {
+                pd->m_bAdrenaline     = false;
+                CTimer::SetTimeScale(1.0f);
+                speed                 = 1.0f;
+            } else {
+                CTimer::SetTimeScale(1.0f / 3.0f);
+                speed                 = 2.0f;
+            }
+            for (const auto a : { walkStart, walk, run }) {
+                if (a) {
+                    a->SetSpeed(speed);
+                }
+            }
+            if (!sprint) {
+                return;
+            }
+            sprint->SetSpeed(speed);
+        }
+        if (sprint) {
+            if (TheCamera.GetActiveCam().m_nMode == MODE_FIXED) {
+                sprint->SetSpeed(0.7f);
+            } else {
+                sprint->SetSpeed(std::max(GetButtonSprintResults(SPRINT_GROUND), 1.0f));
+            }
+        }
+    };
+
+    // Stopping from a sprint
+    if (runStop && runStop->IsPlaying() || runStopR && runStopR->IsPlaying()) {
+        m_nMoveState = PEDMOVE_RUN;
+        if (runStop && !runStop->IsPlaying() && runStop->m_BlendHier->GetTotalTime() > runStop->m_CurrentTime) { // NOTE: Never true, `runStop` is playing here unless only `runStopR` is
+            runStop->m_Flags |= ANIMATION_IS_PLAYING;
+        }
+        return UpdateAnimSpeeds();
+    }
+
+    if (runStop && runStop->m_BlendDelta >= 0.0f || runStopR && runStopR->m_BlendDelta >= 0.0f) {
+        if (const auto a = runStop ? runStop : runStopR) {
+            a->m_Flags |= ANIMATION_IS_BLEND_AUTO_REMOVE;
+            a->SetBlend(1.0f, -8.0f);
+        }
+        RestoreHeadingRate();
+        if (!idle) {
+            idle = CAnimManager::BlendAnimation(clump, m_nAnimGroup, ANIM_ID_IDLE, 8.0f);
+        }
+        idle->SetBlend(0.0f, 8.0f);
+        return UpdateAnimSpeeds();
+    }
+
+    // Standing still
+    if (pd->m_fMoveBlendRatio == 0.0f && !sprint) {
+        const auto pad = GetPadFromPlayer();
+        if (pad->GetForceCameraBehindPlayer() && GetPadFromPlayer()->AimWeaponLeftRight(nullptr) && TheCamera.GetActiveCam().m_nMode == MODE_FOLLOWPED) {
+            // Turn on the spot
+            const auto ShouldBlendTurn = [](CAnimBlendAssociation* a) {
+                return !a || a->m_BlendDelta < 0.0f || a->m_BlendAmount < 1.0f && a->m_BlendDelta <= 0.0f;
+            };
+            CAnimBlendAssociation* turn;
+            if ((float)GetPadFromPlayer()->AimWeaponLeftRight(nullptr) < 0.0f) {
+                turn = ShouldBlendTurn(turnL) ? CAnimManager::BlendAnimation(clump, ANIM_GROUP_DEFAULT, ANIM_ID_TURN_L, 16.0f) : turnL;
+            } else {
+                turn = ShouldBlendTurn(turnR) ? CAnimManager::BlendAnimation(clump, ANIM_GROUP_DEFAULT, ANIM_ID_TURN_R, 16.0f) : turnR;
+            }
+            turn->SetSpeed(std::abs((float)GetPadFromPlayer()->AimWeaponLeftRight(nullptr)) * 1.0f / 128.0f); // 1.0f @ 0x8D24EC
+            if (idle && idle->m_BlendAmount <= 0.01f) {
+                delete idle;
+            }
+        } else if (!idle) {
+            CAnimManager::BlendAnimation(clump, m_nAnimGroup, ANIM_ID_IDLE, 4.0f);
+        }
+
+        // Out of breath
+        if (pd->m_fTimeCanRun < 0.0f
+            && !GetIntelligence()->GetTaskFighting()
+            && !GetIntelligence()->GetTaskUseGun()
+            && !GetIntelligence()->GetTaskDuck(true)
+            && !GetIntelligence()->GetTaskThrow()
+            && !GetIntelligence()->GetTaskJetPack()
+            && !CWorld::TestSphereAgainstWorld(GetPosition(), 0.5f, nullptr, true, false, false, false, false, false)
+        ) {
+            if (!idleTired) {
+                const auto group = CClothes::GetDefaultPlayerMotionGroup() == ANIM_GROUP_FAT ? ANIM_GROUP_FAT_TIRED : ANIM_GROUP_DEFAULT;
+                CAnimManager::BlendAnimation(clump, group, ANIM_ID_IDLE_TIRED, 4.0f)->m_Flags |= ANIMATION_IS_PLAYING;
+                m_nMoveState = PEDMOVE_STILL;
+                return UpdateAnimSpeeds();
+            }
+        } else if (idleTired && idleTired->m_BlendAmount > 0.0f && idleTired->m_BlendDelta >= 0.0f) {
+            idleTired->m_Flags &= ~ANIMATION_IS_PLAYING;
+            idleTired->m_BlendDelta = -2.0f;
+        }
+        m_nMoveState = PEDMOVE_STILL;
+        return UpdateAnimSpeeds();
+    }
+
+    // Starting to move
+    if (idle) {
+        if (!walkStart) {
+            walkStart = CAnimManager::AddAnimation(clump, m_nAnimGroup, ANIM_ID_WALK_START);
+        } else {
+            walkStart->SetBlend(1.0f, 0.0f);
+        }
+        if (walk) {
+            walk->SetCurrentTime(0.0f);
+        }
+        if (run) {
+            run->SetCurrentTime(0.0f);
+        }
+        delete idle;
+        if (idleTired) {
+            idleTired->m_BlendDelta = -4.0f;
+        }
+        delete sprint;
+        sprint       = nullptr;
+        m_nMoveState = PEDMOVE_WALK;
+    }
+    if (runStop) {
+        delete runStop;
+        RestoreHeadingRate();
+    }
+    if (runStopR) {
+        delete runStopR;
+        RestoreHeadingRate();
+    }
+    delete turnL;
+    delete turnR;
+
+    if (!walk) {
+        walk = CAnimManager::AddAnimation(clump, m_nAnimGroup, ANIM_ID_WALK);
+        walk->m_BlendAmount = 0.0f;
+    }
+    if (!run) {
+        run = CAnimManager::AddAnimation(clump, m_nAnimGroup, ANIM_ID_RUN);
+        run->m_BlendAmount = 0.0f;
+    }
+
+    if (walkStart && (!walkStart->IsPlaying() || walkStart->m_BlendHier->GetTotalTime() <= walkStart->m_TimeStep + walkStart->m_CurrentTime)) {
+        delete walkStart;
+        walk->m_Flags |= ANIMATION_IS_PLAYING;
+        run->m_Flags |= ANIMATION_IS_PLAYING;
+        walkStart = nullptr;
+    }
+
+    if (m_nMoveState == PEDMOVE_SPRINT && walkStart) {
+        m_nMoveState = PEDMOVE_STILL;
+    }
+
+    if (sprint && (m_nMoveState != PEDMOVE_SPRINT || pd->m_fMoveBlendRatio < 0.4f)) {
+        // Leaving the sprint
+        if (sprint->m_BlendAmount == 0.0f) {
+            sprint->m_Flags |= ANIMATION_IS_BLEND_AUTO_REMOVE;
+            sprint->m_BlendDelta = -1000.0f;
+        } else if (sprint->m_BlendDelta < 0.0f && sprint->m_BlendAmount < 0.8f) {
+            if (pd->m_fMoveBlendRatio < 1.0f) {
+                sprint->m_BlendDelta = -8.0f;
+                run->m_BlendDelta    = 8.0f;
+            }
+        } else if (pd->m_fMoveBlendRatio < 0.4f) {
+            const auto stopId = sprint->m_CurrentTime / sprint->m_BlendHier->GetTotalTime() >= 0.5f ? ANIM_ID_RUN_STOPR : ANIM_ID_RUN_STOP;
+            const auto stop   = CAnimManager::AddAnimation(clump, ANIM_GROUP_DEFAULT, stopId);
+            stop->m_BlendAmount = 1.0f;
+            stop->SetDeleteCallback(RestoreHeadingRateCB, this);
+            m_fHeadingChangeRate = 0.0f;
+
+            sprint->m_Flags |= ANIMATION_IS_BLEND_AUTO_REMOVE;
+            sprint->m_BlendDelta = -1000.0f;
+            for (const auto a : { walk, run }) {
+                a->m_Flags &= ~ANIMATION_IS_PLAYING;
+                a->SetBlend(0.0f, 0.0f);
+            }
+        } else if (sprint->m_BlendDelta >= 0.0f) {
+            sprint->m_Flags |= ANIMATION_IS_BLEND_AUTO_REMOVE;
+            sprint->m_BlendDelta = -1.0f;
+            run->m_BlendDelta    = 1.0f;
+        }
+        m_nMoveState = pd->m_fMoveBlendRatio > 1.0f ? PEDMOVE_RUN : PEDMOVE_WALK;
+        return UpdateAnimSpeeds();
+    }
+
+    if (walkStart) {
+        for (const auto a : { walk, run }) {
+            a->m_Flags &= ~ANIMATION_IS_PLAYING;
+            a->m_BlendAmount = 0.0f;
+        }
+        return UpdateAnimSpeeds();
+    }
+
+    if (m_nMoveState == PEDMOVE_SPRINT) {
+        if (!sprint) {
+            if (run->m_BlendAmount < 1.0f) {
+                if (walk->m_BlendAmount == 0.0f && run->m_BlendAmount == 0.0f) {
+                    walk->m_BlendAmount = 1.0f;
+                }
+                if (run->m_BlendDelta <= 0.0f) {
+                    run = CAnimManager::BlendAnimation(clump, m_nAnimGroup, ANIM_ID_RUN, 4.0f);
+                }
+                pd->m_fMoveBlendRatio = run->m_BlendDelta + 1.0f; // NOTE: R* uses the blend *delta* here
+                return UpdateAnimSpeeds();
+            }
+            sprint = CAnimManager::BlendAnimation(clump, m_nAnimGroup, ANIM_ID_SPRINT, 2.0f);
+        } else if (sprint->m_BlendDelta < 0.0f) {
+            sprint->m_BlendDelta = 2.0f;
+            run->m_BlendDelta    = -2.0f;
+        }
+        if (sprint) {
+            CStats::UpdateStatsWhenSprinting();
+        }
+        return UpdateAnimSpeeds();
+    }
+
+    // Walk/run blend
+    const auto ratio = pd->m_fMoveBlendRatio;
+    if (ratio < 1.0f) {
+        walk->SetBlend(1.0f, 0.0f);
+        run->SetBlend(0.0f, 0.0f);
+        m_nMoveState = PEDMOVE_WALK;
+    } else if (ratio < 2.0f) {
+        walk->SetBlend(2.0f - ratio, 0.0f);
+        run->SetBlend(ratio - 1.0f, 0.0f);
+        m_nMoveState = PEDMOVE_RUN;
+    } else {
+        walk->SetBlend(0.0f, 0.0f);
+        run->SetBlend(1.0f, 0.0f);
+        m_nMoveState = PEDMOVE_RUN;
+        CStats::UpdateStatsWhenRunning();
+    }
+    UpdateAnimSpeeds();
 }
 
 // 0x60B460
@@ -1032,7 +1312,7 @@ void CPlayerPed::ProcessControl() {
     float markColor = 1.0f;
     bool limitMarkColor = true;
     CVector effectPos;
-    CPad* pad = CPad::GetPad(m_nPedType);
+    CPad* pad = CPad::GetPad((int32)m_nPedType);
     if (!bCanPointGunAtTarget) {
         GetPlayerWanted()->Update();
         PruneReferences();
