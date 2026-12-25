@@ -67,13 +67,13 @@ void CPed::InjectHooks() {
     RH_ScopedInstall(DoFootLanded, 0x5E5380, { .Reversed = false });
     RH_ScopedInstall(ClearAll, 0x5E5320);
     RH_ScopedInstall(CalculateNewOrientation, 0x5E52E0);
-    RH_ScopedInstall(CalculateNewVelocity, 0x5E4C50, { .Reversed = false });
+    RH_ScopedInstall(CalculateNewVelocity, 0x5E4C50);
     RH_ScopedInstall(SetCharCreatedBy, 0x5E47E0);
     RH_ScopedInstall(SetPedState, 0x5E4500);
     RH_ScopedInstall(GiveObjectToPedToHold, 0x5E4390);
     RH_ScopedInstall(ClearLookFlag, 0x5E1950);
     RH_ScopedInstall(WorkOutHeadingForMovingFirstPerson, 0x5E1A00);
-    RH_ScopedInstall(UpdatePosition, 0x5E1B10, { .Reversed = false });
+    RH_ScopedInstall(UpdatePosition, 0x5E1B10);
     RH_ScopedInstall(MakeTyresMuddySectorList<CPtrListSingleLink<CPhysical*>>, 0x6AE0D0, { .Reversed = false });
     RH_ScopedInstall(IsPedInControl, 0x5E3960);
     RH_ScopedInstall(RemoveWeaponModel, 0x5E3990);
@@ -173,7 +173,7 @@ void CPed::InjectHooks() {
 
     RH_ScopedVMTInstall(SetModelIndex, 0x5E4880);
     RH_ScopedVMTInstall(DeleteRwObject, 0x5DEBF0);
-    //RH_ScopedVirtualInstall(ProcessControl, 0x5E8CD0, { .Reversed = false });
+    RH_ScopedVMTInstall(ProcessControl, 0x5E8CD0);
     RH_ScopedVMTInstall(Teleport, 0x5E4110);
     //RH_ScopedVirtualInstall(SpecialEntityPreCollisionStuff, 0x5E3C30, { .Reversed = false });
     //RH_ScopedVirtualInstall(SpecialEntityCalcCollisionSteps, 0x5E3E90, { .Reversed = false });
@@ -1699,10 +1699,104 @@ float CPed::WorkOutHeadingForMovingFirstPerson(float heading) {
 
 /*!
 * @addr 0x5E1B10
+* @brief Applies the ped's animation movement (`m_vecAnimMovingShift`) to its move speed,
+*        taking into account the entity it stands on (vehicles, boats), steep slopes and falling down.
 */
-void CPed::UpdatePosition()
-{
-    ((void(__thiscall *)(CPed*))0x5E1B10)(this);
+void CPed::UpdatePosition() {
+    if (CReplay::Mode == MODE_PLAYBACK) {
+        return;
+    }
+
+    if (!bIsStanding) {
+        // Swimming, using a jetpack or abseiling still lets the heading follow `m_fCurrentRotation`
+        if (!GetIntelligence()->GetTaskSwim() && !GetIntelligence()->GetTaskJetPack()) {
+            const auto task = GetTaskManager().GetTaskPrimary(TASK_PRIMARY_PRIMARY);
+            if (!task || task->GetTaskType() != TASK_COMPLEX_USE_SWAT_ROPE) {
+                return;
+            }
+        }
+        SetHeading(m_fCurrentRotation);
+        return;
+    }
+
+    if (m_pAttachedTo) {
+        return;
+    }
+
+    SetHeading(m_fCurrentRotation);
+
+    CVector2D velocityChange{};
+    if (const auto standingOn = m_standingOnEntity ? m_standingOnEntity->AsPhysical() : nullptr) {
+        CVector standingOnSpeed{};
+        if (!IsPlayer() && standingOn->GetIsTypeVehicle() && standingOn->AsVehicle()->IsSubBoat()) {
+            // Velocity of the point of the boat we stand on, plus the centripetal part of its rotation
+            auto offset = GetPosition();
+            offset.z -= 1.0f;
+            offset -= standingOn->GetPosition();
+
+            standingOnSpeed = CrossProduct(standingOn->m_vecTurnSpeed, offset) + standingOn->m_vecMoveSpeed;
+            standingOnSpeed += offset * (standingOn->m_vecTurnSpeed.SquaredMagnitude() * -1.0f) * CTimer::GetTimeStep();
+            m_vecMoveSpeed.z = standingOnSpeed.z;
+        } else {
+            standingOnSpeed = standingOn->GetSpeed(field_56C);
+        }
+
+        velocityChange.x = standingOnSpeed.x + m_vecAnimMovingShift.x - m_vecMoveSpeed.x;
+        velocityChange.y = standingOnSpeed.y + m_vecAnimMovingShift.y - m_vecMoveSpeed.y;
+
+        m_fCurrentRotation += CTimer::GetTimeStep() * standingOn->m_vecTurnSpeed.z;
+        m_fAimingRotation  += CTimer::GetTimeStep() * standingOn->m_vecTurnSpeed.z;
+    } else if (g_surfaceInfos.IsSteepSlope(m_nContactSurface) && (field_578.x != 0.0f || field_578.y != 0.0f)) {
+        // Slide down the slope, and don't let the animation push the ped up it
+        CVector2D slopeDir{ field_578.x, field_578.y };
+        slopeDir.Normalise();
+
+        m_vecMoveSpeed = CVector{ 0.0f, 0.0f, -0.001f };
+
+        velocityChange.x = slopeDir.x * 0.02f + m_vecAnimMovingShift.x;
+        velocityChange.y = slopeDir.y * 0.02f + m_vecAnimMovingShift.y;
+
+        const auto dot = slopeDir.y * velocityChange.y + slopeDir.x * velocityChange.x;
+        if (dot < 0.0f) {
+            velocityChange.x -= slopeDir.x * dot;
+            velocityChange.y -= dot * slopeDir.y;
+        }
+    } else {
+        velocityChange.x = m_vecAnimMovingShift.x - m_vecMoveSpeed.x;
+        velocityChange.y = m_vecAnimMovingShift.y - m_vecMoveSpeed.y;
+    }
+
+    // Limit how fast the ped can change speed relative to what it stands on
+    const auto LimitVelocityChange = [&](float maxChange) {
+        const auto change = velocityChange.Magnitude();
+        if (change > maxChange) {
+            velocityChange *= maxChange / change;
+        }
+    };
+
+    if (const auto standingOn = m_standingOnEntity ? m_standingOnEntity->AsPhysical() : nullptr) {
+        if (!standingOn->m_pAttachedTo && (!standingOn->physicalFlags.bDisableCollisionForce || standingOn->physicalFlags.bCollidable)) {
+            if (!standingOn->GetIsTypeVehicle()) {
+                LimitVelocityChange(CTimer::GetTimeStep() * 0.01f);
+            } else if (m_nPedState == PEDSTATE_DIE) {
+                LimitVelocityChange(CTimer::GetTimeStep() * 0.002f);
+            } else {
+                const auto veh = standingOn->AsVehicle();
+                if (veh->IsSubBike()) {
+                    if (veh->m_vecMoveSpeed.SquaredMagnitude() > 0.04f) {
+                        LimitVelocityChange(CTimer::GetTimeStep() * 0.0002f);
+                    }
+                } else if (veh->IsSubAutomobile()) {
+                    LimitVelocityChange(CTimer::GetTimeStep() * 0.01f);
+                }
+            }
+        }
+    } else if (bFallenDown) {
+        LimitVelocityChange(CTimer::GetTimeStep() * 0.01f);
+    }
+
+    m_vecMoveSpeed.x += velocityChange.x;
+    m_vecMoveSpeed.y += velocityChange.y;
 }
 
 /*!
@@ -2188,10 +2282,130 @@ void CPed::SetCharCreatedBy(ePedCreatedBy createdBy) {
 }
 
 /*!
- * @addr 0x5E4C50
- */
+* @addr 0x5E4C50
+* @brief Turns the ped towards `m_fAimingRotation`, updates the slope pitch/roll of its IK
+*        and converts the animation's local movement (`m_vecAnimMovingShiftLocal`) into `m_vecAnimMovingShift`.
+*/
 void CPed::CalculateNewVelocity() {
-    ((void(__thiscall*)(CPed*))0x5E4C50)(this);
+    if (!bIsInTheAir && !bIsLanding && m_nPedState != PEDSTATE_DIE && m_nPedState != PEDSTATE_DEAD && m_nPedState != PEDSTATE_ARRESTED) {
+        const auto maxHeadingChange = DegreesToRadians(m_fHeadingChangeRate) * CTimer::GetTimeStep();
+
+        m_fCurrentRotation = CGeneral::LimitRadianAngle(m_fCurrentRotation);
+        auto aimingRotation = CGeneral::LimitRadianAngle(m_fAimingRotation);
+        if (m_fCurrentRotation + PI < aimingRotation) {
+            aimingRotation -= TWO_PI;
+        } else if (m_fCurrentRotation - PI > aimingRotation) {
+            aimingRotation += TWO_PI;
+        }
+        const auto headingChange = aimingRotation - m_fCurrentRotation;
+
+        // `m_fMoveAnim` is the signed turning rate, it builds up while the ped keeps turning the same way
+        if (IsPlayer()) {
+            m_fMoveAnim = 1.0f;
+        } else if (headingChange >= 0.0f) {
+            if (m_fMoveAnim < 0.0f) {
+                m_fMoveAnim = 0.1f;
+            }
+        } else if (m_fMoveAnim > 0.0f) {
+            m_fMoveAnim = -0.1f;
+        }
+
+        bool isTurning = false;
+        const auto turnStep = std::abs(m_fMoveAnim) * maxHeadingChange;
+        if (headingChange > turnStep) {
+            m_fCurrentRotation += turnStep;
+            m_fMoveAnim += CTimer::GetTimeStep() * 0.1f;
+            if (m_fMoveAnim > 1.0f) {
+                m_fMoveAnim = 1.0f;
+            }
+            isTurning = true;
+        } else if (-1.0f * turnStep > headingChange) {
+            m_fCurrentRotation -= turnStep;
+            m_fMoveAnim -= CTimer::GetTimeStep() * 0.1f;
+            if (m_fMoveAnim < -1.0f) {
+                m_fMoveAnim = -1.0f;
+            }
+            isTurning = true;
+        } else if (!IsPlayer() && 0.1f * maxHeadingChange < std::abs(headingChange)) {
+            m_fCurrentRotation += headingChange * 0.5f;
+            m_fMoveAnim *= 0.5f;
+        } else {
+            m_fCurrentRotation += headingChange;
+            m_fMoveAnim = std::max(std::abs(headingChange) / maxHeadingChange, 0.1f);
+        }
+
+        if (!IsPlayer()
+            && (m_nMoveState == PEDMOVE_STILL || m_nMoveState == PEDMOVE_NONE)
+            && isTurning
+            && !GetIntelligence()->GetTaskUseGun()
+            && !GetIntelligence()->GetTaskFighting()
+        ) {
+            m_nMoveState = headingChange > 0.0f ? PEDMOVE_TURN_L : PEDMOVE_TURN_R;
+        } else if (m_nMoveState == PEDMOVE_TURN_L || m_nMoveState == PEDMOVE_TURN_R) {
+            m_nMoveState = PEDMOVE_STILL;
+        }
+
+        m_pedIK.m_fBodyRoll = 0.0f;
+    }
+
+    // How much the ground normal leans along the ped's forward and right axes
+    const auto& mat    = GetMatrix();
+    auto forwardSlope  = field_578.z * mat.GetForward().z + field_578.y * mat.GetForward().y + field_578.x * mat.GetForward().x;
+    const auto rightSlope = field_578.z * mat.GetRight().z + field_578.y * mat.GetRight().y + field_578.x * mat.GetRight().x;
+
+    if (m_pedIK.bSlopePitch) {
+        const auto SlopeTowards = [](float slope) {
+            return std::asin(std::clamp(slope, -1.0f, 1.0f));
+        };
+
+        if (m_nPedState != PEDSTATE_DIE && !bFallenDown
+            && (m_nMoveState < PEDMOVE_WALK || g_surfaceInfos.IsStairs(m_nContactSurface) || bPedHitWallLastFrame)
+        ) {
+            // Standing still, on stairs or against a wall: return to the neutral pose
+            float decay = 0.0f;
+            if (m_pedIK.m_fSlopePitch != 0.0f || m_pedIK.m_fSlopeRoll != 0.0f) {
+                decay = std::pow(0.9f, CTimer::GetTimeStep());
+            }
+
+            if (std::abs(m_pedIK.m_fSlopePitch) > 0.01f) {
+                m_pedIK.m_fSlopePitch *= decay;
+            } else {
+                m_pedIK.m_fSlopePitch = 0.0f;
+            }
+
+            if (std::abs(m_pedIK.m_fSlopeRoll) > 0.02f) {
+                m_pedIK.m_fSlopeRoll *= decay;
+            } else {
+                m_pedIK.m_fSlopeRoll = 0.0f;
+            }
+        } else {
+            if (m_nPedState == PEDSTATE_DIE || bFallenDown) {
+                m_pedIK.m_fSlopeRoll = SlopeTowards(rightSlope);
+            } else {
+                m_pedIK.m_fSlopeRoll = 0.0f;
+            }
+            m_pedIK.m_fSlopePitch = (1.0f - 0.75f) * SlopeTowards(forwardSlope) + 0.75f * m_pedIK.m_fSlopePitch;
+        }
+    } else if (m_nMoveState >= PEDMOVE_WALK && !IsPlayer()) {
+        // R* computes `m_fSlopeRoll * pow(0.9, timestep)` here when |roll| > 0.02, then overwrites it with 0 either way
+        m_pedIK.m_fSlopeRoll = 0.0f;
+    }
+
+    // On a slope the ped covers less ground horizontally
+    forwardSlope = std::sqrt(std::max(1.0f - forwardSlope * forwardSlope, 0.0f));
+    const auto rightFactor = std::sqrt(std::max(1.0f - rightSlope * rightSlope, 0.0f));
+
+    m_vecAnimMovingShift = CVector2D{};
+    m_vecAnimMovingShift += CVector2D{ GetForward() } * (forwardSlope * m_vecAnimMovingShiftLocal.y);
+    m_vecAnimMovingShift += CVector2D{ GetRight() } * (rightFactor * m_vecAnimMovingShiftLocal.x);
+
+    // Distance this frame -> distance per time step
+    static auto& bSlowMotionActive = StaticRef<bool>(0xB7CB88); // CTimer::bSlowMotionActive (private)
+    if (CTimer::GetTimeStep() < 0.01f && !bSlowMotionActive) {
+        m_vecAnimMovingShift *= 0.01f;
+    } else {
+        m_vecAnimMovingShift *= 1.0f / CTimer::GetTimeStep();
+    }
 }
 
 /*!
@@ -3700,10 +3914,201 @@ void CPed::DeleteRwObject()
 
 /*!
 * @addr 0x5E8CD0
+* @brief Per-frame ped update: fx/alpha bookkeeping, physics, intelligence, heading/velocity and position.
 */
-void CPed::ProcessControl()
-{
-    plugin::CallMethod<0x5E8CD0, CPed*>(this);
+void CPed::ProcessControl() {
+    m_pedAudio.Service();
+
+    // Burning rag of a molotov held by the player
+    if (IsPlayer()) {
+        auto& wep = GetActiveWeapon();
+        if (wep.m_Type == WEAPON_MOLOTOV) {
+            if (!bDontRender && m_bIsVisible && !(physicalFlags.bSubmergedInWater && GetIntelligence()->GetTaskSwim()) && m_pWeaponObject) {
+                if (!wep.m_FxSystem) {
+                    wep.m_FxSystem = g_fxMan.CreateFxSystem("molotov_flame", CVector{ 0.f, 0.f, 0.f }, GetBoneMatrix(BONE_R_HAND), false);
+                    if (const auto fx = wep.m_FxSystem) {
+                        fx->SetLocalParticles(true);
+                        fx->CopyParentMatrix();
+                        fx->Play();
+                    }
+                }
+            } else if (wep.m_FxSystem) {
+                g_fxMan.DestroyFxSystem(wep.m_FxSystem);
+                wep.m_FxSystem = nullptr;
+            }
+        }
+    }
+
+    if (bUsedForReplay) {
+        return;
+    }
+
+    if (bPartOfAttackWave && (CGame::currArea != AREA_CODE_NORMAL_WORLD || FindPlayerCoors().z > 950.0f)) {
+        return;
+    }
+
+    if (((m_nRandomSeed + CTimer::GetFrameCounter()) & 31) == 0) {
+        PruneReferences();
+    }
+
+    auto alpha = CVisibilityPlugins::GetClumpAlpha(GetRpClump());
+    if (bFadeOut) {
+        alpha = std::max(alpha - 8, 0);
+    } else if (alpha < 255) {
+        alpha = std::min(alpha + 16, 255);
+    }
+    CVisibilityPlugins::SetClumpAlpha(GetRpClump(), alpha);
+
+    // Stop ignoring the vehicle we were knocked off from once we no longer overlap it
+    if (bKnockedOffBike && (bIsStanding || bIsDrowning) && !m_standingOnEntity && !bHeadStuckInCollision && field_588 == 99999.99f
+        && m_vecMoveSpeed.SquaredMagnitude() < 0.01f
+    ) {
+        if (m_pVehicle) {
+            static auto& s_ColPoints = StaticRef<std::array<CColPoint, 32>>(0xC092A8);
+            if (!CCollision::ProcessColModels(GetMatrix(), *GetModelInfo()->GetColModel(), m_pVehicle->GetMatrix(), *m_pVehicle->GetModelInfo()->GetColModel(), s_ColPoints, nullptr, nullptr, false)) {
+                bKnockedOffBike            = false;
+                m_pEntityIgnoredCollision = nullptr;
+            }
+        } else {
+            bKnockedOffBike = false;
+        }
+    }
+
+    if (bHeadStuckInCollision && bCheckColAboveHead && GetPosition().z + 1.5f < field_588) {
+        bHeadStuckInCollision = false;
+    }
+
+    // Per-frame flags, set again by collision/tasks during this frame
+    bWasStanding                    = false;
+    bFiringWeapon                   = false;
+    bIsDrowning                     = false;
+    physicalFlags.bSubmergedInWater = false;
+    bDonePositionOutOfCollision     = false;
+    bPushOtherPeds                  = false;
+    bCheckColAboveHead              = false;
+    bPedHitWallLastFrame            = false;
+    bTestForShotInVehicle           = false;
+    field_588                       = 99999.99f;
+
+    const auto FadeGunflash = [](int16& alpha, int16 prog) {
+        if (alpha <= 0) {
+            return;
+        }
+        const auto fade = (int32)(CTimer::GetTimeStep() * 0.02f * 1000.0f) * prog;
+        if ((uint32)alpha > (uint32)fade) { // NOTE: Unsigned compare in the original
+            alpha -= (int16)fade;
+        } else {
+            alpha = 0;
+        }
+    };
+    FadeGunflash(m_nWeaponGunflashAlphaMP1, m_nWeaponGunFlashAlphaProgMP1);
+    FadeGunflash(m_nWeaponGunflashAlphaMP2, m_nWeaponGunFlashAlphaProgMP2);
+
+    if (!bIsStanding) {
+        bHeadStuckInCollision = false;
+    }
+
+    if (IsCreatedByMission() && FindPlayerPed() != this && FindPlayerPed()->GetPlayerGroup().GetMembership().IsMember(this)) {
+        bCheckColAboveHead = false;
+    }
+
+    ProcessBuoyancy();
+
+    if (const auto pd = m_pPlayerData) {
+        if (physicalFlags.bSubmergedInWater && pd->m_nWaterCoverPerc > 50) {
+            if ((int8)pd->m_nWetness < 100) {
+                pd->m_nWetness++;
+            }
+        } else if ((int8)pd->m_nWetness > 0) {
+            pd->m_nWetness--;
+        }
+    }
+
+    // Wait for the entity we're standing on to be processed first
+    if (bIsStanding && !CWorld::bForceProcessControl && m_standingOnEntity) {
+        if (m_standingOnEntity->GetIsInSafePosition() || m_standingOnEntity->GetIsTypeVehicle() && m_standingOnEntity->AsVehicle()->IsTrain()) {
+            SetWasPostponed(true);
+            return;
+        }
+    }
+
+    GetIntelligence()->ProcessFirst();
+
+    if (!bIsStanding && m_vecMoveSpeed.z > 0.25f) {
+        if (m_pPlayerData) {
+            m_vecMoveSpeed.z = 0.25f;
+        } else {
+            m_vecMoveSpeed *= std::pow(0.95f, CTimer::GetTimeStep());
+        }
+    }
+
+    if (!IsPlayer()
+        && bIsStanding
+        && m_vecMoveSpeed.x == 0.0f && m_vecMoveSpeed.y == 0.0f && m_vecMoveSpeed.z == 0.0f
+        && (m_nMoveState == PEDMOVE_STILL || m_nMoveState == PEDMOVE_NONE)
+        && m_vecAnimMovingShiftLocal.x == 0.0f && m_vecAnimMovingShiftLocal.y == 0.0f
+        && m_nPedState != PEDSTATE_JUMP
+        && !bIsInTheAir
+        && !m_standingOnEntity
+    ) {
+        SkipPhysics();
+    } else {
+        CPhysical::ProcessControl();
+    }
+
+    RequestDelayedWeapon();
+    PlayFootSteps();
+
+    bFallenDown              = false;
+    bTestForBlockedPositions = false;
+
+    GetIntelligence()->Process();
+
+    if (m_nPedState != PEDSTATE_DEAD) {
+        CalculateNewVelocity();
+    }
+    UpdatePosition();
+    SetMoveAnim();
+
+    bRightArmBlocked       = false;
+    bLeftArmBlocked        = false;
+    bDuckRightArmBlocked   = false;
+    bMidriffBlockedForJump = false;
+
+    if ((bPedIsBleeding || field_72F) && CLocalisation::Blood() && !bInVehicle) {
+        if (field_72F) {
+            field_72F--;
+        }
+        if ((CTimer::GetFrameCounter() & 3) == 0 && (GetPosition() - TheCamera.GetPosition()).SquaredMagnitude() < 2500.0f) {
+            // Keep R*'s order of `rand()` calls
+            const auto size = (float)(CGeneral::GetRandomNumber() & 127) * 0.0015f + 0.15f;
+            CVector pos;
+            pos.x = (float)((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f + GetPosition().x;
+            pos.y = (float)((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f + GetPosition().y;
+            pos.z = GetPosition().z + 1.0f;
+            const auto time = 2000 + (CGeneral::GetRandomNumber() & 4095);
+            CShadows::AddPermanentShadow(SHADOW_DEFAULT, gpBloodPoolTex, &pos, size, 0.0f, 0.0f, -size, 255, 200, 0, 0, 4.0f, time, 1.0f);
+        }
+    }
+
+    if (bInVehicle) {
+        if (m_pVehicle) {
+            CPopulation::UpdatePedCount(this, true);
+        } else {
+            bInVehicle = false;
+        }
+    } else {
+        CPopulation::UpdatePedCount(this, false);
+    }
+
+    if (((m_nRandomSeed + CTimer::GetFrameCounter()) & 0x3FFF) == 0 && bDruggedUp) {
+        Say(CTX_GLOBAL_DRUGGED_CHAT);
+    }
+
+    if (GetActiveWeapon().m_Type == WEAPON_CHAINSAW && m_nPedState != PEDSTATE_ATTACK && !bInVehicle && !GetIntelligence()->GetTaskSwim()) {
+        m_weaponAudio.AddAudioEvent(AE_WEAPON_CHAINSAW_IDLE);
+    }
+    m_weaponAudio.Service();
 }
 
 /*!
