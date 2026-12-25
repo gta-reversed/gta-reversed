@@ -5,6 +5,8 @@
     Do not delete this comment block. Respect others' work!
 */
 #include "StdInc.h"
+#include "VehicleRecording.h"
+#include "GameLogic.h"
 
 #include "Bike.h"
 
@@ -39,7 +41,7 @@ void CBike::InjectHooks() {
     RH_ScopedVMTInstall(BlowUpCar, 0x6BEA10, { .Reversed = false });
     RH_ScopedVMTInstall(ProcessDrivingAnims, 0x6BF400);
     RH_ScopedVMTInstall(BurstTyre, 0x6BEB20, { .Reversed = false });
-    RH_ScopedVMTInstall(ProcessControlInputs, 0x6BE310, { .Reversed = false });
+    RH_ScopedVMTInstall(ProcessControlInputs, 0x6BE310);
     RH_ScopedVMTInstall(ProcessEntityCollision, 0x6BDEA0);
     RH_ScopedVMTInstall(Render, 0x6BDE20);
     RH_ScopedVMTInstall(PreRender, 0x6BD090, { .Reversed = false });
@@ -394,7 +396,97 @@ bool CBike::BurstTyre(uint8 tyreComponentId, bool bPhysicalEffect) {
 
 // 0x6BE310
 void CBike::ProcessControlInputs(uint8 playerNum) {
-    plugin::CallMethod<0x6BE310, CBike*, uint8>(this, playerNum);
+    const auto  pad      = CPad::GetPad(playerNum);
+    const auto  fwdSpeed = DotProduct(m_vecMoveSpeed, GetForward());
+    const auto& mouse    = CPad::NewMouseControllerState.m_AmountMoved;
+    auto&       leanFwd  = m_RideAnimData.LeanFwd;
+
+    vehicleFlags.bIsHandbrakeOn = pad->GetExitVehicle() || pad->GetHandBrake() != 0;
+
+    // Steering and leaning
+    const auto UseKeyboard = [&] {
+        m_nLastControlInput = eControllerType::KEYBOARD;
+        m_fRawSteerAngle += ((float)-pad->GetSteeringLeftRight() / 128.0f - m_fRawSteerAngle) * CTimer::GetTimeStep() * 0.2f;
+        leanFwd          += ((float)-pad->GetSteeringUpDown() / 128.0f - leanFwd) * CTimer::GetTimeStep() * 0.2f;
+    };
+    const auto UseMouse = [&] {
+        m_nLastControlInput = eControllerType::MOUSE;
+        if (!pad->NewState.m_bVehicleMouseLook) {
+            m_fRawSteerAngle += mouse.x * -0.0035f;
+            leanFwd          += mouse.y * -0.0035f;
+        }
+        // Slowly return to the center
+        if (std::abs(m_fRawSteerAngle) < 0.35f || pad->NewState.m_bVehicleMouseLook) {
+            m_fRawSteerAngle *= std::pow(0.98f, CTimer::GetTimeStep());
+        }
+        if (std::abs(leanFwd) < 0.35f || pad->NewState.m_bVehicleMouseLook) {
+            leanFwd *= std::pow(0.98f, CTimer::GetTimeStep());
+        }
+    };
+
+    if (CCamera::m_bUseMouse3rdPerson && m_bEnableMouseSteering) {
+        const auto noPadSteering = [&] { return !pad->GetSteeringLeftRight() && !pad->GetSteeringUpDown(); };
+        if (mouse.x != 0.0f || mouse.y != 0.0f) {
+            UseMouse();
+        } else if (std::abs(m_fRawSteerAngle) > 0.0f && m_nLastControlInput == eControllerType::MOUSE && noPadSteering()) {
+            UseMouse();
+        } else if (!noPadSteering() || m_nLastControlInput != eControllerType::MOUSE) {
+            UseKeyboard();
+        }
+    } else {
+        UseKeyboard();
+    }
+    m_fRawSteerAngle = std::clamp(m_fRawSteerAngle, -1.0f, 1.0f);
+    leanFwd          = std::clamp(leanFwd, -1.0f, 1.0f);
+
+    // Gas and brake
+    const auto input = (float)(pad->GetAccelerate() - pad->GetBrake()) * (1.0f / 255.0f);
+    if (fwdSpeed >= 0.0f || -fwdSpeed < 0.01f) {
+        if ((float)pad->GetAccelerate() > 150.0f && (float)pad->GetBrake() > 150.0f && !IsBMX()) { // Burnout
+            m_GasPedal   = (float)pad->GetAccelerate() * (1.0f / 255.0f);
+            m_nBrakesOn  = 1;
+            m_BrakePedal = (float)pad->GetBrake() * (1.0f / 255.0f);
+        } else {
+            m_GasPedal   = input;
+            m_BrakePedal = 0.0f;
+        }
+    } else if (input < 0.0f) { // Rolling backwards
+        m_GasPedal   = input;
+        m_BrakePedal = 0.0f;
+    } else {
+        m_GasPedal   = 0.0f;
+        m_BrakePedal = input;
+    }
+
+    // Sign preserving square
+    const auto steer = m_fRawSteerAngle < 0.0f ? -(m_fRawSteerAngle * m_fRawSteerAngle) : m_fRawSteerAngle * m_fRawSteerAngle;
+    if (m_autoPilot.m_vehicleRecordingId < 0 || CVehicleRecording::bUseCarAI[m_autoPilot.m_vehicleRecordingId]) {
+        m_fSteerAngle = DegreesToRadians(m_pHandlingData->m_fSteeringLock) * steer;
+    }
+
+    if (vehicleFlags.bComedyControls) {
+        const auto time = CTimer::GetTimeInMS();
+        if ((time & 0x3C00) < 0x3000) {
+            m_GasPedal = 1.0f;
+        }
+        if ((uint8)(((time >> 10) + 6) & 0xF) < 12) {
+            m_BrakePedal = 0.0f;
+        }
+        vehicleFlags.bIsHandbrakeOn = false;
+        m_fSteerAngle += (CTimer::GetTimeInMS() & 0x800) ? 0.08f : -0.03f;
+    }
+
+    if (CPad::GetPad(0)->DisablePlayerControls && CGameLogic::SkipState != SKIP_IN_PROGRESS) {
+        m_BrakePedal                = 1.0f;
+        vehicleFlags.bIsHandbrakeOn = true;
+        m_GasPedal                  = 0.0f;
+        FindPlayerPed()->KeepAreaAroundPlayerClear();
+
+        const auto speed = m_vecMoveSpeed.Magnitude();
+        if (speed > 0.28f) {
+            m_vecMoveSpeed *= 0.28f / speed;
+        }
+    }
 }
 
 // 0x6BDEA0
