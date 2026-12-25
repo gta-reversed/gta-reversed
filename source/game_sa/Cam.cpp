@@ -1,4 +1,10 @@
 #include "StdInc.h"
+#include "Draw.h"
+#include "GameLogic.h"
+#include "TaskSimpleUseGun.h"
+#include "TaskSimpleSwim.h"
+#include "TaskSimpleClimb.h"
+#include "Ragdoll/IKChainManager.h"
 
 #include "Cam.h"
 #include "TimeCycle.h"
@@ -104,7 +110,7 @@ void CCam::InjectHooks() {
     RH_ScopedInstall(Process_FlyBy, 0x5B25F0, { .Reversed = false });
     RH_ScopedInstall(Process_FollowCar_SA, 0x5245B0, { .Reversed = false });
     RH_ScopedInstall(Process_FollowPedWithMouse, 0x50F970, { .Reversed = false });
-    RH_ScopedInstall(Process_FollowPed_SA, 0x522D40, { .Reversed = false });
+    RH_ScopedInstall(Process_FollowPed_SA, 0x522D40);
     RH_ScopedInstall(Process_M16_1stPerson, 0x5105C0, { .Reversed = false });
     RH_ScopedInstall(Process_Rocket, 0x511B50);
     RH_ScopedInstall(Process_SpecialFixedForSyphon, 0x517500, { .Reversed = false });
@@ -506,10 +512,10 @@ void CCam::ClipAlpha() {
 
 // 0x509C50 -- beta = horizontal angle
 void CCam::ClipBeta() {
-    if (m_fHorizontalAngle < DegreesToRadians(-180.0f)) {
-        m_fHorizontalAngle += DegreesToRadians(360.0f);
-    } else {
-        m_fHorizontalAngle -= DegreesToRadians(360.0f);
+    if (m_fHorizontalAngle > PI) {
+        m_fHorizontalAngle -= TWO_PI;
+    } else if (m_fHorizontalAngle < -PI) {
+        m_fHorizontalAngle += TWO_PI;
     }
 }
 
@@ -1000,9 +1006,471 @@ void CCam::Process_FollowPedWithMouse(const CVector&, float, float, float) {
     NOTSA_UNREACHABLE();
 }
 
+// Per-area (outside/interior) follow-ped camera settings
+struct tPedCamSettings {               // 0x8CC548, stride 0x3C
+    float TargetOffsetZ;               // 0x00
+    float DefaultDistance;             // 0x04
+    float DefaultAlpha;                // 0x08
+    float MinDistance;                 // 0x0C
+    float MaxDistance;                 // 0x10
+    float AlphaSmoothing;              // 0x14
+    float AlphaMaxSpeed;               // 0x18
+    float field_1C;
+    float StickSmoothing;              // 0x20
+    float StickMaxSpeed;               // 0x24
+    float BetaRotationSpeed;           // 0x28
+    float BetaMaxRotation;             // 0x2C
+    float field_30;
+    float MaxAlphaUp;                  // 0x34 (rad)
+    float MaxAlphaDown;                // 0x38 (rad)
+};
+VALIDATE_SIZE(tPedCamSettings, 0x3C);
+static inline auto& s_PedCamSettings = StaticRef<std::array<tPedCamSettings, 2>>(0x8CC548);
+
+static inline auto& s_PedCamLastDistance   = StaticRef<float>(0xB6EC50);
+static inline auto& s_PedCamForceBehind    = StaticRef<bool>(0xB6EC54);
+static inline auto& s_PedCamScriptTarget   = StaticRef<CVector>(0x8CCC3C);
+static inline auto& s_PedCamScriptVelocity = StaticRef<CVector>(0xB6EC7C);
+
+// 0x50A0A0 - Rounds `value` to `digits` decimal places
+static float RoundToDecimals(float value, int32 digits) {
+    auto scaled = std::pow(10.0, digits + 1) * value;
+    scaled      = (value >= 0.0f ? scaled + 5.0 : scaled - 5.0) * (double)0.1f;
+    double whole;
+    std::modf(scaled, &whole);
+    return (float)(whole / std::pow(10.0, digits));
+}
+
+// 0x50A120
+static void RoundToDecimals(CVector& v, int32 digits) {
+    v.x = RoundToDecimals(v.x, digits);
+    v.y = RoundToDecimals(v.y, digits);
+    v.z = RoundToDecimals(v.z, digits);
+}
+
 // 0x522D40
-void CCam::Process_FollowPed_SA(const CVector&, float, float, float, bool) {
-    NOTSA_UNREACHABLE();
+void CCam::Process_FollowPed_SA(const CVector& target, float orientation, float speedVar, float speedVarWanted, bool scriptControlled) {
+    if (!m_pCamTargetEntity->GetIsTypePed() || !m_pCamTargetEntity->AsPed()->IsPlayer()) {
+        return;
+    }
+    const auto ped = m_pCamTargetEntity->AsPed();
+    auto       pad = CPad::GetPad(0);
+    if (ped->m_nPedType == PED_TYPE_PLAYER2) {
+        pad = CPad::GetPad(1);
+    }
+
+    CVector    targetPos  = target;
+    const auto isInterior = CGame::currArea != AREA_CODE_NORMAL_WORLD;
+    const auto& cfg       = s_PedCamSettings[isInterior ? 1 : 0];
+
+    auto defaultDist = cfg.DefaultDistance;
+    if (!ped->bIsStanding && TheCamera.m_nPedZoom == 3 && ped->GetIntelligence()->GetUsingParachute()) {
+        defaultDist += defaultDist;
+    }
+    auto       dist    = TheCamera.m_fPedZoomSmoothed + defaultDist;
+    auto       minDist = cfg.MinDistance;
+    const auto maxDist = cfg.MaxDistance;
+    if (dist > s_PedCamLastDistance) {
+        minDist = dist;
+    }
+    s_PedCamLastDistance = dist;
+
+    auto baseAlpha = cfg.DefaultAlpha;
+    switch (TheCamera.m_nPedZoom) {
+    case 1: baseAlpha += m_fTargetZoomOneZExtra; break;
+    case 2: baseAlpha += isInterior ? m_fTargetZoomTwoInteriorZExtra : m_fTargetZoomTwoZExtra; break;
+    case 3: baseAlpha += m_fTargetZoomThreeZExtra; break;
+    }
+
+    // Swimming/jetpacking turns the camera faster
+    float extraAlpha    = 0.0f; // [esp+0x44]
+    float turnSpeedMult = 0.0f; // [esp+0x38]
+    if (const auto swim = ped->GetIntelligence()->GetTaskSwim()) {
+        turnSpeedMult = 1.0f;
+        if (swim->m_nSwimState != SWIM_UNDERWATER_SPRINTING) {
+            extraAlpha = 0.5f;
+        }
+    } else if (ped->GetIntelligence()->GetTaskJetPack()) {
+        turnSpeedMult = 0.5f;
+        if (!ped->bIsStanding) {
+            extraAlpha = 3.0f;
+        }
+    }
+
+    // Blend the FOV back to 70
+    if (!TheCamera.m_bTransitionState) {
+        if (m_bResetStatics) {
+            m_fFOV = 70.0f;
+        } else {
+            const auto step = CTimer::GetTimeStep() * 1.0f;
+            if (m_fFOV + step < 70.0f) {
+                m_fFOV += step;
+            } else if (m_fFOV - step > 70.0f) {
+                m_fFOV -= step;
+            } else {
+                m_fFOV = 70.0f;
+            }
+        }
+    }
+
+    targetPos.z += cfg.TargetOffsetZ;
+    const auto closeDist = std::min(dist, maxDist); // [esp+0x40]
+
+    if (m_bResetStatics || TheCamera.m_bCamDirectlyBehind || TheCamera.m_bCamDirectlyInFront || scriptControlled) {
+        if (scriptControlled) {
+            s_PedCamScriptTarget   = ped->GetPosition();
+            s_PedCamScriptVelocity = CVector{};
+            targetPos              = ped->GetPosition();
+            targetPos.z           += cfg.TargetOffsetZ;
+        }
+
+        TheCamera.ResetDuckingSystem(ped);
+        m_bRotating          = false;
+        s_PedCamForceBehind  = false;
+        m_bCollisionChecksOn = true;
+
+        if (!TheCamera.m_bJustCameOutOfGarage && !scriptControlled) {
+            m_fHorizontalAngle = ped->GetHeading() - HALF_PI;
+            if (TheCamera.m_bCamDirectlyInFront) {
+                m_fHorizontalAngle += PI;
+            }
+        }
+        m_fBetaSpeed  = 0.0f;
+        m_fAlphaSpeed = 0.0f;
+        m_fDistance   = 1000.0f;
+        if (dist == TheCamera.m_fPedZoomBase) {
+            TheCamera.m_fPedZoomSmoothed = TheCamera.m_fPedZoomTotal;
+            dist                         = TheCamera.m_fPedZoomTotal;
+        }
+
+        if (!TheCamera.m_bJustCameOutOfGarage && !scriptControlled) {
+            m_fVerticalAngle = 0.0f;
+            if (ped->bIsStanding) {
+                m_fVerticalAngle = -std::asin(std::clamp(DotProduct(ped->field_578, ped->GetForward()), -1.0f, 1.0f));
+            }
+        }
+
+        m_vecFront = CVector{
+            -(std::cos(m_fHorizontalAngle) * std::cos(m_fVerticalAngle)),
+            -(std::sin(m_fHorizontalAngle) * std::cos(m_fVerticalAngle)),
+            std::sin(m_fVerticalAngle)
+        };
+        m_avecTargetHistoryPos[0] = targetPos - m_vecFront * closeDist;
+        m_anTargetHistoryTime[0]  = CTimer::GetTimeInMS();
+        m_avecTargetHistoryPos[1] = targetPos - m_vecFront * dist;
+        m_nCurrentHistoryPoints   = 0;
+
+        if (!TheCamera.m_bJustCameOutOfGarage && !scriptControlled) {
+            m_fVerticalAngle = -baseAlpha;
+            const auto swim  = ped->GetIntelligence()->GetTaskSwim();
+            if (swim && swim->m_nSwimState != SWIM_UNDERWATER_SPRINTING) {
+                m_fVerticalAngle += -DegreesToRadians(15.0f); // 0x862F38
+            } else if (ped->GetIntelligence()->GetTaskJetPack()) {
+                m_fVerticalAngle += -DegreesToRadians(20.0f); // 0x862F40
+            }
+        }
+        CPad::GetPad(0)->ClearMouseHistory();
+    } else if (const auto standingOn = ped->m_standingOnEntity) {
+        // Moving along with a train
+        const auto IsTrain = [](CEntity* e) { return e && e->GetIsTypeVehicle() && e->AsVehicle()->IsTrain(); };
+        if (IsTrain(standingOn) || IsTrain(standingOn->AsPhysical()->m_pAttachedTo)) {
+            const auto& trainSpeed = standingOn->AsPhysical()->m_vecMoveSpeed;
+            const auto  speed      = trainSpeed.Magnitude();
+            const auto  mult       = std::max(0.0f, speed - 0.01f) / std::max(0.01f, speed);
+            m_avecTargetHistoryPos[0] += trainSpeed * mult * CTimer::GetTimeStep();
+            m_avecTargetHistoryPos[1] += standingOn->AsPhysical()->m_vecMoveSpeed * mult * CTimer::GetTimeStep();
+        }
+    }
+
+    // 0x523426
+    m_vecFront = targetPos - m_avecTargetHistoryPos[0];
+    m_vecFront.Normalise();
+
+    {
+        const auto histDist = (targetPos - m_avecTargetHistoryPos[1]).Magnitude();
+        if (histDist < dist && dist > cfg.MinDistance) {
+            dist = std::max(histDist, minDist);
+        }
+    }
+
+    float beta = std::atan2(-m_vecFront.x, m_vecFront.y) - HALF_PI; // [esp+0x20]
+    if (beta < -PI) {
+        beta += TWO_PI;
+    }
+
+    float targetBeta = ped->GetHeading() - HALF_PI; // [esp+0x34]
+    if (targetBeta - beta > PI) {
+        targetBeta -= TWO_PI;
+    } else if (targetBeta - beta < -PI) {
+        targetBeta += TWO_PI;
+    }
+
+    if (pad->GetForceCameraBehindPlayer()) {
+        s_PedCamForceBehind = true;
+    } else if (s_PedCamForceBehind) {
+        if (ped->m_vecMoveSpeed.SquaredMagnitude() > 0.001f
+            || std::abs(targetBeta - beta) < 0.01f
+            || pad->AimWeaponLeftRight(ped)
+            || pad->AimWeaponUpDown(ped)
+        ) {
+            s_PedCamForceBehind = false;
+        }
+    }
+
+    // Turn towards the ped's heading
+    float betaChange = 0.0f;
+    float rotSpeed   = 0.0f; // [esp+0x14]
+    float maxRot     = 0.0f; // [esp+0x10]
+    {
+        const auto headingDiff = targetBeta - beta;
+        if (std::abs(headingDiff) < 2.96706f || s_PedCamForceBehind || turnSpeedMult != 0.0f) {
+            rotSpeed = CTimer::GetTimeStep() * cfg.BetaRotationSpeed;
+            maxRot   = CTimer::GetTimeStep() * cfg.BetaMaxRotation;
+            if (!s_PedCamForceBehind && turnSpeedMult == 0.0f) {
+                const auto speed = ped->m_standingOnEntity
+                    ? (ped->m_vecMoveSpeed - ped->m_standingOnEntity->AsPhysical()->m_vecMoveSpeed).Magnitude()
+                    : ped->m_vecMoveSpeed.Magnitude();
+                rotSpeed = std::min(speed * rotSpeed, 1.0f);
+            } else {
+                rotSpeed = std::min(rotSpeed * 0.5f, 1.0f);
+                maxRot  *= 2.0f;
+                if (turnSpeedMult != 0.0f) {
+                    rotSpeed *= turnSpeedMult;
+                    maxRot   *= turnSpeedMult;
+                }
+            }
+            betaChange = std::clamp(headingDiff * rotSpeed, -maxRot, maxRot);
+        }
+    }
+    beta += betaChange;
+    if (m_fHorizontalAngle + PI < beta) {
+        beta -= TWO_PI;
+    } else if (m_fHorizontalAngle - PI > beta) {
+        beta += TWO_PI;
+    }
+    const auto betaSpeed = (beta - m_fHorizontalAngle) / std::max(CTimer::GetTimeStep(), 1.0f); // [esp+0x58]
+
+    float alpha = std::asin(std::clamp(m_vecFront.z, -1.0f, 1.0f)); // [esp+0x18]
+
+    // Running towards the camera: keep the camera from looking too steeply
+    if (const auto absDiff = std::abs(targetBeta - beta); absDiff > HALF_PI && ped->m_vecMoveSpeed.SquaredMagnitude() > 0.002f) {
+        const auto f     = std::min((absDiff - HALF_PI) * 1.2f / (PI - HALF_PI), 1.0f);
+        const auto limit = HALF_PI - (HALF_PI - DegreesToRadians(20.0f)) * f;
+        const auto t     = std::pow(0.9f, CTimer::GetTimeStep());
+        if (alpha > limit) {
+            alpha = (1.0f - t) * limit + t * alpha;
+        } else if (-limit > alpha) {
+            alpha = alpha * t - (1.0f - t) * limit;
+        }
+    }
+
+    // Tilt with the slope/towards swimming or jetpacking angle
+    float alphaChange = 0.0f;
+    if (extraAlpha != 0.0f || s_PedCamForceBehind && ped->bIsStanding) {
+        float targetAlpha;
+        if (ped->GetIntelligence()->GetTaskJetPack()) {
+            targetAlpha = -DegreesToRadians(20.0f);
+        } else if (ped->GetIntelligence()->GetTaskSwim()) {
+            targetAlpha = -DegreesToRadians(15.0f);
+        } else if (ped->bIsStanding) {
+            targetAlpha = -std::asin(std::clamp(DotProduct(ped->field_578, ped->GetForward()), -1.0f, 1.0f));
+        } else {
+            targetAlpha = 0.0f;
+        }
+        auto rate = std::min(1.0f * rotSpeed, 1.0f);
+        maxRot   *= 4.0f;
+        if (extraAlpha != 0.0f) {
+            rate   *= extraAlpha;
+            maxRot *= extraAlpha;
+        }
+        alphaChange = std::clamp((targetAlpha - alpha) * rate, -maxRot, maxRot);
+    }
+    alpha = alpha + alphaChange - baseAlpha;
+    if (alpha > cfg.MaxAlphaUp) {
+        alpha = cfg.MaxAlphaUp;
+    } else if (alpha < -cfg.MaxAlphaDown) {
+        alpha = -cfg.MaxAlphaDown;
+    }
+
+    const auto alphaMaxSpeed = CTimer::GetTimeStep() * cfg.AlphaMaxSpeed;
+    auto       alphaSpeed    = std::clamp((1.0f - std::pow(cfg.AlphaSmoothing, CTimer::GetTimeStep())) * (alpha - m_fVerticalAngle), -alphaMaxSpeed, alphaMaxSpeed); // [esp+0x3c]
+
+    // Player input
+    auto aimLR = (float)-pad->AimWeaponLeftRight(ped); // [esp+0x30]
+    auto aimUD = (float)pad->AimWeaponUpDown(ped);     // [esp+0x24]
+    if (const auto useGun = ped->GetIntelligence()->GetTaskUseGun()) {
+        if ((useGun->m_LastCmd == eGunCommand::FIRE || useGun->m_LastCmd == eGunCommand::FIREBURST) && useGun->m_WeaponInfo && !useGun->m_WeaponInfo->flags.bAimWithArm) {
+            if (std::abs(aimLR) < std::abs((float)pad->GetPedWalkLeftRight())) {
+                aimLR = (float)-pad->GetPedWalkLeftRight();
+            }
+        }
+    }
+
+    // Look where the camera looks when turning it while standing still
+    if ((aimUD != 0.0f || aimLR != 0.0f) && !pad->GetPedWalkLeftRight() && !pad->GetPedWalkUpDown()) {
+        const auto player   = FindPlayerPed(0);
+        const auto plyrFwd  = player->GetForward();
+        const auto camFwd   = TheCamera.GetForward();
+        if (DotProduct(camFwd, plyrFwd) > 0.3f) {
+            auto lookAt = player->GetPosition() + camFwd * 5.0f;
+            g_ikChainMan.LookAt("FollowPedSA", player, nullptr, 1500, BONE_UNKNOWN, &lookAt, false, 0.25f, 500, 3, false);
+        }
+    }
+
+    // Aim input is scaled by the FOV
+    const auto fovMult = m_fFOV * 0.0125f; // FOV / 80
+    aimLR = std::abs(aimLR) * (fovMult * 0.0714286f) * 0.007f * 0.007f * aimLR;
+    aimUD = std::abs(aimUD) * (fovMult * 0.0428571f) * 0.007f * 0.007f * aimUD;
+
+    // Some tasks control the camera
+    if (const auto climb = ped->GetIntelligence()->GetTaskClimb()) {
+        climb->GetCameraStickModifier(ped, m_fVerticalAngle, m_fHorizontalAngle, aimUD, aimLR);
+    } else if (const auto task = ped->GetTaskManager().GetActiveTask(); task->GetTaskType() == TASK_COMPLEX_ENTER_CAR_AS_DRIVER) {
+        plugin::CallMethod<0x63A380, CTask*, CPed*, float, float*, float*, float*, float*>(ped->GetTaskManager().GetActiveTask(), ped, dist, &m_fVerticalAngle, &m_fHorizontalAngle, &aimUD, &aimLR);
+    }
+
+    // Horizontal
+    const auto smoothing   = std::pow(cfg.StickSmoothing, CTimer::GetTimeStep()); // [esp+0x14]
+    const auto maxStickSpd = cfg.StickMaxSpeed;                                    // [esp+0x10]
+    {
+        const auto target = std::clamp(aimLR + betaSpeed, -maxStickSpd, maxStickSpd);
+        m_fBetaSpeed      = smoothing * m_fBetaSpeed + (1.0f - smoothing) * target;
+        if (std::abs(m_fBetaSpeed) < 0.0001f) {
+            m_fBetaSpeed = 0.0f;
+        }
+    }
+    float betaDelta;
+    if (CCamera::m_bUseMouse3rdPerson && !pad->DisablePlayerControls) {
+        betaDelta    = CPad::NewMouseControllerState.m_AmountMoved.x * -2.5f * (m_fFOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
+        m_fBetaSpeed = 0.0f;
+        aimLR        = betaDelta;
+    } else {
+        betaDelta = CTimer::GetTimeStep() * m_fBetaSpeed;
+    }
+    m_fHorizontalAngle += betaDelta;
+    ClipBeta();
+
+    // Vertical
+    m_fAlphaSpeed = std::clamp((1.0f - smoothing) * m_fAlphaSpeed + aimUD * smoothing, -maxStickSpd, maxStickSpd); // NOTE: R* swapped the smoothing factors here
+    if (std::abs(m_fAlphaSpeed) < 0.0001f) {
+        m_fAlphaSpeed = 0.0f;
+    }
+    alpha += CTimer::GetTimeStep() * m_fAlphaSpeed;
+
+    float alphaDelta;
+    if (CCamera::m_bUseMouse3rdPerson && !pad->DisablePlayerControls) {
+        alphaDelta = CPad::NewMouseControllerState.m_AmountMoved.y * 2.5f * (m_fFOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
+        if (TheCamera.m_bFading && TheCamera.GetFadingDirection() == 1 && CDraw::FadeValue > 45 || CDraw::FadeValue > 200) {
+            // Fading: return to the default angle
+            const auto target = -baseAlpha;
+            if (target - 0.05f > m_fVerticalAngle) {
+                alphaDelta = 0.05f;
+            } else if (m_fVerticalAngle < target) {
+                alphaDelta = target - m_fVerticalAngle;
+            } else if (target + 0.05f < m_fVerticalAngle) {
+                alphaDelta = -0.05f;
+            } else if (m_fVerticalAngle > target) {
+                alphaDelta = target - m_fVerticalAngle;
+            } else {
+                alphaDelta = 0.0f;
+            }
+        }
+        m_fAlphaSpeed = 0.0f;
+    } else {
+        alphaDelta = alphaSpeed;
+    }
+    m_fVerticalAngle += alphaDelta;
+    if (m_fVerticalAngle > cfg.MaxAlphaUp) {
+        m_fVerticalAngle = cfg.MaxAlphaUp;
+        m_fAlphaSpeed    = 0.0f;
+    } else if (m_fVerticalAngle < -cfg.MaxAlphaDown) {
+        m_fVerticalAngle = -cfg.MaxAlphaDown;
+        m_fAlphaSpeed    = 0.0f;
+    }
+
+    // Don't let tiny changes through
+    static auto& s_LastAlpha = StaticRef<float>(0x8CCE74); // -9999.0f
+    static auto& s_LastBeta  = StaticRef<float>(0x8CCE6C); // -9999.0f
+    if (std::abs(s_LastAlpha - m_fVerticalAngle) < 0.0001f) {
+        m_fVerticalAngle = s_LastAlpha;
+    }
+    s_LastAlpha = m_fVerticalAngle;
+    if (std::abs(s_LastBeta - m_fHorizontalAngle) < 0.0001f) {
+        m_fHorizontalAngle = s_LastBeta;
+    }
+    s_LastBeta = m_fHorizontalAngle;
+
+    m_vecFront = CVector{
+        -(std::cos(m_fHorizontalAngle) * std::cos(m_fVerticalAngle)),
+        -(std::sin(m_fHorizontalAngle) * std::cos(m_fVerticalAngle)),
+        std::sin(m_fVerticalAngle)
+    };
+    GetVectorsReadyForRW();
+    TheCamera.m_bCamDirectlyBehind  = false;
+    TheCamera.m_bCamDirectlyInFront = false;
+
+    m_vecSource = targetPos - m_vecFront * dist;
+    RoundToDecimals(m_vecSource, 4);
+
+    // Update the history with the wanted (not the actual) angles
+    {
+        alpha += baseAlpha;
+        const auto cosAlpha = std::cos(alpha);
+        const CVector front{
+            -(std::cos(m_fHorizontalAngle) * cosAlpha),
+            -(std::sin(m_fHorizontalAngle) * cosAlpha),
+            std::sin(alpha)
+        };
+        m_avecTargetHistoryPos[0] = targetPos - front * closeDist;
+        m_avecTargetHistoryPos[1] = targetPos - front * dist;
+    }
+
+    // Turn the player with the camera when forced behind
+    if (pad->GetForceCameraBehindPlayer() && pad->AimWeaponLeftRight(nullptr)) {
+        auto diff = m_fHorizontalAngle - (ped->m_fCurrentRotation - HALF_PI);
+        if (diff > PI) {
+            diff -= TWO_PI;
+        } else if (diff < -PI) {
+            diff += TWO_PI;
+        }
+        if (CTimer::GetTimeStep() * 0.1f > std::abs(diff)) {
+            ped->m_fAimingRotation = m_fHorizontalAngle + HALF_PI;
+        }
+    }
+
+    TheCamera.HandleCameraMotionForDucking(ped, &m_vecSource, &targetPos, false);
+    m_vecTargetCoorsForFudgeInter = targetPos;
+    RoundToDecimals(m_vecSource, 4);
+
+    CCamera::SetColVarsPed((ePedType)(isInterior ? 1 : 0), TheCamera.m_nPedZoom); // NOTE: R* passes `isInterior` here
+    if (gCameraDirection == 3) {
+        TheCamera.CameraGenericModeSpecialCases(ped);
+        CCollision::bCamCollideWithVehicles = true;
+        CCollision::bCamCollideWithObjects  = true;
+        CCollision::bCamCollideWithPeds     = true;
+        TheCamera.CameraColDetAndReact(&m_vecSource, &targetPos);
+        TheCamera.ImproveNearClip(nullptr, ped, &m_vecSource, &targetPos);
+        RoundToDecimals(m_vecSource, 4);
+    }
+    TheCamera.m_bCamDirectlyBehind  = false;
+    TheCamera.m_bCamDirectlyInFront = false;
+    RoundToDecimals(m_vecSource, 4);
+    GetVectorsReadyForRW();
+
+    if (!isInterior
+        && TheCamera.m_nWhoIsInControlOfTheCamera != 1
+        && ped->bIsStanding
+        && !CGameLogic::IsCoopGameGoingOn()
+        && !TheCamera.m_bFOVLerpProcessed
+        && !TheCamera.m_bVecMoveLinearProcessed
+        && !TheCamera.m_bVecTrackLinearProcessed
+        && ped->m_vecMoveSpeed.SquaredMagnitude() <= 0.0001f
+    ) {
+        gIdleCam.Process();
+    } else {
+        gIdleCam.m_IdleTickerFrames = 0;
+    }
+    m_bResetStatics = false;
 }
 
 // 0x5105C0
