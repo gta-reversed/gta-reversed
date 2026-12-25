@@ -9,6 +9,9 @@
 #include "GameLogic.h"
 
 #include "Bike.h"
+#include "PedIK.h"
+#include "EventKnockOffBike.h"
+#include "Bmx.h"
 
 #include "Buoyancy.h"
 
@@ -33,7 +36,7 @@ void CBike::InjectHooks() {
     RH_ScopedInstall(DoSoftGroundResistance, 0x6B6D40, { .Reversed = false });
     RH_ScopedInstall(PlayHornIfNecessary, 0x6B7130);
     RH_ScopedInstall(CalculateLeanMatrix, 0x6B7150);
-    RH_ScopedInstall(ProcessRiderAnims, 0x6B7280, { .Reversed = false });
+    RH_ScopedInstall(ProcessRiderAnims, 0x6B7280);
     RH_ScopedInstall(FixHandsToBars, 0x6B7F90, { .Reversed = false });
     RH_ScopedInstall(PlaceOnRoadProperly, 0x6BEEB0, { .Reversed = false });
     RH_ScopedInstall(GetCorrectedWorldDoorPosition, 0x6BF230, { .Reversed = false });
@@ -386,7 +389,248 @@ void CBike::ProcessDrivingAnims(CPed* driver, bool blend) {
 
 // 0x6B7280
 void CBike::ProcessRiderAnims(CPed* rider, CVehicle* vehicle, CRideAnimData* rideData, tBikeHandlingData* handling, int16 a5) {
-    plugin::Call<0x6B7280, CPed*, CVehicle*, CRideAnimData*, tBikeHandlingData*, int16>(rider, vehicle, rideData, handling, a5);
+    const auto isPlayer = rider->IsPlayer();
+
+    CBike*       bike = nullptr;
+    CAutomobile* quad = nullptr;
+    int16        numContactWheels{};
+    if (vehicle->IsSubBike()) {
+        bike             = vehicle->AsBike();
+        numContactWheels = bike->m_nNoOfContactWheels;
+    } else if (vehicle->IsSubAutomobile()) {
+        quad             = vehicle->AsAutomobile();
+        numContactWheels = quad->m_nNumContactWheels;
+    }
+
+    const auto clump = rider->GetRpClump();
+    auto       leanL = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_LEFT);
+    auto       leanR = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_RIGHT);
+    auto       still = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_STILL);
+
+    CAnimBlendAssociation *leanFwd{}, *leanBack{}, *pushes{}, *driveBy{};
+    if (isPlayer) {
+        leanFwd  = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_FWD);
+        leanBack = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_BACK);
+        pushes   = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_PUSHES);
+        driveBy  = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_DRIVEBYLHS);
+        if (!driveBy) {
+            driveBy = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_DRIVEBYRHS);
+        }
+        if (!driveBy) {
+            driveBy = RpAnimBlendClumpGetAssociation(clump, ANIM_ID_BIKE_DRIVEBYFT);
+        }
+    }
+
+    const auto fwdSpeed = DotProduct(vehicle->m_vecMoveSpeed, vehicle->GetForward());
+
+    if (vehicle->IsBMX() && (pushes || driveBy)) {
+        static_cast<CBmx*>(vehicle)->m_bIsFreewheeling = false;
+    }
+
+    const auto KnockOff = [&] {
+        rider->GetEventGroup().Add(CEventKnockOffBike{ vehicle, vehicle->m_vecMoveSpeed, CVector{ 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f, KNOCK_OFF_TYPE_NONE_1, 2, 0, nullptr, true, false });
+        if (const auto passenger = vehicle->m_apPassengers[0]; passenger && passenger != rider) {
+            passenger->GetEventGroup().Add(CEventKnockOffBike{ vehicle, vehicle->m_vecMoveSpeed, CVector{ 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f, KNOCK_OFF_TYPE_NONE_1, 2, 0, nullptr, false, false });
+        }
+    };
+
+    // Spinning too fast
+    if (sq((rider->GetBikeRidingSkill() + 1.0f) * 0.3f) < vehicle->m_vecTurnSpeed.SquaredMagnitude()) {
+        KnockOff();
+    }
+
+    const auto ShouldBlendIn = [](CAnimBlendAssociation* a) {
+        return !a || a->m_BlendAmount < 1.0f && a->m_BlendDelta <= 0.0f;
+    };
+
+    float leanFwdTarget = 0.0f;
+    if (!driveBy && std::abs(fwdSpeed) < 0.02f) {
+        if (ShouldBlendIn(still)) {
+            still = CAnimManager::BlendAnimation(clump, rideData->AnimGroup, ANIM_ID_BIKE_STILL, 2.0f);
+        }
+    } else if (fwdSpeed < 0.0f) {
+        // Going backwards
+        auto maxReverseSpeedMult = (rider->GetBikeRidingSkill() + 1.0f) * 3.5f;
+        if (vehicle->IsQuad()) {
+            maxReverseSpeedMult += maxReverseSpeedMult;
+        }
+        const auto& transmission = vehicle->m_pHandlingData->m_transmissionData;
+        if (maxReverseSpeedMult * transmission.m_MaxReverseVelocity > fwdSpeed
+            && (numContactWheels > 0 || vehicle->GetUp().z < -0.5f && CTimer::GetTimeInMS() - vehicle->m_nLastCollisionTime < 100)
+        ) {
+            KnockOff();
+        } else if (vehicle->m_GasPedal < 0.0f && transmission.m_MaxReverseVelocity * 1.5f < fwdSpeed) {
+            if (ShouldBlendIn(pushes)) {
+                pushes = CAnimManager::BlendAnimation(clump, rideData->AnimGroup, ANIM_ID_BIKE_PUSHES, 4.0f);
+            }
+        } else {
+            if (isPlayer && transmission.m_MaxReverseVelocity * 1.5f > fwdSpeed) {
+                leanFwdTarget = -1.0f;
+            }
+            for (const auto a : { still, pushes }) {
+                if (a && a->m_BlendDelta >= 0.0f) {
+                    a->m_BlendDelta = -4.0f;
+                }
+            }
+        }
+    } else {
+        for (const auto a : { still, pushes }) {
+            if (a && a->m_BlendDelta >= 0.0f) {
+                a->m_BlendDelta = -4.0f;
+            }
+        }
+    }
+
+    // What is left for the lean anims after the full body ones
+    float blendLeft = 1.0f;
+    const auto BlendOf = [](CAnimBlendAssociation* a) {
+        return CTimer::GetTimeStepNonClipped() * 0.02f * a->m_BlendDelta + a->m_BlendAmount;
+    };
+    if (still) {
+        blendLeft = 1.0f - std::min(BlendOf(still), 1.0f);
+    }
+    if (driveBy) {
+        blendLeft -= std::min(BlendOf(driveBy), blendLeft);
+    }
+    if (pushes) {
+        blendLeft -= std::min(BlendOf(pushes), blendLeft);
+    }
+
+    // Leaning left/right
+    float leanRatio = rideData->LeanAngle / handling->m_fFullAnimLean;
+    if (leanFwdTarget == -1.0f) {
+        leanRatio = 0.0f;
+    } else if (leanRatio > 1.0f) {
+        leanRatio = 1.0f;
+    } else if (leanRatio < -1.0f) {
+        leanRatio = -1.0f;
+    }
+    {
+        const auto t = std::pow(0.86f, CTimer::GetTimeStep());
+        rideData->AnimLeanLeft = t * rideData->AnimLeanLeft + (1.0f - t) * leanRatio;
+    }
+
+    // Leaning forwards/backwards
+    if (isPlayer && !vehicle->m_apPassengers[0]) {
+        if (leanFwdTarget > -1.0f) {
+            leanFwdTarget = rideData->LeanFwd;
+
+            const auto& fwd = vehicle->GetForward();
+            bool        nearWheelie = false;
+            float       wheelieDiff{};
+            if (bike) {
+                bike->bikeFlags.bWheelieForCamera = false;
+                const auto& wc = bike->m_WheelCounts;
+                if (wc[0] == 0.0f && wc[1] == 0.0f && fwd.z > 0.0f && (wc[2] > 0.0f || wc[3] > 0.0f)) { // Wheelie
+                    wheelieDiff = handling->m_fWheelieAng - fwd.z;
+                    if (wheelieDiff < handling->m_fWheelieAng * 0.5f) {
+                        bike->bikeFlags.bWheelieForCamera = true;
+                    }
+                    nearWheelie = true;
+                } else if (wc[2] <= 0.0f && wc[3] <= 0.0f && fwd.z < 0.0f && (wc[0] > 0.0f || wc[1] > 0.0f)) { // Stoppie
+                    if (handling->m_fStoppieAng * 0.6f < handling->m_fStoppieAng - fwd.z) {
+                        bike->bikeFlags.bWheelieForCamera = true;
+                    }
+                }
+            } else if (quad) {
+                const auto& wc = quad->m_WheelCounts;
+                if (wc[0] <= 0.0f && wc[1] <= 0.0f && fwd.z > 0.0f && (wc[2] > 0.0f || wc[3] > 0.0f)) {
+                    wheelieDiff = handling->m_fWheelieAng - fwd.z;
+                    nearWheelie = true;
+                }
+            }
+
+            if (nearWheelie && wheelieDiff < 0.15f) {
+                leanFwdTarget = std::max(leanFwdTarget, 0.25f);
+            } else if (vehicle->m_BrakePedal > 0.5f && fwdSpeed > 0.01f) {
+                leanFwdTarget = std::max(leanFwdTarget, 0.1f);
+            } else if (vehicle->m_GasPedal > 0.5f && leanFwdTarget <= 0.0f && vehicle->m_pHandlingData->m_transmissionData.m_MaxFlatVelocity * 0.3f > fwdSpeed && leanFwdTarget >= -0.3f) {
+                leanFwdTarget = -0.3f;
+            }
+
+            // Lean less forwards/backwards when leaning sideways
+            const auto absLean = std::abs(leanRatio);
+            if (absLean > 0.3f) {
+                leanFwdTarget *= std::max(1.0f - (absLean - 0.3f) / (0.56f - 0.3f), 0.0f);
+            }
+        }
+    } else {
+        leanFwdTarget = 0.0f;
+        if (bike) {
+            bike->bikeFlags.bWheelieForCamera = false;
+        }
+    }
+
+    if (isPlayer) {
+        const auto t = std::pow(0.89f, CTimer::GetTimeStep());
+        rideData->AnimLeanFwd = t * rideData->AnimLeanFwd + (1.0f - t) * leanFwdTarget;
+    } else {
+        rideData->AnimLeanFwd = 0.0f;
+    }
+
+    // Split the remaining blend between the two lean directions
+    float leftBlend, fwdBlend;
+    if (std::abs(rideData->AnimLeanLeft) > 0.56f || !isPlayer) {
+        leftBlend = 1.0f;
+        fwdBlend  = 0.0f;
+    } else if (std::abs(rideData->AnimLeanFwd) > 0.56f) {
+        leftBlend = 0.0f;
+        fwdBlend  = 1.0f;
+    } else {
+        const auto mag = CVector2D{ rideData->AnimLeanLeft, rideData->AnimLeanFwd }.Magnitude();
+        if (mag > 0.01f) {
+            fwdBlend  = std::abs(rideData->AnimLeanFwd * (1.0f / mag));
+            leftBlend = std::abs(1.0f / mag * rideData->AnimLeanLeft);
+        } else {
+            fwdBlend  = std::abs(rideData->AnimLeanFwd);
+            leftBlend = std::abs(rideData->AnimLeanLeft);
+        }
+    }
+    fwdBlend  *= blendLeft;
+    leftBlend *= blendLeft;
+
+    // Sets the anim to the given position, and blends out the opposite one
+    const auto SetLeanAnim = [](CAnimBlendAssociation* a, CAnimBlendAssociation* opposite, float blend, float progress) {
+        a->m_BlendAmount = blend;
+        a->SetCurrentTime(a->m_BlendHier->GetTotalTime() * progress);
+        a->m_Flags &= ~ANIMATION_IS_PLAYING;
+        opposite->m_BlendAmount = 0.0f;
+    };
+
+    if (isPlayer) {
+        if (!leanFwd) {
+            leanFwd = CAnimManager::AddAnimation(clump, rideData->AnimGroup, ANIM_ID_BIKE_FWD);
+        }
+        if (!leanBack) {
+            leanBack = CAnimManager::AddAnimation(clump, rideData->AnimGroup, ANIM_ID_BIKE_BACK);
+        }
+        if (rideData->AnimLeanFwd >= 0.0f) {
+            SetLeanAnim(leanFwd, leanBack, fwdBlend, rideData->AnimLeanFwd);
+        } else {
+            SetLeanAnim(leanBack, leanFwd, fwdBlend, -rideData->AnimLeanFwd);
+        }
+    }
+
+    if (!leanL) {
+        leanL = CAnimManager::AddAnimation(clump, rideData->AnimGroup, ANIM_ID_BIKE_LEFT);
+    }
+    if (!leanR) {
+        leanR = CAnimManager::AddAnimation(clump, rideData->AnimGroup, ANIM_ID_BIKE_RIGHT);
+    }
+    if (rideData->AnimLeanLeft >= 0.0f) {
+        SetLeanAnim(leanR, leanL, leftBlend, rideData->AnimLeanLeft);
+    } else {
+        SetLeanAnim(leanL, leanR, leftBlend, -rideData->AnimLeanLeft);
+    }
+
+    // Shake the rider's head at speed
+    if (fwdSpeed > 0.3f) {
+        const auto q     = &rider->m_apBones[PED_NODE_HEAD]->KeyFrame->q;
+        const auto shake = 6.0f * fwdSpeed;
+        RtQuatRotate(q, &CPedIK::XaxisIK, CGeneral::GetRandomNumberInRange(-shake, shake), rwCOMBINEPRECONCAT);
+        RtQuatRotate(q, &CPedIK::YaxisIK, CGeneral::GetRandomNumberInRange(-shake, shake), rwCOMBINEPRECONCAT);
+        rider->bUpdateMatricesRequired = true;
+    }
 }
 
 // 0x6BEB20
